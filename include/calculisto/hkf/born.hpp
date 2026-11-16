@@ -12,6 +12,17 @@ z (const auto& dielectric_constant)
     constexpr auto
 q (
       auto const& dielectric_constant
+    , auto const& d_dielectric_constant_d_pressure_at_temperature
+){
+    return 
+          d_dielectric_constant_d_pressure_at_temperature
+        / dielectric_constant
+        / dielectric_constant
+    ;
+}
+    constexpr auto
+q (
+      auto const& dielectric_constant
     , auto const& d_density_d_presure_at_temperature
     , auto const& d_dielectric_constant_d_density_at_temperature
 ){

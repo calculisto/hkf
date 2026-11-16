@@ -1,5 +1,5 @@
 reset
-set xlabel "T (K)"
+set xlabel "P (bar)"
 
 set multiplot layout 4,1
 set style data line

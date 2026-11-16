@@ -108,8 +108,19 @@ data_aqueous_species_t
 database_t
 {
 public:
-    // We return copies (and not refs) because the data might need to be 
+        virtual
+    ~database_t () = default;
+
+        virtual bool
+    has_mineral (std::string_view name) const = 0;
+        virtual bool
+    has_gas (std::string_view name) const = 0;
+        virtual bool
+    has_aqueous_species (std::string_view name) const = 0;
+
+    // We return copies (and not refs) because the data might need to be
     // filtered.
+    // Throw std::out_of_range if the name is not in the database.
         virtual data_mineral_t
     get_mineral (std::string_view name) const = 0;
         virtual data_gas_t

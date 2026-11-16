@@ -1,6 +1,8 @@
 #pragma once
 #include "database.hpp"
 #include <unordered_map>
+#include <stdexcept>
+#include <string>
 
     namespace
 calculisto::thermodynamics::hkf::database
@@ -1515,11 +1517,27 @@ aqueous_species_name_to_index = std::unordered_map <std::string_view, int>
 supcrt92_prons_t
     : database_t
 {
+        bool
+    has_mineral (std::string_view name) const override
+    {
+        return supcrt92_prons_data::mineral_name_to_index.contains (name);
+    }
+        bool
+    has_gas (std::string_view name) const override
+    {
+        return supcrt92_prons_data::gas_name_to_index.contains (name);
+    }
+        bool
+    has_aqueous_species (std::string_view name) const override
+    {
+        return supcrt92_prons_data::aqueous_species_name_to_index.contains (name);
+    }
+
         data_mineral_t
     get_mineral (std::string_view name) const override
     {
             const auto
-        index = supcrt92_prons_data::mineral_name_to_index.at (name);
+        index = index_of (supcrt92_prons_data::mineral_name_to_index, "mineral", name);
             auto
         data = supcrt92_prons_data::minerals.at (index);
         // Filter out invalid data
@@ -1541,14 +1559,14 @@ supcrt92_prons_t
     get_gas (std::string_view name) const override
     {
             const auto
-        index = supcrt92_prons_data::gas_name_to_index.at (name);
+        index = index_of (supcrt92_prons_data::gas_name_to_index, "gas", name);
         return supcrt92_prons_data::gases.at (index);
     }
         data_aqueous_species_t
     get_aqueous_species (std::string_view name) const override
     {
             const auto
-        index = supcrt92_prons_data::aqueous_species_name_to_index.at (name);
+        index = index_of (supcrt92_prons_data::aqueous_species_name_to_index, "aqueous species", name);
             auto
         data = supcrt92_prons_data::aqueous_species.at (index);
         // Filter out invalid data
@@ -1561,6 +1579,28 @@ supcrt92_prons_t
             data.a_4 = 0;
         }
         return data;
+    }
+
+private:
+        static int
+    index_of (
+          std::unordered_map <std::string_view, int> const& name_to_index
+        , std::string_view kind
+        , std::string_view name
+    ){
+            const auto
+        it = name_to_index.find (name);
+        if (it == name_to_index.end ())
+        {
+            throw std::out_of_range {
+                  "supcrt92_prons: unknown "
+                + std::string { kind }
+                + " \""
+                + std::string { name }
+                + "\""
+            };
+        }
+        return it->second;
     }
 };
     inline constexpr auto

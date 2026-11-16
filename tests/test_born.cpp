@@ -17,11 +17,17 @@ TEST_CASE("Born function")
 {
         auto
     o = std::ofstream { "born.csv" };
+    o << "#         |         supcrt          |          IAPWS          |  Sverjensky_2014\n";
+    o << "# P (bar) | epsilon | Z | Q | Y | X | epsilon | Z | Q | Y | X | epsilon | Z | Q | Y | X\n";
+    o << "#   1     |    2    | 3 | 4 | 5 | 6 |    7    | 8 | 9 | 10| 11|    12   | 13| 14| 15| 16\n#\n";
+
     SUBCASE ("Comparison with SUPCRT92")
     {
+            auto
+        index = 0;
         for (auto const& [temperature, map]: supcrt_data_isotherms)
         {
-            o << "# T = " << temperature << " K\n";
+            o << "# T = " << temperature << " K (index " << ++index << ")\n";
             for (auto const& [pressure_in_bar, data]: map)
             {
                     const auto
@@ -53,7 +59,7 @@ TEST_CASE("Born function")
                 d_dielectric_constant_d_density_at_temperature_iapws = iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (density, temperature);
                     const auto
                 q_iapws = born::q (
-                    dielectric_constant_iapws
+                      dielectric_constant_iapws
                     , d_density_d_presure_at_temperature_iapws
                     , d_dielectric_constant_d_density_at_temperature_iapws
                 );
@@ -142,18 +148,21 @@ TEST_CASE("Born function")
                     and temperature <= 1200 + 273.15 
                     and pressure >= 1e3 * 1e5
                 ;
-                // WARNING: very high epsilon. We basically only check that the
-                // orders of magnitude match.
-                CHECK(z_iapws == Approx { data.Z }.scale (fabs (data.Z)).epsilon (1e-0));
-                CHECK(q_iapws == Approx { data.Q }.scale (fabs (data.Q)).epsilon (1e-0));
-                CHECK(y_iapws == Approx { data.Y }.scale (fabs (data.Y)).epsilon (1e-0));
-                CHECK(x_iapws == Approx { data.X }.scale (fabs (data.X)).epsilon (1e-0));
+                CHECK(z_iapws == Approx { data.Z }.scale (fabs (data.Z)).epsilon (1e-1));
+                CHECK(q_iapws == Approx { data.Q }.scale (fabs (data.Q)).epsilon (1e-1));
+                CHECK(y_iapws == Approx { data.Y }.scale (fabs (data.Y)).epsilon (1e-1));
+                CHECK(x_iapws == Approx { data.X }.scale (fabs (data.X)).epsilon (1e-1));
                 CHECK(z_uemat == Approx { data.Z });
                 // CHECK(q_uemat == Approx { e.Q });
                 // CHECK(y_uemat == Approx { e.Y });
                 // CHECK(x_uemat == Approx { e.X });
                 o
                     << pressure_in_bar
+                    << ' ' << data.e
+                    << ' ' << data.Z
+                    << ' ' << data.Q
+                    << ' ' << data.Y
+                    << ' ' << data.X
                     << ' ' << dielectric_constant_iapws
                     << ' ' << z_iapws
                     << ' ' << q_iapws
@@ -176,7 +185,7 @@ TEST_CASE("Born function")
                 }
                 o << '\n';
             }
-            o << "\n";
+            o << "\n\n";
         }
     } // SUBCASE ("Comparison with SUPCRT92")
 }

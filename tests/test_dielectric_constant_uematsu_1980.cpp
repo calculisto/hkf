@@ -14,8 +14,6 @@ TEST_CASE("dielectric_constant_uematsu_1980")
         const auto
     temperature = 25 + 273.15;
         const auto
-    reduced_density = density / reference_density;
-        const auto
     reduced_temperature = temperature / reference_temperature;
     SUBCASE("detail")
     {
