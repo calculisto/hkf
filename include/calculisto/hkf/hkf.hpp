@@ -281,7 +281,9 @@ detail // {{{
 detail::debug_println ("        a= {}", a);
 detail::debug_println ("        b= {}", b);
 detail::debug_println ("        D= {}", D_in_g_per_cm3);
-        if (T_in_C < 155 || T_in_C > 355) 
+        // f is only defined for 155 <= T <= 355 °C and P <= 1000 bar
+        // (Shock et al., 1992)
+        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000)
         {
 detail::debug_println ("        g= {}", r);
             return r;
@@ -308,7 +310,7 @@ detail::debug_println ("        g= {}", r - f_);
             + a * (1 - D_in_g_per_cm3) * db_g_dt (T_in_C) * log (1 - D_in_g_per_cm3)
             - a * b * d_D_in_g_per_cm3_d_T_in_C
         );
-        if (T_in_C < 155 || T_in_C > 355) return r;
+        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - df_dt (T_in_C, P_in_bar);
     }
         constexpr auto
@@ -348,7 +350,7 @@ detail::debug_println ("        g= {}", r - f_);
               )
             + a * b * (b - 1) * pow (d_D_in_g_per_cm3_d_T_in_C, 2)
         );
-        if (T_in_C < 155 || T_in_C > 355) return r;
+        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - df_dtt (T_in_C, P_in_bar);
     }
         constexpr auto
@@ -372,7 +374,7 @@ detail::debug_println ("        g= {}", r - f_);
     ){
             const auto
         r = dg_dd (T_in_C, D_in_g_per_cm3, P_in_bar) * dDdP;
-        if (T_in_C < 155 || T_in_C > 355) return r;
+        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - df_dp (T_in_C, P_in_bar);
     }
     // Eq. 81

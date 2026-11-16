@@ -5,7 +5,6 @@
     using namespace calculisto::thermodynamics::hkf;
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
-#include "../include/calculisto/hkf/born.hpp"
     using namespace calculisto::thermodynamics;
 #include "eos_h2o.hpp"
 #include <calculisto/finite_difference/finite_difference.hpp>
@@ -16,8 +15,6 @@
 #include <boost/math/special_functions.hpp>
     using boost::math::relative_difference;
 
-#include <fstream>
-#include <map>
 #include <fmt/format.h>
     using fmt::println;
 
@@ -172,7 +169,7 @@ TEST_CASE("hkf")
               P_in_bar
             , T_in_C
             , D_in_g_per_cm3_supcrt
-            , g
+            , g_supcrt
             , dgdP
             , dgdT
             , d2gdT2
@@ -180,106 +177,74 @@ TEST_CASE("hkf")
         ] : aq_sp_data
     ){
         INFO("T= ", T_in_C, "°C, P= ", P_in_bar, " bar, D= ", D_in_g_per_cm3_supcrt);
+        // SUPCRT92 computes the properties of water with the Haar-Gallagher-Kell
+        // (1984) equation of state, we use IAPWS-95: the densities differ by up
+        // to ~1.5%. Since g = a (1 - D)^b, a relative error on D is amplified
+        // by |b D / (1 - D)| in g (up to ~200 when D -> 1). Hence:
+        // - the formulas are checked tightly, using SUPCRT's own inputs;
+        // - the end-to-end values (IAPWS inputs) are only sanity-checked, with
+        //   a tolerance tied to the density difference.
+        // The derivatives of g are checked against finite differences below.
+        if (D_in_g_per_cm3_supcrt >= 1) continue;
+            using namespace hkf::detail;
+        // g from SUPCRT's density. The density is tabulated with 6 significant
+        // digits, hence the 1e-3 tolerance.
+        CHECK_MESSAGE(
+              relative_error (g (T_in_C, D_in_g_per_cm3_supcrt, P_in_bar), g_supcrt) < 1e-3
+            , "Got ", g (T_in_C, D_in_g_per_cm3_supcrt, P_in_bar), " expected ", g_supcrt
+        );
+        // omega and its derivatives from SUPCRT's g and derivatives
+            const auto
+        h2o_supcrt = hkf::properties_h2o_t <double> {
+              .molal_properties = {}
+            , .density = D_in_g_per_cm3_supcrt * 1e3
+            , .born_q = 0.
+            , .born_z = 0.
+            , .born_y = 0.
+            , .born_x = 0.
+            , .d_density_d_pressure_at_temperature = 0.
+            , .hkf_g = g_supcrt
+            , .hkf_d_g_d_pressure = dgdP
+            , .hkf_d_g_d_temperature = dgdT
+            , .hkf_d_g_d2_temperature = d2gdT2
+        };
+        for (auto const& [aq_data, results]: std::views::zip (data.aqueous_species, w_and_co))
+        {
+            INFO("species: ", aq_data.name);
+                const auto
+            [ 
+                  omega
+                , domegadp 
+                , domegadt 
+                , domegadtt 
+            ] = omega_and_derivatives (aq_data, h2o_supcrt);
+            CHECK_MESSAGE(relative_error (omega    , results.w     ) < 1e-4, "Got ", omega    , " expected ", results.w     );
+            CHECK_MESSAGE(relative_error (domegadp , results.dwdP  ) < 1e-4, "Got ", domegadp , " expected ", results.dwdP  );
+            CHECK_MESSAGE(relative_error (domegadt , results.dwdT  ) < 1e-4, "Got ", domegadt , " expected ", results.dwdT  );
+            CHECK_MESSAGE(relative_error (domegadtt, results.d2wdT2) < 1e-4, "Got ", domegadtt, " expected ", results.d2wdT2);
+        }
+        // End-to-end sanity checks, with IAPWS-95 inputs
             const auto
         T = T_in_C + 273.15;
             const auto
         P = P_in_bar * 1e5;
             const auto
-        D = iapws::r6_inverse::density_pt (P, T);
+        D_in_g_per_cm3 = iapws::r6_inverse::density_pt (P, T) * 1e-3;
             const auto
-        D_in_g_per_cm3 = D * 1e-3;
+        D_error = relative_error (D_in_g_per_cm3, D_in_g_per_cm3_supcrt);
+        CHECK(D_error < 2e-2);
+        if (D_in_g_per_cm3 >= 1) continue;
             const auto
-        dDdT = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
+        g_ = g (T_in_C, D_in_g_per_cm3, P_in_bar);
             const auto
-        dDdTT = iapws::r6::d_density_d2_temperature_at_pressure_dt (D, T);
-            const auto
-        dDdP = 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
-            using namespace hkf::detail;
-        if (D_in_g_per_cm3 < 1)
-        {
-                const auto
-            D_error = relative_difference (D_in_g_per_cm3, D_in_g_per_cm3_supcrt);
-            CHECK(D_in_g_per_cm3 == Approx { D_in_g_per_cm3_supcrt });
-                const auto
-            g_ = hkf::detail::g (T_in_C, D_in_g_per_cm3, P_in_bar);
-
-            CHECK_MESSAGE(
-                relative_error (
-                      g_
-                    , g
-                ) < D_error * 1e-1
-                , "Got ", g_
-                , " expected ", g
-                , " D error is ", D_error
-            );
-            CHECK(
-                dg_dt  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdT * 1e-3) 
-                == 
-                Approx { dgdT }
-            );
-
-            CHECK(
-                dg_dtt (
-                      T_in_C
-                    , D_in_g_per_cm3
-                    , P_in_bar
-                    , dDdT * 1e-3
-                    , dDdTT * 1e-3
-                ) 
-                == 
-                Approx { d2gdT2 }
-            );
-            CHECK(
-                dg_dp  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdP * 1e-3 / 1e-5) 
-                == 
-                Approx { dgdP }
-            );
-        }
-        {
-                const auto
-            [
-                  g_
-                , dgdp
-                , dgdt
-                , dgdtt
-            ] = g_and_derivatives (T, D, P, dDdP, dDdT, dDdTT);
-            if (D_in_g_per_cm3 < 1)
-            {
-                CHECK(g_   == Approx { g });
-                CHECK(dgdp == Approx { dgdP });
-                CHECK(dgdt == Approx { dgdT });
-                CHECK(dgdtt == Approx { d2gdT2 });
-            }
-        }
-        {
-                const auto
-            h2o = iapws_eos.compute_properties (T, P);
-            if (h2o.density < 1000)
-            {
-                CHECK(h2o.hkf_d_g_d_pressure == Approx { dgdP });
-                CHECK(h2o.hkf_d_g_d_temperature == Approx { dgdT });
-                CHECK(h2o.hkf_d_g_d2_temperature == Approx { d2gdT2 });
-            }
-            for (auto const& [aq_data, results]: std::views::zip (data.aqueous_species, w_and_co))
-            {
-                // if (aq_data.charge == 0 or aq_data.name == "H+") continue;
-                    const auto
-                [ 
-                      omega
-                    , domegadp 
-                    , domegadt 
-                    , domegadtt 
-                ] = omega_and_derivatives (aq_data, h2o);
-                // REQUIRE(omega     == Approx { results.w      }.scale (results.w      == 0 ? 1. : fabs (results.w     )).epsilon (1e-1));
-                // REQUIRE(domegadp  == Approx { results.dwdP   }.scale (results.dwdP   == 0 ? 1. : fabs (results.dwdP  )).epsilon (1e-1));
-                // REQUIRE(domegadt  == Approx { results.dwdT   }.scale (results.dwdT   == 0 ? 1. : fabs (results.dwdT  )).epsilon (1e-1));
-                // REQUIRE(domegadtt == Approx { results.d2wdT2 }.scale (results.d2wdT2 == 0 ? 1. : fabs (results.d2wdT2)).epsilon (1e-1));
-                CHECK_MESSAGE(relative_error (omega    , results.w     ) < 1e-3, "Got ", omega    , " expected ", results.w     );
-                CHECK_MESSAGE(relative_error (domegadp , results.dwdP  ) < 1e-3, "Got ", domegadp , " expected ", results.dwdP  );
-                CHECK_MESSAGE(relative_error (domegadt , results.dwdT  ) < 1e-3, "Got ", domegadt , " expected ", results.dwdT  );
-                CHECK_MESSAGE(relative_error (domegadtt, results.d2wdT2) < 1e-2, "Got ", domegadtt, " expected ", results.d2wdT2);
-            }
-        }
+        g_sensitivity = fabs (b_g (T_in_C) * D_in_g_per_cm3_supcrt / (1 - D_in_g_per_cm3_supcrt));
+        CHECK_MESSAGE(
+              relative_error (g_, g_supcrt) < 2 * g_sensitivity * D_error + 1e-3
+            , "Got ", g_
+            , " expected ", g_supcrt
+            , " D error is ", D_error
+            , " g sensitivity to D is ", g_sensitivity
+        );
     }
 
     for (auto const& [
@@ -502,11 +467,9 @@ TEST_CASE("hkf")
             }
             for (auto const& aq_data:data.aqueous_species)
             {
-                // At 100°C water is at or near 1000 kg/m3, where g is (clamped to) ~0:
-                // omega derivatives are ~0 and finite differences are meaningless
-                if (T_in_C == Approx { 100. }) continue;
-                //if (aq_data.charge == 0 or aq_data.name == "H+") continue;
-                // FIXME: compare to supcrt
+                // When D -> 1000 kg/m3, g ~ (1 - D)^b -> 0: the omega derivatives
+                // vanish and their finite differences are dominated by noise
+                if (h2o.density > 960) continue;
                     const auto
                 [ 
                       omega
@@ -553,27 +516,5 @@ TEST_CASE("hkf")
                 ) });
             }
         }
-        /*
-        if (not (T_in_C == Approx { 500. } &&  P_in_bar == Approx { 1000. }))
-        {
-            continue;
-        }
-            const auto
-        result = compute_properties (
-              skarn_reaction
-            , data
-            , T
-            , P
-            , iapws_eos
-        );
-            const auto
-        epsilon = 1e-1;
-        CHECK(result.h2o.density * 1e-3                                  == Approx { D_H2O_in_g_per_cm3    }.scale (fabs (D_H2O_in_g_per_cm3   )).epsilon (epsilon));
-        CHECK(result.reaction.gibbs_energy * calorie_per_joule           == Approx { DELTA_G_in_cal  }.scale (fabs (DELTA_G_in_cal )).epsilon (epsilon));
-        CHECK(result.reaction.enthalpy * calorie_per_joule               == Approx { DELTA_H_in_cal  }.scale (fabs (DELTA_H_in_cal )).epsilon (epsilon));
-        CHECK(result.reaction.entropy * calorie_per_joule                == Approx { DELTA_S_in_cal_per_K  }.scale (fabs (DELTA_S_in_cal_per_K )).epsilon (epsilon));
-        CHECK(result.reaction.volume * 1e6                               == Approx { DELTA_V_in_cm3  }.scale (fabs (DELTA_V_in_cm3 )).epsilon (epsilon));
-        CHECK(result.reaction.isobaric_heat_capacity * calorie_per_joule == Approx { DELTA_Cp_in_cal_per_K }.scale (fabs (DELTA_Cp_in_cal_per_K)).epsilon (epsilon));
-        */
     }
 }
