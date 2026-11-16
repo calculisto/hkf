@@ -339,14 +339,14 @@ detail::debug_println ("        g= {}", r - f_);
                 d2a 
                 + 2 * da * db * log1d
                 + a * pow (db, 2) * pow (log1d, 2)
-                + d2b * log1d
+                + a * d2b * log1d
               )
             - (1 - D_in_g_per_cm3) * (
                   2 * da * b * d_D_in_g_per_cm3_d_T_in_C
                 + 2 * a * db * d_D_in_g_per_cm3_d_T_in_C * (b * log1d + 1)
                 + a * b * d2_D_in_g_per_cm3_d2_T_in_C
               )
-            + a * b * (b - 1) * pow (d2_D_in_g_per_cm3_d2_T_in_C, 2)
+            + a * b * (b - 1) * pow (d_D_in_g_per_cm3_d_T_in_C, 2)
         );
         if (T_in_C < 155 || T_in_C > 355) return r;
         return r - df_dtt (T_in_C, P_in_bar);
@@ -437,10 +437,10 @@ detail::debug_println ("        g= {}", r - f_);
         ) * dgdt;
             const auto
         domegadtt =
-              2 * eta * (fabs (
-                    (pow (data.charge, 4)) / pow (r, 3) 
+              2 * eta * (
+                    pow (data.charge, 4) / pow (r, 3)
                   - data.charge / pow (3.082 + g, 3)
-              )) * dgdt * dgdt
+              ) * dgdt * dgdt
             - eta * (
                   fabs (pow (data.charge, 3)) / pow (r, 2) 
                 - data.charge / pow (3.082 + g, 2)
@@ -478,6 +478,7 @@ detail::debug_println ("domegadtt2= {}", eta * ( fabs (pow (data.charge, 3)) / r
 } // }}} namespace detail
 
 
+// WARNING: Input: in S.I. units, output in HKF units (bar, cal, etc.)
     auto
 g_and_derivatives (
       const auto& temperature
@@ -504,7 +505,7 @@ g_and_derivatives (
         auto const
     dDdT = d_density_d_temperature_at_pressure * 1e-3;
         auto const
-    dDdTT = d2_density_d2_temperature_at_pressure * 1e-3 * 1e-5;
+    dDdTT = d2_density_d2_temperature_at_pressure * 1e-3;
 
     return std::tuple {
           detail::g      (T_in_C, D_in_g_per_cm3, P_in_bar)
