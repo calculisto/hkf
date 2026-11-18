@@ -17,11 +17,26 @@ iapws_eos_t
     : public equation_of_state_h2o_t <Number>
 {
 public:
+    // Properties at temperature T (K) and pressure P (Pa). The density is
+    // obtained with iapws::r6_inverse::density_pt, which selects the phase
+    // with IF-97's region boundaries: below the saturation pressure, it
+    // returns the vapor. For metastable liquid water (or any state that needs
+    // a specific starting point), compute the density and use
+    // compute_properties_dt.
         properties_h2o_t <Number>
-    compute_properties (Number const& T, Number const& P) const override
+    compute_properties_tp (Number const& T, Number const& P) const override
+    {
+        return compute_properties_dt (iapws::r6_inverse::density_pt (P, T), T);
+    }
+
+    // Properties at density D (kg/m3) and temperature T (K). The pressure is
+    // computed from IAPWS-95. The state is the one given: no phase selection
+    // is made, so metastable states are accepted.
+        properties_h2o_t <Number>
+    compute_properties_dt (Number const& D, Number const& T) const
     {
             const auto
-        D = iapws::r6_inverse::density_pt (P, T);
+        P = iapws::r6::pressure_dt (D, T);
             const auto
         dDdP = 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
             const auto

@@ -35,7 +35,7 @@ TEST_CASE("standard volume of aqueous species is dG/dP")
               data
             , T
             , P
-            , iapws_eos.compute_properties (T, P)
+            , iapws_eos.compute_properties_tp (T, P)
         ).volume;
             const auto
         dGdP = central_finite_difference (
@@ -45,7 +45,7 @@ TEST_CASE("standard volume of aqueous species is dG/dP")
                         data
                       , T
                       , P_
-                      , iapws_eos.compute_properties (T, P_)
+                      , iapws_eos.compute_properties_tp (T, P_)
                   ).gibbs_energy;
               }
             , 1e5 // Pa
@@ -65,7 +65,7 @@ TEST_CASE("standard volume of Na+ at 25 °C, 1 bar")
           database::supcrt92_prons.get_aqueous_species ("Na+")
         , 298.15
         , 1e5
-        , iapws_eos.compute_properties (298.15, 1e5)
+        , iapws_eos.compute_properties_tp (298.15, 1e5)
     ).volume * 1e6; // cm3/mol
     CHECK(V == Approx { -1.11 }.epsilon (0.05));
 }

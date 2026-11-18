@@ -580,7 +580,7 @@ equation_of_state_h2o_t
 public:
         virtual
         properties_h2o_t <Number>
-    compute_properties (Number const& T, Number const& P) const = 0;
+    compute_properties_tp (Number const& T, Number const& P) const = 0;
 };
 
     constexpr auto
@@ -1054,7 +1054,7 @@ compute_properties (
         using std::views::zip;
         auto
     r = reaction_properties_t <Number> {};
-    r.h2o = eos_h2o.compute_properties (T, P);
+    r.h2o = eos_h2o.compute_properties_tp (T, P);
     r.reaction = { 0, 0, 0, 0, 0 };
 auto vm = 0.;
     for (const auto& [mineral, data]: zip (reaction.minerals, reaction_data.minerals))

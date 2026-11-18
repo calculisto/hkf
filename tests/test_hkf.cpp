@@ -458,7 +458,7 @@ TEST_CASE("hkf")
         */
         {
                 const auto
-            h2o = iapws_eos.compute_properties (T, P);
+            h2o = iapws_eos.compute_properties_tp (T, P);
             if (h2o.density < 1000)
             {
                 CHECK(h2o.hkf_d_g_d_pressure == Approx { dgdp_fd }.scale (dgdp_fd == 0 ? 1. : fabs (dgdp_fd)));
@@ -482,7 +482,7 @@ TEST_CASE("hkf")
                       [T, &aq_data](auto P_in_bar_)
                       {
                             const auto
-                        h2o_ = iapws_eos.compute_properties (T, P_in_bar_ * 1e5);
+                        h2o_ = iapws_eos.compute_properties_tp (T, P_in_bar_ * 1e5);
                             const auto
                         r = omega_and_derivatives (aq_data, h2o_);
                         return std::get <0> (r);
@@ -494,7 +494,7 @@ TEST_CASE("hkf")
                       [P, &aq_data](auto T_)
                       {
                             const auto
-                        h2o_ = iapws_eos.compute_properties (T_, P);
+                        h2o_ = iapws_eos.compute_properties_tp (T_, P);
                             const auto
                         r = omega_and_derivatives (aq_data, h2o_);
                         return std::get <0> (r);
@@ -506,7 +506,7 @@ TEST_CASE("hkf")
                       [P, &aq_data](auto T_)
                       {
                             const auto
-                        h2o_ = iapws_eos.compute_properties (T_, P);
+                        h2o_ = iapws_eos.compute_properties_tp (T_, P);
                             const auto
                         r = omega_and_derivatives (aq_data, h2o_);
                         return std::get <2> (r);
