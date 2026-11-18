@@ -1,22 +1,46 @@
 #pragma once
 #include "hkf.hpp"
 #include "born.hpp"
+#include "dielectric_constant_sverjensky_2014.hpp"
+#include "dielectric_constant_uematsu_1980.hpp"
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
 
 // Equation of state of water for the HKF model based on the IAPWS
-// formulations: R6-95 (IAPWS-95) for the thermodynamic properties and R8-97 for
-// the dielectric constant.
+// formulations: R6-95 (IAPWS-95) for the thermodynamic properties and, by
+// default, R8-97 for the dielectric constant. The dielectric constant of the
+// Born functions can be taken from Sverjensky et al. (2014) or Uematsu and
+// Franck (1980) instead, both evaluated with the IAPWS-95 density.
 
     namespace
 calculisto::thermodynamics::hkf
 {
+    // Dielectric constant of water used for the Born functions.
+    enum class
+dielectric_model_t
+{
+      iapws_r8_97       // IAPWS R8-97 (Fernández et al., 1997)
+    , sverjensky_2014   // Sverjensky et al., 2014
+    , uematsu_1980      // Uematsu and Franck, 1980
+};
+
     template <class Number>
     class
 iapws_eos_t
     : public equation_of_state_h2o_t <Number>
 {
 public:
+        explicit
+    iapws_eos_t (dielectric_model_t model = dielectric_model_t::iapws_r8_97)
+        : dielectric_model_ { model }
+    {}
+
+        dielectric_model_t
+    dielectric_model () const
+    {
+        return dielectric_model_;
+    }
+
     // Properties at temperature T (K) and pressure P (Pa). The density is
     // obtained with iapws::r6_inverse::density_pt, which selects the phase
     // with IF-97's region boundaries: below the saturation pressure, it
@@ -44,25 +68,13 @@ public:
             const auto
         dDdTT = iapws::r6::d_density_d2_temperature_at_pressure_dt (D, T);
             const auto
-        dEdD = iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (D, T);
-            const auto
         dDdTaP = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
             const auto
         dDd2TaP = iapws::r6::d_density_d2_temperature_at_pressure_density_dt (D, T);
             const auto
         dDdTDaPT = iapws::r6::d_density_d_temperature_density_at_pressure_temperature_dt (D, T);
             const auto
-        dEdT = iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (D, T);
-            const auto
-        d2EdT = iapws::r8::d_relative_permittivity_d2_temperature_at_pressure_dt (
-              D
-            , T
-            , dDdTaP
-            , dDd2TaP
-            , dDdTDaPT
-        );
-            const auto
-        E = iapws::r8::relative_permittivity_dt (D, T);
+        [E, dEdD, dEdT, d2EdT] = dielectric (D, T, dDdTaP, dDd2TaP, dDdTDaPT);
             const auto
         Q = born::q (E, dDdP, dEdD);
             const auto
@@ -130,6 +142,70 @@ public:
             , .hkf_d_g_d_temperature = dgdt
             , .hkf_d_g_d2_temperature = dgdtt
         };
+    }
+
+private:
+        dielectric_model_t
+    dielectric_model_;
+
+    // The dielectric constant and the derivatives the Born functions need:
+    // (dE/dD)_T, (dE/dT)_D and (d2E/dT2)_P.
+        struct
+    dielectric_t
+    {
+            Number
+          E
+        , dEdD
+        , dEdT
+        , d2EdT
+        ;
+    };
+
+        dielectric_t
+    dielectric (
+          Number const& D
+        , Number const& T
+        , Number const& dDdTaP
+        , Number const& dDd2TaP
+        , Number const& dDdTDaPT
+    ) const
+    {
+        switch (dielectric_model_)
+        {
+            case dielectric_model_t::sverjensky_2014:
+            {
+                    namespace
+                m = calculisto::thermodynamics::dielectric_constant::sverjensky_2014;
+                return {
+                      m::dielectric_constant_dt (D, T)
+                    , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
+                    , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
+                    , m::d_dielectric_constant_d2_temperature_at_pressure_dt (
+                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                };
+            }
+            case dielectric_model_t::uematsu_1980:
+            {
+                    namespace
+                m = calculisto::thermodynamics::dielectric_constant::uematsu_1980;
+                return {
+                      m::dielectric_constant_dt (D, T)
+                    , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
+                    , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
+                    , m::d_dielectric_constant_d2_temperature_at_pressure_dt (
+                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                };
+            }
+            case dielectric_model_t::iapws_r8_97:
+            default:
+                return {
+                      iapws::r8::relative_permittivity_dt (D, T)
+                    , iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (D, T)
+                    , iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (D, T)
+                    , iapws::r8::d_relative_permittivity_d2_temperature_at_pressure_dt (
+                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                };
+        }
     }
 };
 

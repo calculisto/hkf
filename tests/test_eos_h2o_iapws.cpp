@@ -2,6 +2,8 @@
     using doctest::Approx;
 #include "../include/calculisto/hkf/eos_h2o_iapws.hpp"
 #include <calculisto/iapws/r6_inverse.hpp>
+#include <calculisto/finite_difference/finite_difference.hpp>
+    using calculisto::finite_difference::central_finite_difference;
 #include <cmath>
     using namespace calculisto::thermodynamics::hkf;
     using namespace calculisto::thermodynamics;
@@ -112,5 +114,95 @@ TEST_CASE("compute_properties_dt gives metastable liquid below the saturation pr
         V_mean = (metastable.molal_properties.volume
             + saturated.molal_properties.volume) / 2;
         CHECK(dG == Approx { V_mean * (P - p_sat) }.epsilon (1e-4));
+    }
+}
+
+// The default dielectric model is IAPWS R8-97.
+TEST_CASE("iapws_eos_t uses IAPWS R8-97 by default")
+{
+    CHECK(iapws_eos.dielectric_model () == dielectric_model_t::iapws_r8_97);
+        const auto
+    r8 = iapws_eos_t <double> { dielectric_model_t::iapws_r8_97 };
+    for (const auto T: { 298.15, 473.15, 673.15 }) // K
+    for (const auto P: { 5e7, 1e8 })              // Pa
+    {
+        CAPTURE(T);
+        CAPTURE(P);
+        check_same (
+              iapws_eos.compute_properties_tp (T, P)
+            , r8.compute_properties_tp (T, P)
+            , 0.
+        );
+    }
+}
+
+// With another dielectric model, Z = -1/epsilon of that model, at the IAPWS-95
+// density; the properties that do not depend on the dielectric constant are
+// unchanged.
+TEST_CASE("iapws_eos_t with Sverjensky et al. (2014) and Uematsu and Franck (1980)")
+{
+        namespace
+    dc = calculisto::thermodynamics::dielectric_constant;
+    for (const auto model: { dielectric_model_t::sverjensky_2014, dielectric_model_t::uematsu_1980 })
+    for (const auto T: { 373.15, 473.15, 673.15 }) // K
+    for (const auto P: { 1e8, 3e8 })              // Pa
+    {
+        CAPTURE(static_cast <int> (model));
+        CAPTURE(T);
+        CAPTURE(P);
+            const auto
+        eos = iapws_eos_t <double> { model };
+        CHECK(eos.dielectric_model () == model);
+            const auto
+        r = eos.compute_properties_tp (T, P);
+            const auto
+        r8 = iapws_eos.compute_properties_tp (T, P);
+            const auto
+        D = iapws::r6_inverse::density_pt (P, T);
+            const auto
+        E = model == dielectric_model_t::sverjensky_2014
+            ? dc::sverjensky_2014::dielectric_constant_dt (D, T)
+            : dc::uematsu_1980::dielectric_constant_dt (D, T);
+        CHECK(r.born_z == Approx { -1 / E }.epsilon (1e-12));
+        // The models differ (by less than 10 % on epsilon here).
+        CHECK(r.born_z != r8.born_z);
+        CHECK(r.born_z == Approx { r8.born_z }.epsilon (0.1));
+        CHECK(r.density == r8.density);
+        CHECK(r.molal_properties.gibbs_energy == r8.molal_properties.gibbs_energy);
+        CHECK(r.molal_properties.volume == r8.molal_properties.volume);
+        CHECK(r.hkf_g == r8.hkf_g);
+    }
+}
+
+// Q = (dZ/dP)_T, Y = (dZ/dT)_P and X = (dY/dT)_P, by finite differences, for
+// each dielectric model (as in test_born.cpp, here through iapws_eos_t).
+TEST_CASE("iapws_eos_t: Born functions consistent with finite differences, for each dielectric model")
+{
+    for (const auto model: {
+          dielectric_model_t::iapws_r8_97
+        , dielectric_model_t::sverjensky_2014
+        , dielectric_model_t::uematsu_1980
+    })
+    for (const auto T: { 373.15, 473.15, 573.15, 673.15 }) // K
+    for (const auto P: { 5e7, 1e8, 3e8 })                 // Pa
+    {
+        CAPTURE(static_cast <int> (model));
+        CAPTURE(T);
+        CAPTURE(P);
+            const auto
+        eos = iapws_eos_t <double> { model };
+            const auto
+        at = [&](double P_, double T_) { return eos.compute_properties_tp (T_, P_); };
+            const auto
+        r = at (P, T);
+            const auto
+        q_fd = central_finite_difference ([&](double P_) { return at (P_, T).born_z; }, P * 1e-6, P);
+            const auto
+        y_fd = central_finite_difference ([&](double T_) { return at (P, T_).born_z; }, 1e-3, T);
+            const auto
+        x_fd = central_finite_difference ([&](double T_) { return at (P, T_).born_y; }, 1e-3, T);
+        CHECK(r.born_q == Approx { q_fd }.scale (std::fabs (q_fd)).epsilon (1e-5));
+        CHECK(r.born_y == Approx { y_fd }.scale (std::fabs (y_fd)).epsilon (1e-5));
+        CHECK(r.born_x == Approx { x_fd }.scale (std::fabs (x_fd)).epsilon (1e-5));
     }
 }
