@@ -87,3 +87,44 @@ TEST_CASE("database lookup")
     CHECK_THROWS_AS(db.get_mineral ("Unobtainium"), std::out_of_range);
     CHECK_THROWS_AS(db.get_gas ("Unobtainium"), std::out_of_range);
 }
+
+// At T_ref, P_ref, the standard molal properties of every aqueous species are
+// its reference values, whatever the dielectric model: the reference Born
+// terms omega_ref (Z_ref + 1) and omega_ref Y_ref are those of the model that
+// gives Z and Y (iapws_eos_t sets born_z_ref and born_y_ref from its own
+// dielectric model).
+TEST_CASE("aqueous species at T_ref, P_ref, for each dielectric model")
+{
+        const auto&
+    db = database::supcrt92_prons;
+    for (const auto model: {
+          dielectric_model_t::iapws_r8_97
+        , dielectric_model_t::sverjensky_2014
+        , dielectric_model_t::uematsu_1980
+    })
+    {
+        CAPTURE(static_cast <int> (model));
+            const auto
+        eos = iapws_eos_t <double> { model };
+            const auto
+        h2o = eos.compute_properties_tp (T_ref, P_ref);
+        CHECK(h2o.born_z_ref == h2o.born_z);
+        CHECK(h2o.born_y_ref == h2o.born_y);
+        // The reference values are carried at any other state.
+            const auto
+        h2o_hot = eos.compute_properties_tp (573.15, 1e8);
+        CHECK(h2o_hot.born_z_ref == h2o.born_z);
+        CHECK(h2o_hot.born_y_ref == h2o.born_y);
+        for (auto const& [name, index]: database::supcrt92_prons_data::aqueous_species_name_to_index)
+        {
+            CAPTURE(name);
+                const auto
+            data = db.get_aqueous_species (name);
+                const auto
+            p = compute_properties (data, T_ref, P_ref, h2o);
+            CHECK(p.gibbs_energy / joule_per_calorie == Approx { data.DG }.scale (std::max (1., std::fabs (data.DG))).epsilon (1e-9));
+            CHECK(p.enthalpy / joule_per_calorie == Approx { data.DH }.scale (std::max (1., std::fabs (data.DH))).epsilon (1e-9));
+            CHECK(p.entropy / joule_per_calorie == Approx { data.S }.scale (std::max (1., std::fabs (data.S))).epsilon (1e-9));
+        }
+    }
+}

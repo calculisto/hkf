@@ -33,7 +33,14 @@ public:
         explicit
     iapws_eos_t (dielectric_model_t model = dielectric_model_t::iapws_r8_97)
         : dielectric_model_ { model }
-    {}
+    {
+        // Born functions at T_ref, P_ref with this dielectric model, for the
+        // reference terms of the aqueous species (see properties_h2o_t).
+            const auto
+        ref = compute_properties_tp (Number { T_ref }, Number { P_ref });
+        born_z_ref_ = ref.born_z;
+        born_y_ref_ = ref.born_y;
+    }
 
         dielectric_model_t
     dielectric_model () const
@@ -141,12 +148,20 @@ public:
             , .hkf_d_g_d_pressure = dgdp
             , .hkf_d_g_d_temperature = dgdt
             , .hkf_d_g_d2_temperature = dgdtt
+            , .born_z_ref = born_z_ref_
+            , .born_y_ref = born_y_ref_
         };
     }
 
 private:
         dielectric_model_t
     dielectric_model_;
+    // Z and Y at T_ref, P_ref. Until the constructor sets them (they are
+    // computed with compute_properties_tp), SUPCRT92's constants.
+        Number
+    born_z_ref_ = properties_h2o_t <Number> {}.born_z_ref;
+        Number
+    born_y_ref_ = properties_h2o_t <Number> {}.born_y_ref;
 
     // The dielectric constant and the derivatives the Born functions need:
     // (dE/dD)_T, (dE/dT)_D and (d2E/dT2)_P.

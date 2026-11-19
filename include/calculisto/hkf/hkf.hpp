@@ -571,6 +571,17 @@ properties_h2o_t
     , hkf_d_g_d_temperature
     , hkf_d_g_d2_temperature
     ;
+    // Born functions Z and Y (1/K) of the same water model at T_ref, P_ref:
+    // the reference terms omega_ref (Z_ref + 1) and omega_ref Y_ref of the
+    // aqueous species cancel at T_ref, P_ref only if they are those of the
+    // model that gives born_z and born_y. iapws_eos_t sets them from its own
+    // dielectric model. The defaults are SUPCRT92's constants (sup92d.f,
+    // Johnson-Norton dielectric constant), for water properties built by hand
+    // from SUPCRT92's.
+        Number
+    born_z_ref = -0.1278034682e-1;
+        Number
+    born_y_ref = -0.5798650444e-4;
 };
 
     template <class Number>
@@ -936,9 +947,13 @@ detail::debug_println ("{} --- ", data.name);
         + 2 * T * Y * domegadt
         + T * (Z + 1) * domegadtt
     ;
+    // Born functions at T_ref, P_ref, from the same water model as Z and Y
+    // (see properties_h2o_t).
+        auto const
+    Y_at_Pr_Tr = h2o_properties.born_y_ref;
+        auto const
+    Z_at_Pr_Tr = h2o_properties.born_z_ref;
     // S, eq. 61
-        constexpr auto
-    Y_at_Pr_Tr = -0.5798650444e-4 ;
         const auto
     S =
           data.S
@@ -957,8 +972,6 @@ detail::debug_println ("{} --- ", data.name);
         - data.omega * Y_at_Pr_Tr
     ;
     // H, eq. 60
-        constexpr auto
-    Z_at_Pr_Tr = -0.1278034682e-1;
         const auto
     H =
           data.DH
