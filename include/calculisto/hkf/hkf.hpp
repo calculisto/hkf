@@ -595,92 +595,147 @@ P_ref_in_bar = 1.; // bar
     auto
 compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
 {
-        using std::min;
+    // As SUPCRT92's minspc and its subroutines (reac92d.f): getphr, getCpr,
+    // Cptrms, Vterms, pttrms and quartz. Tmax (stored after the transition
+    // temperatures, in T[ntran]) only limits the validity of the heat
+    // capacity coefficients: like SUPCRT92, the heat capacity is integrated
+    // up to T beyond it.
         const auto
     P_in_bar = P * 1e-5;
-        auto
-    Ta = T_ref;
-        auto
-    Tb = min (T, data.T[0]);
-        auto
-    V = data.V;
-        auto
-    S =
-          data.S
-        + detail::int_Cp_dlnT (Ta, Tb, data.a[0], data.b[0], data.c[0])
-    ;
-        auto
-    int_V_dP = data.V * (P_in_bar - P_ref_in_bar) * calorie_per_bar_cm3;
-        auto
-    H =
-          data.DH
-        + detail::int_Cp_dT (Ta, Tb, data.a[0], data.b[0], data.c[0])
-        + int_V_dP
-    ;
-        auto
-    G =
-          data.DG
-        - data.S * (T - T_ref)
-        + detail::int_Cp_dT (Ta, Tb, data.a[0], data.b[0], data.c[0])
-        - detail::int_Cp_dlnT (Ta, Tb, data.a[0], data.b[0], data.c[0]) * T
-        + int_V_dP
-    ;
-    // Phase transitions at T_t_i, P_t_i (phi_P), volume terms
-    {
-            int
-        phase_index;
-        for (phase_index = 0; phase_index <= data.max_phase_transition_count; ++phase_index)
-        {
-                const auto
-            T_t_at_P_t = data.T[phase_index] + (P_in_bar - P_ref_in_bar) / (data.dP_dT[phase_index] == 0 ? 1. : data.dP_dT[phase_index]);
-            if (T < T_t_at_P_t) break;
-                const auto
-            P_t_at_T_t = P_ref_in_bar + (T - data.T[phase_index]) * data.dP_dT[phase_index];
+        const auto
+    ntran = data.max_phase_transition_count;
 
-            // WARNING: Paper-code inconsistency here
-            // Paper: -sum_{P_{t_i,T}}^P_in_bar
-            // Code: sum_{P_{ref}}^{P_{t_i,T}}
-            // Paper: eqs. 78, 79
-            // Code: reac92d.f:409,419,420,425,426
-                const auto
-            int_V_dP_tran = data.DVt[phase_index] * (P_t_at_T_t - P_ref_in_bar) * calorie_per_bar_cm3;
-
-            V += data.DVt[phase_index];
-            int_V_dP += int_V_dP_tran;
-            H -= int_V_dP_tran;
-            G -= int_V_dP_tran;
-        }
-    }
-    // Phase transitions at T_t_i, P_r (phi_T), Cp terms
+    // getphr: phase region at P and T (1 to ntran + 1), the transition
+    // temperatures depending on pressure through dP/dT.
         int
-    phase_index = 0;
-    if (data.max_phase_transition_count > 0)
-    for (; phase_index <= data.max_phase_transition_count; ++phase_index)
+    phase_region = 1;
+    for (int i = 0; i < ntran; ++i)
     {
-        if (T < data.T[phase_index]) break;
-        Ta = Tb;
-        Tb = min (T, data.T[phase_index]);
             const auto
-        int_Cp_dT = detail::int_Cp_dT (Ta, Tb, data.a[phase_index], data.b[phase_index], data.c[phase_index]);
+        T_transition_at_P = data.dP_dT[i] == 0
+            ? data.T[i]
+            : data.T[i] + (P_in_bar - P_ref_in_bar) / data.dP_dT[i];
+        if (T <= T_transition_at_P) break;
+        phase_region = i + 2;
+    }
+
+    // getCpr and Cptrms: heat capacity region at 1 bar, and the integrals of
+    // the heat capacity from T_ref to T, segment by segment.
+        int
+    Cp_region = 1;
+    for (int i = 0; i < ntran; ++i)
+    {
+        if (T > data.T[i]) ++Cp_region;
+    }
+        auto
+    int_Cp_dT = 0. * T;
+        auto
+    int_Cp_dlnT = 0. * T;
+    for (int i = 0; i < Cp_region; ++i)
+    {
             const auto
-        int_Cp_dlnT = detail::int_Cp_dlnT (Ta, Tb, data.a[phase_index], data.b[phase_index], data.c[phase_index]);
-        H +=
-                int_Cp_dT
-            + data.DHt[phase_index]
-        ;
-        G +=
-                int_Cp_dT
-            - int_Cp_dlnT * T
-            + data.DHt[phase_index] * (T / data.T[phase_index] - 1)
-        ;
+        Ta = i == 0 ? T_ref : data.T[i - 1];
+            const auto
+        Tb = i == Cp_region - 1 ? T : data.T[i];
+        int_Cp_dT += detail::int_Cp_dT (Ta, Tb, data.a[i], data.b[i], data.c[i]);
+        int_Cp_dlnT += detail::int_Cp_dlnT (Ta, Tb, data.a[i], data.b[i], data.c[i]);
     }
         const auto
     Cp = detail::Cp (
           T
-        , data.a[phase_index]
-        , data.b[phase_index]
-        , data.c[phase_index]
+        , data.a[Cp_region - 1]
+        , data.b[Cp_region - 1]
+        , data.c[Cp_region - 1]
     );
+
+    // Vterms: volume of the phase region, and its pressure integral, across
+    // the phase boundaries when they depend on pressure.
+        auto
+    V = data.V;
+    for (int i = 0; i < phase_region - 1; ++i)
+    {
+        V += data.DVt[i];
+    }
+        auto
+    int_V_dP = V * (P_in_bar - P_ref_in_bar) * calorie_per_bar_cm3;
+    if (
+            ntran > 0
+        and data.dP_dT[0] != 0
+        and T > data.T[0]
+        and not (ntran == 1 and phase_region == 2)
+        and not (ntran == 2 and phase_region == 3)
+        and not (ntran == 2 and phase_region == 2 and T < data.T[1])
+    ){
+        if (ntran == 1 or (phase_region == 1 and T < data.T[1]))
+        {
+                const auto
+            P_transition_1 = P_ref_in_bar + (T - data.T[0]) * data.dP_dT[0];
+            int_V_dP = calorie_per_bar_cm3 * (
+                  data.V * (P_in_bar - P_ref_in_bar)
+                + data.DVt[0] * (P_transition_1 - P_ref_in_bar)
+            );
+        }
+        else
+        {
+                const auto
+            P_transition_2 = P_ref_in_bar + (T - data.T[1]) * data.dP_dT[1];
+            if (phase_region == 2)
+            {
+                int_V_dP = calorie_per_bar_cm3 * (
+                      (data.V + data.DVt[0]) * (P_in_bar - P_ref_in_bar)
+                    + data.DVt[1] * (P_transition_2 - P_ref_in_bar)
+                );
+            }
+            else
+            {
+                    const auto
+                P_transition_1 = P_ref_in_bar + (T - data.T[0]) * data.dP_dT[0];
+                int_V_dP = calorie_per_bar_cm3 * (
+                      data.V * (P_in_bar - P_ref_in_bar)
+                    + data.DVt[0] * (P_transition_1 - P_ref_in_bar)
+                    + data.DVt[1] * (P_transition_2 - P_ref_in_bar)
+                );
+            }
+        }
+    }
+
+    // pttrms: enthalpies of the transitions crossed.
+    //
+    // WARNING: paper-code inconsistency. In Johnson et al. (1992, eqs. 78-80),
+    // the enthalpy terms sum over the transitions crossed when heating at
+    // P_r (phi_T, i.e. Cp_region - 1); SUPCRT92's pttrms sums over those of
+    // the phase region at P and T (phase_region - 1). They differ when a
+    // transition crossed at P_r is crossed back by compression at T (dP/dT
+    // > 0): then the code omits DH_t (1 - T/T_t). Only ferrosilite, quartz and
+    // enstatite have dP/dT != 0 in SUPCRT92's database; within 0-1000 C and
+    // 1-5000 bar, the difference reaches 43 cal/mol (quartz, 700 C, 4850 bar),
+    // 0.01 in log K. We follow the code (the reference results are
+    // SUPCRT92's).
+    //
+    // The volume terms (Vterms) are consistent with the paper: its
+    // int_{P_r}^{P} V dP - sum int_{P_t,T}^{P} DV_t dP, with V the volume of
+    // the phase stable at P_r and T, is the code's V_{P_r,T_r} (P - P_r) +
+    // sum DV_t (P_t,T - P_r).
+        auto
+    S_transitions = 0. * T;
+        auto
+    H_transitions = 0. * T;
+        auto
+    G_transitions = 0. * T;
+    for (int i = 0; i < phase_region - 1; ++i)
+    {
+        S_transitions += data.DHt[i] / data.T[i];
+        H_transitions += data.DHt[i];
+        G_transitions += data.DHt[i] * (1 - T / data.T[i]);
+    }
+
+        auto
+    S = data.S + int_Cp_dlnT + S_transitions;
+        auto
+    H = data.DH + int_Cp_dT + int_V_dP + H_transitions;
+        auto
+    G = data.DG - data.S * (T - T_ref) + int_Cp_dT - T * int_Cp_dlnT
+        + int_V_dP + G_transitions;
     // Adjust for quartz compressibility
     if (data.name == "QUARTZ" || data.name == "COESITE")
     {

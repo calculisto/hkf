@@ -7,8 +7,14 @@
     namespace
 calculisto::thermodynamics::hkf::database
 {
+// SUPCRT92's markers of missing values (sup92d.f: XNULLM, XNULLA): 999999
+// for minerals and gases, 999 for the a1-a4 of aqueous species. The scale
+// factors of a1, a2 and a4 are applied to the marker too, so only a3 keeps
+// the value 999.
     constexpr auto
 invalid_value = 999999.;
+    constexpr auto
+invalid_value_aqueous_a_3 = 999.;
 
     enum class
 type { mineral = 0, gas, aqueous_species };
@@ -1569,9 +1575,9 @@ supcrt92_prons_t
         index = index_of (supcrt92_prons_data::aqueous_species_name_to_index, "aqueous species", name);
             auto
         data = supcrt92_prons_data::aqueous_species.at (index);
-        // Filter out invalid data
+        // Filter out invalid data: SUPCRT92 sets a1-a4 to 0 (rep92d.f).
         // TODO: inform the user
-        if (data.a_3 == invalid_value)
+        if (data.a_3 == invalid_value_aqueous_a_3)
         {
             data.a_1 = 0;
             data.a_2 = 0;
