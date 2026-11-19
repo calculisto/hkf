@@ -971,7 +971,7 @@ detail::debug_println ("{} --- ", data.name);
         - data.c_2 * (1 / T_minus_Omega - 1 / T_ref_minus_Omega)
         + data.a_1 * (P_in_bar - P_ref_in_bar)
         + data.a_2 * log (P_plus_Psi / P_ref_plus_Psi)
-        + 2 / T_minus_Omega / T_ref_minus_Omega / T_ref_minus_Omega * (
+        + (2 * T - Omega) / pow (T_minus_Omega, 2) * (
               data.a_3 * (P_in_bar - P_ref_in_bar)
             + data.a_4 * log (P_plus_Psi / P_ref_plus_Psi)
           )

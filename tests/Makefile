@@ -4,6 +4,7 @@ include ../config.mk
 
 tests: \
 	tests.o \
+	test_aqueous_species.o \
 	test_born.o \
 	test_dielectric_constant_sverjensky_2014.o \
 	test_dielectric_constant_uematsu_1980.o \
@@ -18,6 +19,7 @@ check: tests
 	./tests
 
 
+test_aqueous_species.o:                     test_aqueous_species.cpp                      ../include/calculisto/hkf/hkf.hpp ../include/calculisto/hkf/database_supcrt92_prons.hpp
 test_born.o:                                test_born.cpp                                 ../include/calculisto/hkf/born.hpp
 test_dielectric_constant_sverjensky_2014.o: test_dielectric_constant_sverjensky_2014.cpp  ../include/calculisto/hkf/dielectric_constant_sverjensky_2014.hpp
 test_dielectric_constant_uematsu_1980.o:    test_dielectric_constant_uematsu_1980.cpp     ../include/calculisto/hkf/dielectric_constant_uematsu_1980.hpp
