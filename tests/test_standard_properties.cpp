@@ -100,7 +100,8 @@ TEST_CASE("aqueous species at T_ref, P_ref, for each dielectric model")
     for (const auto model: {
           dielectric_model_t::iapws_r8_97
         , dielectric_model_t::sverjensky_2014
-        , dielectric_model_t::uematsu_1980
+        , dielectric_model_t::johnson_norton_1991
+        , dielectric_model_t::uematsu_franck_1980
     })
     {
         CAPTURE(static_cast <int> (model));

@@ -1,13 +1,18 @@
 #pragma once
 #include <cmath>
 
-// https://doi.org/10.2475/ajs.291.6.541
-// James W. Johnson, Denis Norton, 1991
-// https://doi.org/10.1063/1.555632
-// M. Uematsu; E. U. Franck, 1980
+// Dielectric constant of water and steam of Uematsu and Franck (1980), the
+// IAPS release of 1977 (eq. 1 and Table 3 of the paper, Appendix B of the
+// release): a polynomial in reduced density and inverse reduced temperature
+// with ten coefficients. Valid from 273.15 to 823.15 K and densities from 0 to
+// 1150 kg/m3 (about 0 to 500 MPa). Johnson and Norton (1991) refitted the same
+// form for SUPCRT92 (dielectric_constant_johnson_norton_1991.hpp).
+//
+// M. Uematsu and E. U. Franck (1980), Static dielectric constant of water and
+// steam, J. Phys. Chem. Ref. Data 9, 1291, https://doi.org/10.1063/1.555632
 
     namespace
-calculisto::thermodynamics::dielectric_constant::uematsu_1980
+calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980
 {
     constexpr auto 
 reference_temperature = 273.15 + 25.; // K
@@ -25,89 +30,89 @@ detail
         constexpr auto
     k_1 (const auto& reduced_temperature)
     {
-        return 0.1470333593e2 / reduced_temperature;
+        return 7.62571 / reduced_temperature;
     }
         constexpr auto
     k_2 (const auto& reduced_temperature)
     {
         return 
-              0.2128462733e3 / reduced_temperature
-            - 0.1154445173e3
-            + 0.1955210925e2 * reduced_temperature
+              244.003 / reduced_temperature
+            - 140.569
+            + 27.7841 * reduced_temperature
         ;
     }
         constexpr auto
     k_3 (const auto& reduced_temperature)
     {
         return 
-            - 0.8330347980e2 / reduced_temperature
-            + 0.3213240048e2 * reduced_temperature
-            - 0.6694098645e1 * pow (reduced_temperature, 2)
+            - 96.2805 / reduced_temperature
+            + 41.7909 * reduced_temperature
+            - 10.2099 * pow (reduced_temperature, 2)
         ;
     }
         constexpr auto
     k_4 (const auto& reduced_temperature)
     {
         return 
-            - 0.3786202045e2 * pow (reduced_temperature, -2)
-            + 0.6887359646e2 / reduced_temperature
-            - 0.2729401652e2
+            - 45.2059 * pow (reduced_temperature, -2)
+            + 84.6395 / reduced_temperature
+            - 35.8644
         ;
     }
         constexpr auto
     d_k_1 (const auto& reduced_temperature)
     {
-        return - 0.1470333593e2 * pow (reduced_temperature, -2);
+        return - 7.62571 * pow (reduced_temperature, -2);
     }
         constexpr auto
     d_k_2 (const auto& reduced_temperature)
     {
         return
-            - 0.2128462733e3 * pow (reduced_temperature, -2)
-            + 0.1955210925e2
+            - 244.003 * pow (reduced_temperature, -2)
+            + 27.7841
         ;
     }
         constexpr auto
     d_k_3 (const auto& reduced_temperature)
     {
         return
-              0.8330347980e2 * pow (reduced_temperature, -2)
-            + 0.3213240048e2
-            - 2 * 0.6694098645e1 * reduced_temperature
+              96.2805 * pow (reduced_temperature, -2)
+            + 41.7909
+            - 2 * 10.2099 * reduced_temperature
         ;
     }
         constexpr auto
     d_k_4 (const auto& reduced_temperature)
     {
         return
-            + 2 * 0.3786202045e2 * pow (reduced_temperature, -3)
-            - 0.6887359646e2 * pow (reduced_temperature, -2)
+            + 2 * 45.2059 * pow (reduced_temperature, -3)
+            - 84.6395 * pow (reduced_temperature, -2)
         ;
     }
         constexpr auto
     d2_k_1 (const auto& reduced_temperature)
     {
-        return 2 * 0.1470333593e2 * pow (reduced_temperature, -3);
+        return 2 * 7.62571 * pow (reduced_temperature, -3);
     }
         constexpr auto
     d2_k_2 (const auto& reduced_temperature)
     {
-        return + 2 * 0.2128462733e3 * pow (reduced_temperature, -3);
+        return + 2 * 244.003 * pow (reduced_temperature, -3);
     }
         constexpr auto
     d2_k_3 (const auto& reduced_temperature)
     {
         return
-            - 2 * 0.8330347980e2 * pow (reduced_temperature, -3)
-            - 2 * 0.6694098645e1
+            - 2 * 96.2805 * pow (reduced_temperature, -3)
+            - 2 * 10.2099
         ;
     }
         constexpr auto
     d2_k_4 (const auto& reduced_temperature)
     {
         return
-            - 6 * 0.3786202045e2 * pow (reduced_temperature, -4)
-            + 2 * 0.6887359646e2 * pow (reduced_temperature, -3)
+            - 6 * 45.2059 * pow (reduced_temperature, -4)
+            + 2 * 84.6395 * pow (reduced_temperature, -3)
         ;
     }
 } // namespace detail                        
@@ -251,4 +256,4 @@ d_dielectric_constant_d2_temperature_at_pressure_dt (
         + d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_density_at_pressure_temperature
     ;
 }
-} // namespace calculisto::thermodynamics::dielectric_constant::uematsu_1980
+} // namespace calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980

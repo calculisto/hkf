@@ -2,7 +2,7 @@
     using doctest::Approx;
 #include "../include/calculisto/hkf/born.hpp"
 #include "../include/calculisto/hkf/dielectric_constant_sverjensky_2014.hpp"
-#include "../include/calculisto/hkf/dielectric_constant_uematsu_1980.hpp"
+#include "../include/calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp"
 #include "../include/calculisto/hkf/eos_h2o_zhang_duan_2005.hpp"
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
@@ -225,7 +225,7 @@ TEST_CASE("Born function")
                     const auto
                 z_sverj = born::z (dielectric_constant_sverj);
                     const auto
-                dielectric_constant_uemat = uematsu_1980::dielectric_constant_dt (density, temperature);
+                dielectric_constant_uemat = johnson_norton_1991::dielectric_constant_dt (density, temperature);
                     const auto
                 z_uemat = born::z (dielectric_constant_uemat);
                     const auto

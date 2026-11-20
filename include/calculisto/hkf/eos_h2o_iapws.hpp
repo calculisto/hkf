@@ -2,15 +2,17 @@
 #include "hkf.hpp"
 #include "born.hpp"
 #include "dielectric_constant_sverjensky_2014.hpp"
-#include "dielectric_constant_uematsu_1980.hpp"
+#include "dielectric_constant_johnson_norton_1991.hpp"
+#include "dielectric_constant_uematsu_franck_1980.hpp"
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
 
 // Equation of state of water for the HKF model based on the IAPWS
 // formulations: R6-95 (IAPWS-95) for the thermodynamic properties and, by
 // default, R8-97 for the dielectric constant. The dielectric constant of the
-// Born functions can be taken from Sverjensky et al. (2014) or Uematsu and
-// Franck (1980) instead, both evaluated with the IAPWS-95 density.
+// Born functions can be taken from Sverjensky et al. (2014), Johnson and Norton
+// (1991, SUPCRT92's) or Uematsu and Franck (1980) instead, all evaluated with
+// the IAPWS-95 density.
 
     namespace
 calculisto::thermodynamics::hkf
@@ -21,7 +23,8 @@ dielectric_model_t
 {
       iapws_r8_97       // IAPWS R8-97 (Fernández et al., 1997)
     , sverjensky_2014   // Sverjensky et al., 2014
-    , uematsu_1980      // Uematsu and Franck, 1980
+    , johnson_norton_1991 // Johnson and Norton, 1991 (SUPCRT92's)
+    , uematsu_franck_1980 // Uematsu and Franck, 1980
 };
 
     template <class Number>
@@ -199,10 +202,22 @@ private:
                           D, T, dDdTaP, dDd2TaP, dDdTDaPT)
                 };
             }
-            case dielectric_model_t::uematsu_1980:
+            case dielectric_model_t::johnson_norton_1991:
             {
                     namespace
-                m = calculisto::thermodynamics::dielectric_constant::uematsu_1980;
+                m = calculisto::thermodynamics::dielectric_constant::johnson_norton_1991;
+                return {
+                      m::dielectric_constant_dt (D, T)
+                    , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
+                    , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
+                    , m::d_dielectric_constant_d2_temperature_at_pressure_dt (
+                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                };
+            }
+            case dielectric_model_t::uematsu_franck_1980:
+            {
+                    namespace
+                m = calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980;
                 return {
                       m::dielectric_constant_dt (D, T)
                     , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)

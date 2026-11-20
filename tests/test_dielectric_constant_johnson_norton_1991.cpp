@@ -1,13 +1,13 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/dielectric_constant_uematsu_1980.hpp"
+#include "../include/calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp"
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
 
 
-    using namespace calculisto::thermodynamics::dielectric_constant::uematsu_1980;
+    using namespace calculisto::thermodynamics::dielectric_constant::johnson_norton_1991;
 
-TEST_CASE("dielectric_constant_uematsu_1980")
+TEST_CASE("dielectric_constant_johnson_norton_1991")
 {
         const auto
     density = 999.;

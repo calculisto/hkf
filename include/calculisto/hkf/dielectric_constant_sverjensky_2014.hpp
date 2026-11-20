@@ -124,7 +124,7 @@ detail
     b_3 =  4.747973;
 } // namespace detail
 
-// 100°C < T < 1200°C, 0.1 kbar < P < 60 kbar
+// 100°C < T < 1200°C, 1 kbar < P < 60 kbar
 // From the paper:
 // > We emphasize that Eq. (8) is completely empirical and should only be used
 // > between 100 and 1200 °C when the pressure is at least 1.0 kb.

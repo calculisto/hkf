@@ -118,12 +118,13 @@ cal/mol of ω_ref (PO4-3 has 5.6 × 10⁵), would be:
 | Dielectric model | ε at 25 °C, 1 bar | G (cal/mol) | H (cal/mol) | S (cal/mol/K) |
 |---|---|---|---|---|
 | R8-97 (default) | 78.41 | −2.7 | −14 | −0.04 |
-| Uematsu and Franck (1980) | 78.24 | 0.02 | 0.9 | 0.003 |
+| Johnson and Norton (1991) | 78.24 | 0.02 | 0.9 | 0.003 |
 | Sverjensky et al. (2014) | 81.39 | −49 | −972 | −3.1 |
 
 These errors carry over to all temperatures and pressures.
-(Johnson-Norton gives 78.25 at 25 °C, 1 bar.) Note that Sverjensky et al.
-(2014) is fitted for 100–1200 °C and 0.1–60 kbar: at 25 °C, 1 bar it is
+(SUPCRT92, Johnson-Norton with its own water density, gives 78.25 at 25 °C,
+1 bar.) Note that Sverjensky et al. (2014) is fitted for 100–1200 °C and
+1–60 kbar: at 25 °C, 1 bar it is
 outside its range.
 
 ### g function
@@ -154,8 +155,9 @@ Behaviour at the edges of the model:
 
 SUPCRT92 computes water with the Haar-Gallagher-Kell (1984) equation of
 state and the Johnson-Norton (1991) dielectric constant. hkf uses IAPWS-95
-(R6-95) and, by default, R8-97 (or Sverjensky et al., 2014, or Uematsu and
-Franck, 1980). This difference is expected: it is quantified here, not
+(R6-95) and, by default, R8-97 (or Sverjensky et al., 2014, Johnson and
+Norton, 1991, SUPCRT92's own dielectric constant, or Uematsu and Franck, 1980,
+all evaluated here with the IAPWS-95 density). This difference is expected: it is quantified here, not
 corrected.
 
 At the same T and P (IAPWS liquid density):

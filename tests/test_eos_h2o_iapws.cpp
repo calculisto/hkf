@@ -139,11 +139,11 @@ TEST_CASE("iapws_eos_t uses IAPWS R8-97 by default")
 // With another dielectric model, Z = -1/epsilon of that model, at the IAPWS-95
 // density; the properties that do not depend on the dielectric constant are
 // unchanged.
-TEST_CASE("iapws_eos_t with Sverjensky et al. (2014) and Uematsu and Franck (1980)")
+TEST_CASE("iapws_eos_t with Sverjensky et al. (2014), Johnson and Norton (1991), Uematsu and Franck (1980)")
 {
         namespace
     dc = calculisto::thermodynamics::dielectric_constant;
-    for (const auto model: { dielectric_model_t::sverjensky_2014, dielectric_model_t::uematsu_1980 })
+    for (const auto model: { dielectric_model_t::sverjensky_2014, dielectric_model_t::johnson_norton_1991, dielectric_model_t::uematsu_franck_1980 })
     for (const auto T: { 373.15, 473.15, 673.15 }) // K
     for (const auto P: { 1e8, 3e8 })              // Pa
     {
@@ -162,7 +162,9 @@ TEST_CASE("iapws_eos_t with Sverjensky et al. (2014) and Uematsu and Franck (198
             const auto
         E = model == dielectric_model_t::sverjensky_2014
             ? dc::sverjensky_2014::dielectric_constant_dt (D, T)
-            : dc::uematsu_1980::dielectric_constant_dt (D, T);
+            : model == dielectric_model_t::johnson_norton_1991
+            ? dc::johnson_norton_1991::dielectric_constant_dt (D, T)
+            : dc::uematsu_franck_1980::dielectric_constant_dt (D, T);
         CHECK(r.born_z == Approx { -1 / E }.epsilon (1e-12));
         // The models differ (by less than 10 % on epsilon here).
         CHECK(r.born_z != r8.born_z);
@@ -181,7 +183,8 @@ TEST_CASE("iapws_eos_t: Born functions consistent with finite differences, for e
     for (const auto model: {
           dielectric_model_t::iapws_r8_97
         , dielectric_model_t::sverjensky_2014
-        , dielectric_model_t::uematsu_1980
+        , dielectric_model_t::johnson_norton_1991
+        , dielectric_model_t::uematsu_franck_1980
     })
     for (const auto T: { 373.15, 473.15, 573.15, 673.15 }) // K
     for (const auto P: { 5e7, 1e8, 3e8 })                 // Pa
