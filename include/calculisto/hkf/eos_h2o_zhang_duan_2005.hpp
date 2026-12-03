@@ -411,7 +411,7 @@ initial_molar_volume_pt (
 }
 
     template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    auto
 molar_volume_pt (
       auto const& pressure
     , auto const& temperature
@@ -457,7 +457,7 @@ molar_volume_pt (
 }
 
     template <info_tag_t InfoTag>
-    constexpr auto
+    auto
 molar_volume_pt (
       auto const& pressure
     , auto const& temperature
@@ -470,7 +470,7 @@ molar_volume_pt (
         , info
     );
 }
-    constexpr auto
+    auto
 molar_volume_pt (
       auto const& pressure
     , auto const& temperature
@@ -600,7 +600,7 @@ d2_F_density_d_dr2_dr_tr (
 } // namespace detail
 
     template <info_tag_t InfoTag = info::tag::none>
-    constexpr auto
+    auto
 density_pt (
       auto const& pressure
     , auto const& temperature
@@ -652,7 +652,7 @@ initial_density_pt (
     return static_cast <decltype (pressure)> (1800.);
 }
     template <info_tag_t InfoTag>
-    constexpr auto
+    auto
 density_pt (
       auto const& pressure
     , auto const& temperature
@@ -665,7 +665,7 @@ density_pt (
         , info
     );
 }
-    constexpr auto
+    auto
 density_pt (
       auto const& pressure
     , auto const& temperature

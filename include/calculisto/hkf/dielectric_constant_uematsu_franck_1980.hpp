@@ -41,7 +41,7 @@ detail
             + 27.7841 * reduced_temperature
         ;
     }
-        constexpr auto
+        auto
     k_3 (const auto& reduced_temperature)
     {
         return 
@@ -50,7 +50,7 @@ detail
             - 10.2099 * pow (reduced_temperature, 2)
         ;
     }
-        constexpr auto
+        auto
     k_4 (const auto& reduced_temperature)
     {
         return 
@@ -59,12 +59,12 @@ detail
             - 35.8644
         ;
     }
-        constexpr auto
+        auto
     d_k_1_d_reduced_temperature (const auto& reduced_temperature)
     {
         return - 7.62571 * pow (reduced_temperature, -2);
     }
-        constexpr auto
+        auto
     d_k_2_d_reduced_temperature (const auto& reduced_temperature)
     {
         return
@@ -72,7 +72,7 @@ detail
             + 27.7841
         ;
     }
-        constexpr auto
+        auto
     d_k_3_d_reduced_temperature (const auto& reduced_temperature)
     {
         return
@@ -81,7 +81,7 @@ detail
             - 2 * 10.2099 * reduced_temperature
         ;
     }
-        constexpr auto
+        auto
     d_k_4_d_reduced_temperature (const auto& reduced_temperature)
     {
         return
@@ -89,17 +89,17 @@ detail
             - 84.6395 * pow (reduced_temperature, -2)
         ;
     }
-        constexpr auto
+        auto
     d2_k_1_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return 2 * 7.62571 * pow (reduced_temperature, -3);
     }
-        constexpr auto
+        auto
     d2_k_2_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return + 2 * 244.003 * pow (reduced_temperature, -3);
     }
-        constexpr auto
+        auto
     d2_k_3_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return
@@ -107,7 +107,7 @@ detail
             - 2 * 10.2099
         ;
     }
-        constexpr auto
+        auto
     d2_k_4_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return
@@ -117,7 +117,7 @@ detail
     }
 } // namespace detail                        
 
-    constexpr auto
+    auto
 dielectric_constant_dt (const auto& density, const auto& temperature)
 {
         using namespace detail;

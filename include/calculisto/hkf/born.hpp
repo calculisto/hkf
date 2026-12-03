@@ -73,7 +73,7 @@ x (
         * y
     ;
 }
-    constexpr auto
+    auto
 x (
       auto const& dielectric_constant
     , auto const& d2_dielectric_constant_d_temperature2_at_density

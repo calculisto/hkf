@@ -42,7 +42,7 @@ detail
             + 0.1955210915e2 * reduced_temperature
         ;
     }
-        constexpr auto
+        auto
     k_3 (const auto& reduced_temperature)
     {
         return 
@@ -51,7 +51,7 @@ detail
             - 0.6694098645e1 * pow (reduced_temperature, 2)
         ;
     }
-        constexpr auto
+        auto
     k_4 (const auto& reduced_temperature)
     {
         return 
@@ -60,12 +60,12 @@ detail
             - 0.2729401652e2
         ;
     }
-        constexpr auto
+        auto
     d_k_1_d_reduced_temperature (const auto& reduced_temperature)
     {
         return - 0.1470333593e2 * pow (reduced_temperature, -2);
     }
-        constexpr auto
+        auto
     d_k_2_d_reduced_temperature (const auto& reduced_temperature)
     {
         return
@@ -73,7 +73,7 @@ detail
             + 0.1955210915e2
         ;
     }
-        constexpr auto
+        auto
     d_k_3_d_reduced_temperature (const auto& reduced_temperature)
     {
         return
@@ -82,7 +82,7 @@ detail
             - 2 * 0.6694098645e1 * reduced_temperature
         ;
     }
-        constexpr auto
+        auto
     d_k_4_d_reduced_temperature (const auto& reduced_temperature)
     {
         return
@@ -90,17 +90,17 @@ detail
             - 0.6887359646e2 * pow (reduced_temperature, -2)
         ;
     }
-        constexpr auto
+        auto
     d2_k_1_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return 2 * 0.1470333593e2 * pow (reduced_temperature, -3);
     }
-        constexpr auto
+        auto
     d2_k_2_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return + 2 * 0.2128462733e3 * pow (reduced_temperature, -3);
     }
-        constexpr auto
+        auto
     d2_k_3_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return
@@ -108,7 +108,7 @@ detail
             - 2 * 0.6694098645e1
         ;
     }
-        constexpr auto
+        auto
     d2_k_4_d_reduced_temperature2 (const auto& reduced_temperature)
     {
         return
@@ -118,7 +118,7 @@ detail
     }
 } // namespace detail                        
 
-    constexpr auto
+    auto
 dielectric_constant_dt (const auto& density, const auto& temperature)
 {
         using namespace detail;

@@ -67,7 +67,7 @@ detail // {{{
     a_f_3 = 0.5017997e-13;
 
     // Eq. 52
-        constexpr auto
+        auto
     f (const auto& T_in_C, auto const& P_in_bar)
     {
             const auto
@@ -81,7 +81,7 @@ detail // {{{
         ;
         return r;
     }
-        constexpr auto
+        auto
     d_f_d_p (const auto& T_in_C, auto const& P_in_bar)
     {
             const auto
@@ -95,7 +95,7 @@ detail // {{{
         ;
         return r;
     }
-        constexpr auto
+        auto
     d_f_d_t (const auto& T_in_C, auto const& P_in_bar)
     {
             const auto
@@ -107,7 +107,7 @@ detail // {{{
             * (a_f_2 * pow (p, 3) + a_f_3 * pow (p, 4)) / 300
         ;
     }
-        constexpr auto
+        auto
     d2_f_d_t2 (const auto& T_in_C, auto const& P_in_bar)
     {
             const auto
@@ -168,7 +168,7 @@ detail // {{{
         return 2 * b_g_3;
     }
     // Eq. 49
-        constexpr auto
+        auto
     g (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& P_in_bar)
     {
             const auto
@@ -188,7 +188,7 @@ detail // {{{
         f_ = f (T_in_C, P_in_bar);
         return r - f_;
     }
-        constexpr auto
+        auto
     d_g_d_t (
           const auto& T_in_C
         , auto const& D_in_g_per_cm3
@@ -208,7 +208,7 @@ detail // {{{
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - d_f_d_t (T_in_C, P_in_bar);
     }
-        constexpr auto
+        auto
     d2_g_d_t2 (
           const auto& T_in_C
         , auto const& D_in_g_per_cm3
@@ -248,7 +248,7 @@ detail // {{{
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - d2_f_d_t2 (T_in_C, P_in_bar);
     }
-        constexpr auto
+        auto
     d_g_d_d (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& /*P_in_bar*/)
     {
             const auto
@@ -259,7 +259,7 @@ detail // {{{
         r = -a * b * pow (1. - D_in_g_per_cm3, b - 1);
         return r;
     }
-        constexpr auto
+        auto
     d_g_d_p (
           const auto& T_in_C
         , auto const& D_in_g_per_cm3
@@ -285,7 +285,7 @@ detail // {{{
     {
         return a * (T2 - T1) + b / 2 * (T2 * T2 - T1 * T1) - c * (1 / T2 - 1 / T1);
     }
-        constexpr auto
+        auto
     int_Cp_dlnT (auto T1, auto T2, auto a, auto b, auto c)
     {
         return a * log (T2 / T1) + b * (T2 - T1) - c / 2 * (1 / T2 / T2 - 1 / T1 / T1);
