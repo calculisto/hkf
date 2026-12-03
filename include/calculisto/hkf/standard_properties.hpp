@@ -51,14 +51,6 @@ h2o_standard_state_enthalpy               = -285830.; // J/mol
     constexpr auto
 h2o_standard_state_entropy                = 69.95;    // J/mol/K
 
-// Don't have a source for these...
-// But we don't use them, so...
-/*
-    constexpr auto
-h2o_standard_state_molar_volume           = 18.1e-3;  // m3/mol
-    constexpr auto
-h2o_standard_state_isobaric_heat_capacity = 75.28;    // J/mol/K
-*/
     constexpr auto
 gas_constant_in_cal_per_mol_per_K = 1.9872; // cal/mol/K
 
