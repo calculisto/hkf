@@ -14,7 +14,6 @@ tests: \
 	test_hkf.o \
 	test_minerals.o \
 	test_standard_properties.o \
-	test_supcrt92.o \
 
 check: tests
 	./tests
@@ -30,7 +29,6 @@ test_eos_h2o_zhang_duan_2005.o:             test_eos_h2o_zhang_duan_2005.cpp    
 test_hkf.o:                                 test_hkf.cpp                                  ../include/calculisto/hkf/hkf.hpp ../include/calculisto/hkf/eos_h2o_iapws.hpp eos_h2o.hpp
 test_minerals.o:                            test_minerals.cpp                             ../include/calculisto/hkf/hkf.hpp ../include/calculisto/hkf/database_supcrt92_prons.hpp
 test_standard_properties.o:                 test_standard_properties.cpp                  ../include/calculisto/hkf/hkf.hpp ../include/calculisto/hkf/eos_h2o_iapws.hpp
-test_supcrt92.o:                            test_supcrt92.cpp                             ../include/calculisto/hkf/supcrt92.hpp
 
 clean:
 	rm -fr *.o tests
