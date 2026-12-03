@@ -12,11 +12,28 @@
 
 #include "skarn_result_aqueous_species.hpp"
 
-#include <boost/math/special_functions.hpp>
-    using boost::math::relative_difference;
+#include <algorithm>
+#include <cmath>
+#include <limits>
 
-#include <fmt/format.h>
-    using fmt::println;
+    // Boost.Math's relative_difference, which these tests used: the larger
+    // of |a - b| / |a| and |a - b| / |b|; the largest double for a NaN, an
+    // infinity against another value, or values of opposite signs; a value
+    // below the smallest normal double is raised to it.
+    auto
+relative_difference (double a, double b)
+{
+        constexpr auto
+    largest = std::numeric_limits <double>::max ();
+        constexpr auto
+    smallest = std::numeric_limits <double>::min ();
+    if (std::isnan (a) or std::isnan (b)) return largest;
+    if (std::isinf (a) or std::isinf (b)) return a == b ? 0. : largest;
+    if ((a < 0) != (b < 0) and a != 0 and b != 0) return largest;
+    a = std::max (std::fabs (a), smallest);
+    b = std::max (std::fabs (b), smallest);
+    return std::max (std::fabs ((a - b) / a), std::fabs ((a - b) / b));
+}
 
     auto
 relative_error (double a, double b, double zero = 1e-8)

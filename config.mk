@@ -9,5 +9,3 @@ CXXFLAGS=-g \
 					-I../git_submodules/calculisto/root_finding/include/ \
 					-I../git_submodules/calculisto/finite_difference/include/ \
 
-LDLIBS+= -lfmt
-
