@@ -70,6 +70,7 @@ detail // {{{
         auto
     f (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
+            using std::pow;
             const auto
         t = (T_in_C - 155) / 300;
             const auto
@@ -84,6 +85,7 @@ detail // {{{
         auto
     d_f_d_p (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
+            using std::pow;
             const auto
         t = (T_in_C - 155) / 300;
             const auto
@@ -98,6 +100,7 @@ detail // {{{
         auto
     d_f_d_t (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
+            using std::pow;
             const auto
         t = (T_in_C - 155.) / 300;
             const auto
@@ -110,11 +113,11 @@ detail // {{{
         auto
     d2_f_d_t2 (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
+            using std::pow;
             const auto
         t = (T_in_C - 155.) / 300;
             const auto
         p = 1000. - P_in_bar;
-            using std::pow;
         return
               (4.8 * 3.8 * pow (t, 2.8) + 16 * 15 * a_f_1 * pow (t, 14))
             * (a_f_2 * pow (p, 3) + a_f_3 * pow (p, 4)) / 300 / 300
@@ -171,6 +174,7 @@ detail // {{{
         auto
     g (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& P_in_bar) noexcept
     {
+            using std::pow;
             const auto
         a = a_g (T_in_C);
             const auto
@@ -196,6 +200,7 @@ detail // {{{
         , auto const& d_D_in_g_per_cm3_d_T_in_C
     ) noexcept
     {
+            using std::log, std::pow;
             const auto
         a = a_g (T_in_C);
             const auto
@@ -218,6 +223,7 @@ detail // {{{
         , auto const& d2_D_in_g_per_cm3_d_T_in_C2
     ) noexcept
     {
+            using std::log, std::pow;
             const auto
         a = a_g (T_in_C);
             const auto
@@ -253,6 +259,7 @@ detail // {{{
         auto
     d_g_d_d (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& /*P_in_bar*/) noexcept
     {
+            using std::pow;
             const auto
         a = a_g (T_in_C);
             const auto
@@ -291,6 +298,7 @@ detail // {{{
         auto
     int_Cp_dlnT (auto T1, auto T2, auto a, auto b, auto c) noexcept
     {
+            using std::log;
         return a * log (T2 / T1) + b * (T2 - T1) - c / 2 * (1 / T2 / T2 - 1 / T1 / T1);
     }
 } // }}} namespace detail
@@ -307,6 +315,7 @@ born_coefficient_and_derivatives (
     , auto const& h2o_properties
 ) noexcept
 {
+        using std::fabs, std::pow;
     if (data.charge == 0 or data.name == "H+")
     {
         return std::tuple {
@@ -490,6 +499,7 @@ P_ref_in_bar = 1.; // bar
     auto
 compute_properties (data_mineral_t const& data, auto const& T, auto const& P) noexcept
 {
+        using std::log;
     // As SUPCRT92's minspc and its subroutines (reac92d.f): getphr, getCpr,
     // Cptrms, Vterms, pttrms and quartz. Tmax (stored after the transition
     // temperatures, in T[ntran]) only limits the validity of the heat
@@ -779,6 +789,7 @@ compute_properties (
     , auto const& h2o_properties
 ) noexcept
 {
+        using std::log, std::pow;
         const auto
     P_in_bar = P * 1e-5;
     // V, eq. 45

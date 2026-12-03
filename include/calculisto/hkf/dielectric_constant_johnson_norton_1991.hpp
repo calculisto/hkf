@@ -45,6 +45,7 @@ detail
         auto
     k_3 (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return 
             - 0.8330347980e2 / reduced_temperature
             + 0.3213240048e2 * reduced_temperature
@@ -54,6 +55,7 @@ detail
         auto
     k_4 (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return 
             - 0.3786202045e2 * pow (reduced_temperature, -2)
             + 0.6887359646e2 / reduced_temperature
@@ -63,11 +65,13 @@ detail
         auto
     d_k_1_d_reduced_temperature (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return - 0.1470333593e2 * pow (reduced_temperature, -2);
     }
         auto
     d_k_2_d_reduced_temperature (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return
             - 0.2128462733e3 * pow (reduced_temperature, -2)
             + 0.1955210915e2
@@ -76,6 +80,7 @@ detail
         auto
     d_k_3_d_reduced_temperature (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return
               0.8330347980e2 * pow (reduced_temperature, -2)
             + 0.3213240048e2
@@ -85,6 +90,7 @@ detail
         auto
     d_k_4_d_reduced_temperature (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return
             + 2 * 0.3786202045e2 * pow (reduced_temperature, -3)
             - 0.6887359646e2 * pow (reduced_temperature, -2)
@@ -93,16 +99,19 @@ detail
         auto
     d2_k_1_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return 2 * 0.1470333593e2 * pow (reduced_temperature, -3);
     }
         auto
     d2_k_2_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return + 2 * 0.2128462733e3 * pow (reduced_temperature, -3);
     }
         auto
     d2_k_3_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return
             - 2 * 0.8330347980e2 * pow (reduced_temperature, -3)
             - 2 * 0.6694098645e1
@@ -111,6 +120,7 @@ detail
         auto
     d2_k_4_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
     {
+            using std::pow;
         return
             - 6 * 0.3786202045e2 * pow (reduced_temperature, -4)
             + 2 * 0.6887359646e2 * pow (reduced_temperature, -3)
@@ -121,6 +131,7 @@ detail
     auto
 dielectric_constant_dt (const auto& density, const auto& temperature) noexcept
 {
+        using std::pow;
         using namespace detail;
         const auto
     reduced_temperature = temperature / reference_temperature;
@@ -140,6 +151,7 @@ d_dielectric_constant_d_density_at_temperature_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         using namespace detail;
         const auto
     reduced_temperature = temperature / reference_temperature;
@@ -158,6 +170,7 @@ d2_dielectric_constant_d_density2_at_temperature_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         using namespace detail;
         const auto
     reduced_temperature = temperature / reference_temperature;
@@ -175,6 +188,7 @@ d_dielectric_constant_d_temperature_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         using namespace detail;
         const auto
     reduced_temperature = temperature / reference_temperature;
@@ -193,6 +207,7 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         using namespace detail;
         const auto
     reduced_temperature = temperature / reference_temperature;
@@ -211,6 +226,7 @@ d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         using namespace detail;
         const auto
     reduced_temperature = temperature / reference_temperature;
@@ -257,6 +273,7 @@ d2_dielectric_constant_d_temperature2_at_pressure_dt (
     , auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
 ) noexcept
 {
+        using std::pow;
     return
           d2_dielectric_constant_d_temperature2_at_density_dt (density, temperature)
         + 2 * d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)

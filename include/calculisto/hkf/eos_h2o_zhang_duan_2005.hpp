@@ -67,6 +67,7 @@ z_vr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
@@ -99,6 +100,7 @@ d_z_d_vr_vr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
@@ -133,6 +135,7 @@ d_z_d_tr_vr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     dB = 2 * a_2 * Tr + 3 * a_3 * pow (Tr, 2);
@@ -165,6 +168,7 @@ z_dr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
@@ -197,6 +201,7 @@ d_z_d_tr_dr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     dB = 2 * a_2 * Tr + 3 * a_3 * pow (Tr, 2);
@@ -228,6 +233,7 @@ d_z_d_dr_dr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
@@ -261,6 +267,7 @@ d2_z_d_tr2_dr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     d2B = 2 * a_2 + 6 * a_3 * Tr;
@@ -292,6 +299,7 @@ d2_z_d_dr_d_tr_dr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     dB = 2 * a_2 * Tr + 3 * a_3 * pow (Tr, 2);
@@ -325,6 +333,7 @@ d2_z_d_dr2_dr_tr (
     , auto const& Tr // reduced_temperature
 ) noexcept
 {
+        using std::exp, std::pow;
         using namespace detail;
         const auto
     C = a_4 + a_5 * pow (Tr, 2) + a_6 * pow (Tr, 3);
@@ -745,6 +754,7 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
     , auto const& temperature
 ) noexcept
 {
+        using std::pow;
         auto const
     reduced_density = density * 1e-3 / critical_density;
         const auto

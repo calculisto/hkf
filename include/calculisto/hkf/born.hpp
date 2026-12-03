@@ -91,6 +91,7 @@ x (
     , auto const& y
 ) noexcept
 {
+        using std::pow;
     return 
         (
             d2_dielectric_constant_d_temperature2_at_density
