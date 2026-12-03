@@ -6,40 +6,38 @@
     namespace
 calculisto::thermodynamics::hkf
 {
-    namespace
-detail
+// The data common to the minerals, gases and aqueous species of the
+// database (the lines of a species in SUPCRT92's sprons92.dat).
+    struct
+data_species_t
 {
-        struct
-    data_base_t
-    {
-        // line 1
-            std::string_view
-        name;                         // mname, gname, aname
-            std::string_view
-        chemical_formula_structural;  // mform, gform, aform
-        // line 2
-            std::string_view
-        abbreviation;
-            std::string_view
-        chemical_formula_elemental;
-        // line 3
-            std::string_view
-        reference;
-            std::string_view
-        date;
-        // line 4
-            double
-        DG;                     // Gfmin, Gfgas, Gfaqs
-            double
-        DH;                     // Hfmin, Hfgas, Hfaqs
-            double
-        S;                     // SprTrm, SPrTrg, SPrTra
-    };
-} // namespce detail
+    // line 1
+        std::string_view
+    name;                         // mname, gname, aname
+        std::string_view
+    chemical_formula_structural;  // mform, gform, aform
+    // line 2
+        std::string_view
+    abbreviation;
+        std::string_view
+    chemical_formula_elemental;
+    // line 3
+        std::string_view
+    reference;
+        std::string_view
+    date;
+    // line 4
+        double
+    DG;                     // Gfmin, Gfgas, Gfaqs
+        double
+    DH;                     // Hfmin, Hfgas, Hfaqs
+        double
+    S;                     // SprTrm, SPrTrg, SPrTra
+};
 
     struct
 data_gas_t
-    : detail::data_base_t
+    : data_species_t
 {
     // line 4, continued
         double
@@ -55,7 +53,7 @@ data_gas_t
 };
     struct
 data_mineral_t
-    : detail::data_base_t
+    : data_species_t
 {
     // line 4, continued
         double
@@ -83,7 +81,7 @@ data_mineral_t
 };
     struct
 data_aqueous_species_t
-    : detail::data_base_t
+    : data_species_t
 {
     // line 5
         double

@@ -305,7 +305,7 @@ TEST_CASE("aqueous species against SUPCRT92, with SUPCRT92's water")
             const auto
         h2o = h2o_properties (s);
             const auto
-        [ w, dwdP, dwdT, d2wdT2 ] = detail::omega_and_derivatives (data, h2o);
+        [ w, dwdP, dwdT, d2wdT2 ] = born_coefficient_and_derivatives (data, h2o);
         CHECK(w      == Approx { r.w      }.scale (std::max (1., std::fabs (r.w     ))).epsilon (1e-12));
         CHECK(dwdP   == Approx { r.dwdP   }.scale (std::max (1e-6, std::fabs (r.dwdP  ))).epsilon (1e-12));
         CHECK(dwdT   == Approx { r.dwdT   }.scale (std::max (1e-6, std::fabs (r.dwdT  ))).epsilon (1e-12));

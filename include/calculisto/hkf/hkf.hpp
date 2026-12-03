@@ -298,68 +298,73 @@ detail // {{{
     {
         return a * log (T2 / T1) + b * (T2 - T1) - c / 2 * (1 / T2 / T2 - 1 / T1 / T1);
     }
-        
-        
-        const auto
-    omega_and_derivatives (
-          data_aqueous_species_t const& data
-        , auto const& h2o_properties
-    ){
-        if (data.charge == 0 or data.name == "H+")
-        {
-            return std::tuple {
-                data.omega
-                , 0.
-                , 0.
-                , 0.
-            };
-        }
-            constexpr auto
-        eta = 0.166027e6; // Å.cal.mol-1
-            const auto
-        re_ref = pow (data.charge, 2) 
-            / (data.omega / eta + data.charge / 3.082)
-        ;
-            const auto
-        g = h2o_properties.hkf_g;
-            const auto
-        r = re_ref + fabs (data.charge) * g;
-            const auto
-        omega = eta * 
-            (pow (data.charge, 2) / r - data.charge / (3.082 + g))
-        ;
-            const auto
-        domegadp = eta * (
-              -fabs (pow (data.charge, 3)) / pow (r, 2) 
-            + data.charge / pow (3.082 + g, 2)
-        ) * h2o_properties.d_hkf_g_d_pressure_at_temperature;
-            const auto
-        dgdt = h2o_properties.d_hkf_g_d_temperature_at_pressure;
-            const auto
-        domegadt = -eta * (
-              fabs (pow (data.charge, 3)) / pow (r, 2)
-            - data.charge / pow (3.082 + g, 2)
-        ) * dgdt;
-            const auto
-        domegadtt =
-              2 * eta * (
-                    pow (data.charge, 4) / pow (r, 3)
-                  - data.charge / pow (3.082 + g, 3)
-              ) * dgdt * dgdt
-            - eta * (
-                  fabs (pow (data.charge, 3)) / pow (r, 2) 
-                - data.charge / pow (3.082 + g, 2)
-            ) * h2o_properties.d2_hkf_g_d_temperature2_at_pressure
-        ;
-              
+} // }}} namespace detail
+
+// Born coefficient omega of an aqueous species and its derivatives, as in
+// SUPCRT92's omeg92 (Johnson et al., 1992, eqs. 55, 56, 63-65): the tuple
+// (omega, d omega / d P at T, d omega / d T at P, d2 omega / d T2 at P), in
+// the units of the database (cal/mol) per bar and per K. h2o_properties gives
+// HKF's g function of the water and its derivatives (properties_h2o_t).
+// omega is constant for the neutral species and H+.
+    const auto
+born_coefficient_and_derivatives (
+      data_aqueous_species_t const& data
+    , auto const& h2o_properties
+){
+    if (data.charge == 0 or data.name == "H+")
+    {
         return std::tuple {
-              omega
-            , domegadp
-            , domegadt
-            , domegadtt
+            data.omega
+            , 0.
+            , 0.
+            , 0.
         };
     }
-} // }}} namespace detail
+        constexpr auto
+    eta = 0.166027e6; // Å.cal.mol-1
+        const auto
+    re_ref = pow (data.charge, 2) 
+        / (data.omega / eta + data.charge / 3.082)
+    ;
+        const auto
+    g = h2o_properties.hkf_g;
+        const auto
+    r = re_ref + fabs (data.charge) * g;
+        const auto
+    omega = eta * 
+        (pow (data.charge, 2) / r - data.charge / (3.082 + g))
+    ;
+        const auto
+    domegadp = eta * (
+          -fabs (pow (data.charge, 3)) / pow (r, 2) 
+        + data.charge / pow (3.082 + g, 2)
+    ) * h2o_properties.d_hkf_g_d_pressure_at_temperature;
+        const auto
+    dgdt = h2o_properties.d_hkf_g_d_temperature_at_pressure;
+        const auto
+    domegadt = -eta * (
+          fabs (pow (data.charge, 3)) / pow (r, 2)
+        - data.charge / pow (3.082 + g, 2)
+    ) * dgdt;
+        const auto
+    domegadtt =
+          2 * eta * (
+                pow (data.charge, 4) / pow (r, 3)
+              - data.charge / pow (3.082 + g, 3)
+          ) * dgdt * dgdt
+        - eta * (
+              fabs (pow (data.charge, 3)) / pow (r, 2) 
+            - data.charge / pow (3.082 + g, 2)
+        ) * h2o_properties.d2_hkf_g_d_temperature2_at_pressure
+    ;
+          
+    return std::tuple {
+          omega
+        , domegadp
+        , domegadt
+        , domegadtt
+    };
+}
 
 
 // WARNING: Input: in S.I. units, output in HKF units (bar, cal, etc.)
@@ -797,7 +802,7 @@ compute_properties (
         , domegadp 
         , domegadt 
         , domegadtt 
-    ] = detail::omega_and_derivatives (data, h2o_properties);
+    ] = born_coefficient_and_derivatives (data, h2o_properties);
         auto const 
     Q = h2o_properties.born_q;
         auto const 

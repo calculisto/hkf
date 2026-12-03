@@ -237,7 +237,7 @@ TEST_CASE("hkf")
                 , domegadp 
                 , domegadt 
                 , domegadtt 
-            ] = omega_and_derivatives (aq_data, h2o_supcrt);
+            ] = born_coefficient_and_derivatives (aq_data, h2o_supcrt);
             CHECK_MESSAGE(relative_error (omega    , results.w     ) < 1e-4, "Got ", omega    , " expected ", results.w     );
             CHECK_MESSAGE(relative_error (domegadp , results.dwdP  ) < 1e-4, "Got ", domegadp , " expected ", results.dwdP  );
             CHECK_MESSAGE(relative_error (domegadt , results.dwdT  ) < 1e-4, "Got ", domegadt , " expected ", results.dwdT  );
@@ -504,7 +504,7 @@ TEST_CASE("hkf")
                     , domegadp 
                     , domegadt 
                     , domegadtt 
-                ] = omega_and_derivatives (aq_data, h2o);
+                ] = born_coefficient_and_derivatives (aq_data, h2o);
                 CHECK(domegadp == Approx { central_finite_difference (
                       // domegadp is in cal/mol/bar: differentiate w.r.t. P in bar
                       [T, &aq_data](auto P_in_bar_)
@@ -512,7 +512,7 @@ TEST_CASE("hkf")
                             const auto
                         h2o_ = iapws_eos.compute_properties_tp (T, P_in_bar_ * 1e5);
                             const auto
-                        r = omega_and_derivatives (aq_data, h2o_);
+                        r = born_coefficient_and_derivatives (aq_data, h2o_);
                         return std::get <0> (r);
                       }
                     , 1e-5 // bar (= 1 Pa)
@@ -524,7 +524,7 @@ TEST_CASE("hkf")
                             const auto
                         h2o_ = iapws_eos.compute_properties_tp (T_, P);
                             const auto
-                        r = omega_and_derivatives (aq_data, h2o_);
+                        r = born_coefficient_and_derivatives (aq_data, h2o_);
                         return std::get <0> (r);
                       }
                     , 1e-6
@@ -536,7 +536,7 @@ TEST_CASE("hkf")
                             const auto
                         h2o_ = iapws_eos.compute_properties_tp (T_, P);
                             const auto
-                        r = omega_and_derivatives (aq_data, h2o_);
+                        r = born_coefficient_and_derivatives (aq_data, h2o_);
                         return std::get <2> (r);
                       }
                     , 1e-6

@@ -2,7 +2,7 @@
 #include <array>
 
     struct
-omega_and_derivatives_t
+born_coefficient_and_derivatives_t
 {
         double
       w
@@ -23,7 +23,7 @@ aq_sp_data_t
     , dgdT
     , d2gdT2
     ;
-        std::array <omega_and_derivatives_t, 3>
+        std::array <born_coefficient_and_derivatives_t, 3>
     w_and_co;
 };
 
