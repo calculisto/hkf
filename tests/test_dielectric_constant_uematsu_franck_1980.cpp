@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/dielectric_constant_uematsu_franck_1980.hpp"
+#include <calculisto/hkf/dielectric_constant_uematsu_franck_1980.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
     using calculisto::finite_difference::central_finite_difference;

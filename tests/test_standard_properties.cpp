@@ -1,8 +1,8 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/hkf.hpp"
-#include "../include/calculisto/hkf/database_supcrt92_prons.hpp"
-#include "../include/calculisto/hkf/eos_h2o_iapws.hpp"
+#include <calculisto/hkf/hkf.hpp>
+#include <calculisto/hkf/database_supcrt92_prons.hpp>
+#include <calculisto/hkf/eos_h2o_iapws.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
     using namespace calculisto::thermodynamics::hkf;

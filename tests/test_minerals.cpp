@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
-#include "../include/calculisto/hkf/hkf.hpp"
-#include "../include/calculisto/hkf/database_supcrt92_prons.hpp"
+#include <calculisto/hkf/hkf.hpp>
+#include <calculisto/hkf/database_supcrt92_prons.hpp>
 #include <cmath>
 #include <string_view>
 #include <vector>

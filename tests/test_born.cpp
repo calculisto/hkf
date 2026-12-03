@@ -1,9 +1,9 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/born.hpp"
-#include "../include/calculisto/hkf/dielectric_constant_sverjensky_2014.hpp"
-#include "../include/calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp"
-#include "../include/calculisto/hkf/eos_h2o_zhang_duan_2005.hpp"
+#include <calculisto/hkf/born.hpp>
+#include <calculisto/hkf/dielectric_constant_sverjensky_2014.hpp>
+#include <calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp>
+#include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>

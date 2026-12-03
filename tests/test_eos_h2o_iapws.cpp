@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/eos_h2o_iapws.hpp"
+#include <calculisto/hkf/eos_h2o_iapws.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;

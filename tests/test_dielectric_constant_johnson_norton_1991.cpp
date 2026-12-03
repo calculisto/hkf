@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp"
+#include <calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
 

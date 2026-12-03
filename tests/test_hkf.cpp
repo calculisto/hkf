@@ -1,7 +1,7 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/hkf.hpp"
-#include "../include/calculisto/hkf/database_supcrt92_prons.hpp"
+#include <calculisto/hkf/hkf.hpp>
+#include <calculisto/hkf/database_supcrt92_prons.hpp>
     using namespace calculisto::thermodynamics::hkf;
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>

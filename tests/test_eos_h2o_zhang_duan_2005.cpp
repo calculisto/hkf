@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
-#include "../include/calculisto/hkf/eos_h2o_zhang_duan_2005.hpp"
+#include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
 #include <vector>
     using namespace calculisto::thermodynamics::eos::water::zhang_2005;
 #include <calculisto/finite_difference/finite_difference.hpp>
