@@ -209,3 +209,46 @@ TEST_CASE("iapws_eos_t: Born functions consistent with finite differences, for e
         CHECK(r.born_x == Approx { x_fd }.scale (std::fabs (x_fd)).epsilon (1e-5));
     }
 }
+
+// The isobaric heat capacity of water is (dH/dT)_P and T (dS/dT)_P: a check
+// of R6's heat capacity independent of its formula, by central finite
+// differences of the enthalpy and entropy, in the liquid and supercritical
+// states. The finite differences are within 5e-9 of the heat capacity.
+TEST_CASE("iapws_eos_t: heat capacity of water from its enthalpy and entropy")
+{
+    for (const auto T: {
+          273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15, 1073.15
+        , 1273.15
+    }) // K
+    for (const auto P: { 1e5, 1e7, 5e7, 1e8, 5e8, 1e9 }) // Pa
+    {
+        if (T < iapws::critical_temperature
+            && P < std::get <0> (iapws::r6_inverse::saturation_pressure_t (T)))
+        {
+            continue;
+        }
+        CAPTURE(T);
+        CAPTURE(P);
+            const auto
+        at = [&](double T_)
+        {
+            return iapws_eos.compute_properties_tp (T_, P).molal_properties;
+        };
+            const auto
+        Cp = at (T).isobaric_heat_capacity;
+            const auto
+        dH_dT = central_finite_difference (
+              [&](double T_) { return at (T_).enthalpy; }
+            , 1e-3
+            , T
+        );
+            const auto
+        dS_dT = central_finite_difference (
+              [&](double T_) { return at (T_).entropy; }
+            , 1e-3
+            , T
+        );
+        CHECK(Cp == Approx { dH_dT }.epsilon (1e-6));
+        CHECK(Cp == Approx { T * dS_dT }.epsilon (1e-6));
+    }
+}
