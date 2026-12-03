@@ -29,7 +29,8 @@ detail
 dielectric_constant_dt (
       auto const& density
     , auto const& temperature
-){
+) noexcept
+{
         using namespace detail;
         const auto 
     T = temperature - 273.15; // [K] -> [°C]
@@ -46,7 +47,8 @@ dielectric_constant_dt (
 d_dielectric_constant_d_density_at_temperature_dt (
       auto const& density
     , auto const& temperature
-){
+) noexcept
+{
         using namespace detail;
         const auto 
     T = temperature - 273.15; // [K] -> [°C]
@@ -62,7 +64,8 @@ d_dielectric_constant_d_density_at_temperature_dt (
 d2_dielectric_constant_d_density2_at_temperature_dt (
       auto const& density
     , auto const& temperature
-){
+) noexcept
+{
         using namespace detail;
         const auto 
     T = temperature - 273.15; // [K] -> [°C]
@@ -78,7 +81,8 @@ d2_dielectric_constant_d_density2_at_temperature_dt (
 d_dielectric_constant_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
-){
+) noexcept
+{
         using namespace detail;
         const auto 
     T = temperature - 273.15; // [K] -> [°C]
@@ -98,7 +102,8 @@ d_dielectric_constant_d_temperature_at_density_dt (
 d2_dielectric_constant_d_temperature2_at_density_dt (
       auto const& density
     , auto const& temperature
-){
+) noexcept
+{
         using namespace detail;
         const auto 
     T = temperature - 273.15; // [K] -> [°C]
@@ -122,7 +127,8 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
 d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
-){
+) noexcept
+{
         using namespace detail;
         const auto 
     T = temperature - 273.15; // [K] -> [°C]
@@ -143,7 +149,8 @@ d_dielectric_constant_d_pressure_at_temperature_dt (
       auto const& density
     , auto const& temperature
     , auto const& d_density_d_pressure_at_temperature
-){
+) noexcept
+{
     return 
           d_density_d_pressure_at_temperature 
         * d_dielectric_constant_d_density_at_temperature_dt (density, temperature);
@@ -154,7 +161,8 @@ d_dielectric_constant_d_temperature_at_pressure_dt (
       const auto& density
     , const auto& temperature
     , const auto& d_density_d_temperature_at_pressure
-){
+) noexcept
+{
     return 
           d_dielectric_constant_d_temperature_at_density_dt (density, temperature)
         + d_dielectric_constant_d_density_at_temperature_dt (density, temperature)
@@ -168,7 +176,8 @@ d2_dielectric_constant_d_temperature2_at_pressure_dt (
     , auto const& d_density_d_temperature_at_pressure
     , auto const& d_density_d_temperature_at_pressure_d_temperature_at_density
     , auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
-){
+) noexcept
+{
     return
           d2_dielectric_constant_d_temperature2_at_density_dt (density, temperature)
         + 2 * d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)

@@ -5,6 +5,8 @@
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
 #include <cmath>
+#include <type_traits>
+#include <utility>
     using namespace calculisto::thermodynamics::hkf;
     using namespace calculisto::thermodynamics;
 
@@ -49,6 +51,26 @@ namespace
 
 // In the stable domain, the density-based entry point reproduces the
 // pressure-based one: the density at (T, P) gives back the same properties.
+// The properties at (D, T) have no precondition: they don't throw. Those at
+// (P, T), and the constructor, which computes them at T_ref, P_ref, find the
+// density, and throw where the method doesn't converge.
+    namespace
+iapws_eos_noexcept_test
+{
+        using
+    eos_t = calculisto::thermodynamics::hkf::iapws_eos_t <double>;
+    static_assert (noexcept (
+        std::declval <eos_t const&> ().compute_properties_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        std::declval <eos_t const&> ().dielectric_model ()
+    ));
+    static_assert (not noexcept (
+        std::declval <eos_t const&> ().compute_properties_tp (300., 1e5)
+    ));
+    static_assert (not std::is_nothrow_default_constructible_v <eos_t>);
+} // namespace iapws_eos_noexcept_test
+
 TEST_CASE("compute_properties_dt agrees with compute_properties_tp in the stable domain")
 {
     for (const auto T: { 273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15 }) // K

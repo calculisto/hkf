@@ -68,7 +68,7 @@ detail // {{{
 
     // Eq. 52
         auto
-    f (const auto& T_in_C, auto const& P_in_bar)
+    f (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
             const auto
         t = (T_in_C - 155) / 300;
@@ -82,7 +82,7 @@ detail // {{{
         return r;
     }
         auto
-    d_f_d_p (const auto& T_in_C, auto const& P_in_bar)
+    d_f_d_p (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
             const auto
         t = (T_in_C - 155) / 300;
@@ -96,7 +96,7 @@ detail // {{{
         return r;
     }
         auto
-    d_f_d_t (const auto& T_in_C, auto const& P_in_bar)
+    d_f_d_t (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
             const auto
         t = (T_in_C - 155.) / 300;
@@ -108,7 +108,7 @@ detail // {{{
         ;
     }
         auto
-    d2_f_d_t2 (const auto& T_in_C, auto const& P_in_bar)
+    d2_f_d_t2 (const auto& T_in_C, auto const& P_in_bar) noexcept
     {
             const auto
         t = (T_in_C - 155.) / 300;
@@ -137,39 +137,39 @@ detail // {{{
 
     // Eq. 50
         constexpr auto
-    a_g (const auto& T_in_C)
+    a_g (const auto& T_in_C) noexcept
     {
         return a_g_1 + a_g_2 * T_in_C + a_g_3 * T_in_C * T_in_C;
     }
         constexpr auto
-    d_a_g_d_t (const auto& T_in_C)
+    d_a_g_d_t (const auto& T_in_C) noexcept
     {
         return a_g_2 + 2 * a_g_3 * T_in_C;
     }
         constexpr auto
-    d2_a_g_d_t2 ([[maybe_unused]]const auto& T_in_C)
+    d2_a_g_d_t2 ([[maybe_unused]]const auto& T_in_C) noexcept
     {
         return 2 * a_g_3;
     }
     // Eq. 51
         constexpr auto
-    b_g (const auto& T_in_C)
+    b_g (const auto& T_in_C) noexcept
     {
         return b_g_1 + b_g_2 * T_in_C + b_g_3 * T_in_C * T_in_C;
     }
         constexpr auto
-    d_b_g_d_t (const auto& T_in_C)
+    d_b_g_d_t (const auto& T_in_C) noexcept
     {
         return b_g_2 + 2 * b_g_3 * T_in_C;
     }
         constexpr auto
-    d2_b_g_d_t2 ([[maybe_unused]]const auto& T_in_C)
+    d2_b_g_d_t2 ([[maybe_unused]]const auto& T_in_C) noexcept
     {
         return 2 * b_g_3;
     }
     // Eq. 49
         auto
-    g (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& P_in_bar)
+    g (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& P_in_bar) noexcept
     {
             const auto
         a = a_g (T_in_C);
@@ -194,7 +194,8 @@ detail // {{{
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
         , auto const& d_D_in_g_per_cm3_d_T_in_C
-    ){
+    ) noexcept
+    {
             const auto
         a = a_g (T_in_C);
             const auto
@@ -215,7 +216,8 @@ detail // {{{
         , auto const& P_in_bar
         , auto const& d_D_in_g_per_cm3_d_T_in_C
         , auto const& d2_D_in_g_per_cm3_d_T_in_C2
-    ){
+    ) noexcept
+    {
             const auto
         a = a_g (T_in_C);
             const auto
@@ -249,7 +251,7 @@ detail // {{{
         return r - d2_f_d_t2 (T_in_C, P_in_bar);
     }
         auto
-    d_g_d_d (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& /*P_in_bar*/)
+    d_g_d_d (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& /*P_in_bar*/) noexcept
     {
             const auto
         a = a_g (T_in_C);
@@ -266,7 +268,8 @@ detail // {{{
         , auto const& P_in_bar
         , auto const& dDdP
  
-    ){
+    ) noexcept
+    {
             const auto
         r = d_g_d_d (T_in_C, D_in_g_per_cm3, P_in_bar) * dDdP;
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
@@ -274,19 +277,19 @@ detail // {{{
     }
     // Eq. 81
         constexpr auto
-    Cp (auto T, auto a, auto b, auto c)
+    Cp (auto T, auto a, auto b, auto c) noexcept
     {
             const auto
         r = a + b * T + c / T / T;
         return r;
     }
         constexpr auto
-    int_Cp_dT (auto T1, auto T2, auto a, auto b, auto c)
+    int_Cp_dT (auto T1, auto T2, auto a, auto b, auto c) noexcept
     {
         return a * (T2 - T1) + b / 2 * (T2 * T2 - T1 * T1) - c * (1 / T2 - 1 / T1);
     }
         auto
-    int_Cp_dlnT (auto T1, auto T2, auto a, auto b, auto c)
+    int_Cp_dlnT (auto T1, auto T2, auto a, auto b, auto c) noexcept
     {
         return a * log (T2 / T1) + b * (T2 - T1) - c / 2 * (1 / T2 / T2 - 1 / T1 / T1);
     }
@@ -302,7 +305,8 @@ detail // {{{
 born_coefficient_and_derivatives (
       data_aqueous_species_t const& data
     , auto const& h2o_properties
-){
+) noexcept
+{
     if (data.charge == 0 or data.name == "H+")
     {
         return std::tuple {
@@ -368,7 +372,8 @@ g_and_derivatives (
     , auto const& d_density_d_pressure_at_temperature
     , auto const& d_density_d_temperature_at_pressure
     , auto const& d2_density_d_temperature2_at_pressure
-){
+) noexcept
+{
     if (density >= 1000) return std::tuple {
           0.
         , 0.
@@ -408,7 +413,7 @@ molal_properties_t
     , gibbs_energy
     ;
         auto&
-    operator += (molal_properties_t const& other)
+    operator += (molal_properties_t const& other) noexcept
 {
         volume                 += other.volume;
         isobaric_heat_capacity += other.isobaric_heat_capacity;
@@ -418,7 +423,7 @@ molal_properties_t
         return *this;
     }
         auto
-    operator * (Number a) const
+    operator * (Number a) const noexcept
     {
         return molal_properties_t {
               volume                 * a
@@ -483,7 +488,7 @@ P_ref_in_bar = 1.; // bar
 // Thermodynamic properties of minerals
 // Eqs. 77-81
     auto
-compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
+compute_properties (data_mineral_t const& data, auto const& T, auto const& P) noexcept
 {
     // As SUPCRT92's minspc and its subroutines (reac92d.f): getphr, getCpr,
     // Cptrms, Vterms, pttrms and quartz. Tmax (stored after the transition
@@ -721,7 +726,7 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
 // Thermodynamic properties of gases
 // Same as for minerals except no phase transition
     auto
-compute_properties (data_gas_t const& data, auto const& T, auto const& P)
+compute_properties (data_gas_t const& data, auto const& T, auto const& P) noexcept
 {
         const auto
     P_in_bar = P * 1e-5;
@@ -772,7 +777,8 @@ compute_properties (
     , auto const& T
     , auto const& P
     , auto const& h2o_properties
-){
+) noexcept
+{
         const auto
     P_in_bar = P * 1e-5;
     // V, eq. 45

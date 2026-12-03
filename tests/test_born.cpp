@@ -141,6 +141,23 @@
     }
 } // namespace
 
+// The functions have no precondition: they don't throw.
+    namespace
+born_noexcept_test
+{
+        namespace
+    born = calculisto::thermodynamics::hkf::born;
+    static_assert (noexcept (born::z (80.)));
+    static_assert (noexcept (born::q (80., 1e-9)));
+    static_assert (noexcept (born::q (80., 5e-7, 0.3)));
+    static_assert (noexcept (born::y (80., -0.3)));
+    static_assert (noexcept (born::y (80., -0.3, 0.3, -0.4)));
+    static_assert (noexcept (born::x (80., 1e-3, -1e-4)));
+    static_assert (noexcept (
+        born::x (80., 1e-3, 1e-3, 0.3, 1e-4, -0.4, 1e-3, 1e-3, -1e-4)
+    ));
+} // namespace born_noexcept_test
+
 TEST_CASE("Born function")
 {
     SUBCASE ("Consistency with finite differences")

@@ -5,6 +5,7 @@
 #include <calculisto/hkf/eos_h2o_iapws.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
+#include <utility>
     using namespace calculisto::thermodynamics::hkf;
 
     const auto
@@ -19,6 +20,69 @@ iapws_eos = iapws_eos_t <double> {};
 // evaluated by finite difference on the apparent Gibbs energy. This needs no
 // external reference data, and it catches unit inconsistencies between the
 // terms of the volume (e.g. the Born term with Q in Pa-1 instead of bar-1).
+
+// The properties of a species have no precondition: they don't throw. Those
+// of a reaction look up the database and allocate.
+    namespace
+standard_properties_noexcept_test
+{
+        namespace
+    hkf = calculisto::thermodynamics::hkf;
+        using
+    h2o_t = hkf::properties_h2o_t <double>;
+        using
+    molal_t = hkf::molal_properties_t <double>;
+    static_assert (noexcept (
+        hkf::g_and_derivatives (300., 1000., 1e5, 5e-7, -0.3, -1e-2)
+    ));
+    static_assert (noexcept (
+        hkf::born_coefficient_and_derivatives (
+              std::declval <hkf::data_aqueous_species_t const&> ()
+            , std::declval <h2o_t const&> ()
+        )
+    ));
+    static_assert (noexcept (
+        hkf::compute_properties (
+              std::declval <hkf::data_mineral_t const&> ()
+            , 300.
+            , 1e5
+        )
+    ));
+    static_assert (noexcept (
+        hkf::compute_properties (
+              std::declval <hkf::data_gas_t const&> ()
+            , 300.
+            , 1e5
+        )
+    ));
+    static_assert (noexcept (
+        hkf::compute_properties (
+              std::declval <hkf::data_aqueous_species_t const&> ()
+            , 300.
+            , 1e5
+            , std::declval <h2o_t const&> ()
+        )
+    ));
+    static_assert (noexcept (
+        std::declval <molal_t&> () += std::declval <molal_t const&> ()
+    ));
+    static_assert (noexcept (std::declval <molal_t const&> () * 2.));
+    static_assert (not noexcept (
+        hkf::get_reaction_data (
+              std::declval <hkf::reaction_t const&> ()
+            , std::declval <hkf::database_t const&> ()
+        )
+    ));
+    static_assert (not noexcept (
+        hkf::compute_properties (
+              std::declval <hkf::reaction_t const&> ()
+            , std::declval <hkf::reaction_data_t const&> ()
+            , 300.
+            , 1e5
+            , std::declval <hkf::equation_of_state_h2o_t <double> const&> ()
+        )
+    ));
+} // namespace standard_properties_noexcept_test
 
 TEST_CASE("standard volume of aqueous species is dG/dP")
 {

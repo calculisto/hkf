@@ -46,7 +46,7 @@ public:
     }
 
         dielectric_model_t
-    dielectric_model () const
+    dielectric_model () const noexcept
     {
         return dielectric_model_;
     }
@@ -67,7 +67,7 @@ public:
     // computed from IAPWS-95. The state is the one given: no phase selection
     // is made, so metastable states are accepted.
         properties_h2o_t <Number>
-    compute_properties_dt (Number const& D, Number const& T) const
+    compute_properties_dt (Number const& D, Number const& T) const noexcept
     {
             const auto
         P = iapws::r6::pressure_dt (D, T);
@@ -186,7 +186,7 @@ private:
         , Number const& dDdTaP
         , Number const& dDd2TaP
         , Number const& dDdTDaPT
-    ) const
+    ) const noexcept
     {
         switch (dielectric_model_)
         {

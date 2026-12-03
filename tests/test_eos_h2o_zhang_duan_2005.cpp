@@ -282,6 +282,38 @@ table_6 = std::vector <table_6_entry_t> // {{{
     , {4273.15, 50000, 9.28, 0.01 }
 }; // }}}
 
+// The functions at (D, T) have no precondition: they don't throw. Those at
+// (P, T) find a root, and throw where the method doesn't converge.
+    namespace
+zhang_duan_2005_noexcept_test
+{
+        namespace
+    m = calculisto::thermodynamics::eos::water::zhang_2005;
+    static_assert (noexcept (m::pressure_dt (1000., 300.)));
+    static_assert (noexcept (
+        m::d_density_d_pressure_at_temperature_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d_density_d_temperature_at_pressure_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+              1000.
+            , 300.
+        )
+    ));
+    static_assert (noexcept (
+        m::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+              1000.
+            , 300.
+        )
+    ));
+    static_assert (noexcept (m::initial_density_pt (1e5, 300.)));
+    static_assert (noexcept (m::initial_molar_volume_pt (1e5, 300.)));
+    static_assert (not noexcept (m::density_pt (1e5, 300.)));
+    static_assert (not noexcept (m::molar_volume_pt (1e5, 300.)));
+} // namespace zhang_duan_2005_noexcept_test
+
 TEST_CASE("zhang_duan_2005")
 {
         using namespace calculisto::thermodynamics::eos::water::zhang_2005::detail;

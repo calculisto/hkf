@@ -681,6 +681,56 @@ table_2b = std::vector <table_2b_entry_t> // {{{
     using namespace calculisto::thermodynamics::hkf::dielectric_constant;
     using namespace calculisto::thermodynamics::eos::water;
 
+// The functions have no precondition: they don't throw.
+    namespace
+sverjensky_2014_noexcept_test
+{
+        namespace
+    m = calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014;
+    static_assert (noexcept (m::dielectric_constant_dt (1000., 300.)));
+    static_assert (noexcept (
+        m::d_dielectric_constant_d_density_at_temperature_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d_dielectric_constant_d_temperature_at_density_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d2_dielectric_constant_d_density2_at_temperature_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d2_dielectric_constant_d_temperature2_at_density_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
+              1000.
+            , 300.
+        )
+    ));
+    static_assert (noexcept (
+        m::d_dielectric_constant_d_pressure_at_temperature_dt (
+              1000.
+            , 300.
+            , 5e-7
+        )
+    ));
+    static_assert (noexcept (
+        m::d_dielectric_constant_d_temperature_at_pressure_dt (
+              1000.
+            , 300.
+            , -0.3
+        )
+    ));
+    static_assert (noexcept (
+        m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
+              1000.
+            , 300.
+            , -0.3
+            , -1e-2
+            , -1e-3
+        )
+    ));
+} // namespace sverjensky_2014_noexcept_test
+
 TEST_CASE("dielectric_constant_sverjensky_2014")
 {
     SUBCASE("density, Zhang and Duan, 2005 vs. Sverjensky, 2014")
