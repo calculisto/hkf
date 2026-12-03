@@ -239,7 +239,4 @@ private:
     }
 };
 
-    inline const auto
-iapws_eos = iapws_eos_t <double> {};
-
 } // namespace calculisto::thermodynamics::hkf

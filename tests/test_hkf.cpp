@@ -2,11 +2,11 @@
     using doctest::Approx;
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
+#include <calculisto/hkf/eos_h2o_iapws.hpp>
     using namespace calculisto::thermodynamics::hkf;
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
     using namespace calculisto::thermodynamics;
-#include "eos_h2o.hpp"
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
 
@@ -15,6 +15,9 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+
+    const auto
+iapws_eos = iapws_eos_t <double> {};
 
     // Boost.Math's relative_difference, which these tests used: the larger
     // of |a - b| / |a| and |a - b| / |b|; the largest double for a NaN, an

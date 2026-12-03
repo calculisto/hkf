@@ -8,6 +8,9 @@
     using namespace calculisto::thermodynamics::hkf;
     using namespace calculisto::thermodynamics;
 
+    const auto
+iapws_eos = iapws_eos_t <double> {};
+
 namespace
 {
     // Compares two sets of water properties, relative to the larger magnitude

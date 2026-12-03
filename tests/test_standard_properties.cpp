@@ -7,6 +7,9 @@
     using calculisto::finite_difference::central_finite_difference;
     using namespace calculisto::thermodynamics::hkf;
 
+    const auto
+iapws_eos = iapws_eos_t <double> {};
+
 // Standard molal volume of single aqueous species.
 //
 // The volume is checked against the thermodynamic identity
