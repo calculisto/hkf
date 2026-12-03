@@ -3,6 +3,7 @@
 #include <string>
 #include <vector>
 #include <cmath>
+#include <cstddef>
 #include <ranges>
 
 // Equations and tables numbers refer to the paper:
@@ -567,9 +568,9 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
 
     // getphr: phase region at P and T (1 to ntran + 1), the transition
     // temperatures depending on pressure through dP/dT.
-        int
+        std::size_t
     phase_region = 1;
-    for (int i = 0; i < ntran; ++i)
+    for (std::size_t i = 0; i < ntran; ++i)
     {
             const auto
         T_transition_at_P = data.dP_dT[i] == 0
@@ -581,9 +582,9 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
 
     // getCpr and Cptrms: heat capacity region at 1 bar, and the integrals of
     // the heat capacity from T_ref to T, segment by segment.
-        int
+        std::size_t
     Cp_region = 1;
-    for (int i = 0; i < ntran; ++i)
+    for (std::size_t i = 0; i < ntran; ++i)
     {
         if (T > data.T[i]) ++Cp_region;
     }
@@ -591,7 +592,7 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
     int_Cp_dT = 0. * T;
         auto
     int_Cp_dlnT = 0. * T;
-    for (int i = 0; i < Cp_region; ++i)
+    for (std::size_t i = 0; i < Cp_region; ++i)
     {
             const auto
         Ta = i == 0 ? T_ref : data.T[i - 1];
@@ -612,7 +613,7 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
     // the phase boundaries when they depend on pressure.
         auto
     V = data.V;
-    for (int i = 0; i < phase_region - 1; ++i)
+    for (std::size_t i = 0; i < phase_region - 1; ++i)
     {
         V += data.DVt[i];
     }
@@ -682,7 +683,7 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
     H_transitions = 0. * T;
         auto
     G_transitions = 0. * T;
-    for (int i = 0; i < phase_region - 1; ++i)
+    for (std::size_t i = 0; i < phase_region - 1; ++i)
     {
         S_transitions += data.DHt[i] / data.T[i];
         H_transitions += data.DHt[i];

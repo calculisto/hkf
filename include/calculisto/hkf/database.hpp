@@ -1,6 +1,7 @@
 #pragma once
 #include <string_view>
 #include <array>
+#include <cstddef>
 
     namespace
 calculisto::thermodynamics::hkf
@@ -77,7 +78,7 @@ data_mineral_t
         std::array <double, 3>
     dP_dT;                      // dPdTtr
     // Deduced
-        int
+        std::size_t
     max_phase_transition_count; // ntran
 };
     struct

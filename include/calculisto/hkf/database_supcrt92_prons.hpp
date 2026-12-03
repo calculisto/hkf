@@ -1,5 +1,6 @@
 #pragma once
 #include "database.hpp"
+#include <cstddef>
 #include <unordered_map>
 #include <stdexcept>
 #include <string>
@@ -699,7 +700,7 @@ minerals = std::array <data_mineral_t, 179>
     , {{ "PD-OXYANNITE", "KFe3(AlSi3)O10(OH)O-", "Pd-Oxn", "K(1)Fe(3)Al(1)Si(3)O(12)H(1)", "ref:1", "5.May.78", 999999, 999999, 68.5 }, 143.2, { 88.34, 97.91, 116.68, 110.24 }, { 0.05412, 0.03534, 0.00744, 0.01008 }, { -1805999.9999999998, -996000.0000000001, -463000, -463000 }, { 848, 950, 1050, 1100 }, { 999999, 999999, 999999 }, { 999999, 999999, 999999 }, { 999999, 999999, 999999 }, 3 }
 }}; // }}}
     const auto
-mineral_name_to_index = std::unordered_map <std::string_view, int>
+mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "AKERMANITE", 0            }
     , { "ALABANDITE", 1            }
@@ -902,7 +903,7 @@ gases = std::array <data_gas_t, 16>
     , {{ "XENON", "Xe,g", "Xe(1)", "Xe(g)", "ref:6,8", "27.Dec.89", 0, 0, 40.555 }, 0, 4.968, 0, 0, 8000 }
 }}; // }}}
     const auto
-gas_name_to_index = std::unordered_map <std::string_view, int>
+gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "ARGON",            0  }
     , { "METHANE",          1  }
@@ -1220,7 +1221,7 @@ aqueous_species = std::array <data_aqueous_species_t, 294>
     , {{ "ZnCl4-2", "ZnCl4(-2)", "ZnCl4-2", "Zn(1)Cl(4)-(2)", "ref:5", "JAN.91", -161890, -195200, 36 }, 1.4662800000000002, 2802.13, -5.2636, -39374, 56.1061, 57855.99999999999, 266620, -2 }
 }}; // }}}
     const auto
-aqueous_species_name_to_index = std::unordered_map <std::string_view, int>
+aqueous_species_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "1-BUTANAMINE,AQ", 0      }
     , { "1-BUTANOL,AQ", 1         }
@@ -1553,7 +1554,7 @@ supcrt92_prons_t
             data.DG = 0;
             data.DH = 0;
         }
-        for (auto i = 0; i < data.max_phase_transition_count; ++i)
+        for (std::size_t i = 0; i < data.max_phase_transition_count; ++i)
         {
             if (data.DHt[i] == invalid_value) data.DHt[i] = 0;
             if (data.DVt[i] == invalid_value) data.DVt[i] = 0;
@@ -1588,9 +1589,9 @@ supcrt92_prons_t
     }
 
 private:
-        static int
+        static std::size_t
     index_of (
-          std::unordered_map <std::string_view, int> const& name_to_index
+          std::unordered_map <std::string_view, std::size_t> const& name_to_index
         , std::string_view kind
         , std::string_view name
     ){
