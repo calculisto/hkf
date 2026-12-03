@@ -2,7 +2,7 @@
 #include <cmath>
 
     namespace
-calculisto::thermodynamics::born
+calculisto::thermodynamics::hkf::born
 {
     constexpr auto
 z (const auto& dielectric_constant) 
@@ -101,4 +101,4 @@ x (
         * y
     ;
 }
-} // namespace calculisto::thermodynamics::born
+} // namespace calculisto::thermodynamics::hkf::born

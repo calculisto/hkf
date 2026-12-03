@@ -13,7 +13,7 @@
 // Geosciences 18, 899.
 
     namespace
-calculisto::thermodynamics::dielectric_constant::johnson_norton_1991
+calculisto::thermodynamics::hkf::dielectric_constant::johnson_norton_1991
 {
     constexpr auto 
 reference_temperature = 273.15 + 25.; // K
@@ -257,4 +257,4 @@ d_dielectric_constant_d2_temperature_at_pressure_dt (
         + d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_density_at_pressure_temperature
     ;
 }
-} // namespace calculisto::thermodynamics::dielectric_constant::johnson_norton_1991
+} // namespace calculisto::thermodynamics::hkf::dielectric_constant::johnson_norton_1991

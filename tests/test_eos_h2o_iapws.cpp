@@ -145,7 +145,7 @@ TEST_CASE("iapws_eos_t uses IAPWS R8-97 by default")
 TEST_CASE("iapws_eos_t with Sverjensky et al. (2014), Johnson and Norton (1991), Uematsu and Franck (1980)")
 {
         namespace
-    dc = calculisto::thermodynamics::dielectric_constant;
+    dc = calculisto::thermodynamics::hkf::dielectric_constant;
     for (const auto model: { dielectric_model_t::sverjensky_2014, dielectric_model_t::johnson_norton_1991, dielectric_model_t::uematsu_franck_1980 })
     for (const auto T: { 373.15, 473.15, 673.15 }) // K
     for (const auto P: { 1e8, 3e8 })              // Pa

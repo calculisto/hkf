@@ -12,7 +12,7 @@
 // steam, J. Phys. Chem. Ref. Data 9, 1291, https://doi.org/10.1063/1.555632
 
     namespace
-calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980
+calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980
 {
     constexpr auto 
 reference_temperature = 273.15 + 25.; // K
@@ -256,4 +256,4 @@ d_dielectric_constant_d2_temperature_at_pressure_dt (
         + d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_density_at_pressure_temperature
     ;
 }
-} // namespace calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980
+} // namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980

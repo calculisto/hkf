@@ -12,7 +12,8 @@
 #include "supcrt_results.hpp"
 
     using namespace calculisto::thermodynamics;
-    using namespace calculisto::thermodynamics::dielectric_constant;
+    using namespace calculisto::thermodynamics::hkf;
+    using namespace calculisto::thermodynamics::hkf::dielectric_constant;
     using namespace calculisto::thermodynamics::eos::water;
 
     namespace

@@ -193,7 +193,7 @@ private:
             case dielectric_model_t::sverjensky_2014:
             {
                     namespace
-                m = calculisto::thermodynamics::dielectric_constant::sverjensky_2014;
+                m = dielectric_constant::sverjensky_2014;
                 return {
                       m::dielectric_constant_dt (D, T)
                     , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
@@ -205,7 +205,7 @@ private:
             case dielectric_model_t::johnson_norton_1991:
             {
                     namespace
-                m = calculisto::thermodynamics::dielectric_constant::johnson_norton_1991;
+                m = dielectric_constant::johnson_norton_1991;
                 return {
                       m::dielectric_constant_dt (D, T)
                     , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
@@ -217,7 +217,7 @@ private:
             case dielectric_model_t::uematsu_franck_1980:
             {
                     namespace
-                m = calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980;
+                m = dielectric_constant::uematsu_franck_1980;
                 return {
                       m::dielectric_constant_dt (D, T)
                     , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)

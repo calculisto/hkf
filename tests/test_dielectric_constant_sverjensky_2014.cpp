@@ -678,7 +678,7 @@ table_2b = std::vector <table_2b_entry_t> // {{{
     , { 1200., 60., 13.44 }
 }; // }}}
 
-    using namespace calculisto::thermodynamics::dielectric_constant;
+    using namespace calculisto::thermodynamics::hkf::dielectric_constant;
     using namespace calculisto::thermodynamics::eos::water;
 
 TEST_CASE("dielectric_constant_sverjensky_2014")

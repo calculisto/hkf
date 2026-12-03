@@ -6,7 +6,7 @@
     using calculisto::finite_difference::central_finite_difference;
 
 
-    using namespace calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980;
+    using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980;
 
 TEST_CASE("dielectric_constant_uematsu_franck_1980")
 {
@@ -18,7 +18,7 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980")
     reduced_temperature = temperature / reference_temperature;
     SUBCASE("detail")
     {
-            using namespace calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980::detail;
+            using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980::detail;
         CHECK(d_k_1 (reduced_temperature) == Approx { 
             central_finite_difference (
                   k_1 <double>
@@ -47,7 +47,7 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980")
                 , reduced_temperature
             ) 
         });
-            using namespace calculisto::thermodynamics::dielectric_constant::uematsu_franck_1980::detail;
+            using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980::detail;
         CHECK(d2_k_1 (reduced_temperature) == Approx { 
             central_finite_difference (
                   d_k_1 <double>

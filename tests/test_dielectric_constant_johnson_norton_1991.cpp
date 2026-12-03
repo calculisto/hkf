@@ -5,7 +5,7 @@
     using calculisto::finite_difference::central_finite_difference;
 
 
-    using namespace calculisto::thermodynamics::dielectric_constant::johnson_norton_1991;
+    using namespace calculisto::thermodynamics::hkf::dielectric_constant::johnson_norton_1991;
 
 TEST_CASE("dielectric_constant_johnson_norton_1991")
 {
