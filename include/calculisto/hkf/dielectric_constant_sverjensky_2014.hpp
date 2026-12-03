@@ -1,6 +1,5 @@
 #pragma once
 #include <cmath>
-#include <numbers>
 
     namespace
 calculisto::thermodynamics
@@ -8,101 +7,6 @@ calculisto::thermodynamics
     namespace
 dielectric_constant
 {
-    namespace
-johnson_1991
-{
-// https://doi.org/10.2475/ajs.291.6.541
-    auto
-dielectric_constant_dt (auto const& density, auto const& temperature)
-{
-        const auto
-    T_hat = temperature / 298.15 ;
-        const auto
-    rho = density * 1e-3;
-        const auto
-    k0 = 1.;
-        const auto
-    k1 = 14.70333593 / T_hat;
-        const auto
-    k2 = 212.8462733 / T_hat - 115.4445173 + 19.55210915 * T_hat;
-        const auto
-    k3 = -83.3034798 / T_hat + 32.13240048 * T_hat - 6.69409865 * (T_hat * T_hat);
-        const auto
-    k4 = -37.86202045 / (T_hat * T_hat) + 68.87359646 / T_hat - 27.29401652;
-    return k0 + k1 * rho + k2 * (rho * rho) + k3 * pow(rho, 3) + k4 * pow(rho, 4);
-}
-
-
-} // namespace johnsonson_1991
-    namespace
-franck_1990
-{
-// https://doi.org/10.1002/bbpc.19900940219
-    auto
-dielectric_constant_dt (auto const& density, auto const& temperature)
-{
-        const auto
-    k = 1.380649e-16; // [erg/K], Boltzmann constant
-        const auto
-    sigma = 2.68e-8; // [cm]
-         const auto
-    rho = density / 1000. / 18.02; // [kg/m3] -> [mol/cm3]
-        const auto
-    mu = 2.33e-18; // [D (i.e. debye)], 1D = 1e-18 cm^(5/2).g^(1/2)/s
-        const auto
-    rho_star = rho * pow (sigma, 3) * 6.02214076e23;
-    //     const auto
-    // mu_star_squared = pow (mu, 2) / k / temperature * pow (sigma, 3);
-
-    // FIXME: The paper says:
-    //     const auto
-    // y = 4 * pi / 9 * rho_star * mu_star_squared;
-    // But this seems to somewhat work...
-        const auto
-    y = 4 * std::numbers::pi / 9 * rho * pow (mu, 2) / temperature * 6.02214076e23 / k;
-
-        const auto
-    a_1 = 0.4341 * pow (rho_star, 2);
-        const auto
-    a_2 = -(0.05 + 0.75 * pow (rho_star, 3));
-        const auto
-    a_3 = -0.026 * pow (rho_star, 2) + 0.173 * pow (rho_star, 4);
-    return 3. * y / (1. - a_1 * y) * 
-    (
-        1. + (1 - a_1) * y + a_2 * pow (y, 2) + a_3 * pow (y, 3)
-    ) + 1.;
-}
-
-// New fit in https://doi.org/10.1016/j.gca.2013.12.019
-    auto
-dielectric_constant_sverjensky_fit_dt (auto const& density, auto const& temperature)
-{
-        const auto
-    k = 1.380649e-16; // [erg/K]
-        const auto
-    sigma = 2.34e-8; // [cm]
-         const auto
-    rho = density / 1000. / 18.02; // [kg/m3] -> [mol/cm3]
-        const auto
-    mu = 2.39e-18; // [1 D (i.e. debye) = 1e-18 cm^(5/2).g^(1/2)/s]
-        const auto
-    rho_star = rho * pow (sigma, 3) * 6.02214076e23;
-    // Should be mu_star and rho_star...
-        const auto
-    y = 4. * std::numbers::pi / 9. * pow (mu, 2) * rho / temperature * 6.02214076e23 / k;
-        const auto
-    a_1 = 0.4341 * pow (rho_star, 2);
-        const auto
-    a_2 = -(0.05 + 0.75 * pow (rho_star, 3));
-        const auto
-    a_3 = -0.026 * pow (rho_star, 2) + 0.173 * pow (rho_star, 4);
-    return 3. * y / (1. - a_1 * y) * 
-    (
-        1. + (1 - a_1) * y + a_2 * pow (y, 2) + a_3 * pow (y, 3)
-    ) + 1.;
-}
-} // namespace franck_1990
-
     namespace
 sverjensky_2014
 {

@@ -1,6 +1,7 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
 #include <calculisto/hkf/dielectric_constant_sverjensky_2014.hpp>
+#include <calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp>
 #include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
 #include <vector>
 #include <calculisto/finite_difference/finite_difference.hpp>
@@ -715,7 +716,7 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
         }
     }
 
-    SUBCASE("dielectric constant, Franck et al., 1990 vs. Svejensky et al., 2014")
+    SUBCASE("dielectric constant, Johnson and Norton, 1991 vs. Svejensky et al., 2014")
     {
         for (const auto& [T, D, e_expected]: table_2)
         {
@@ -724,35 +725,7 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
                 const auto
             density = D * 1000;
                 const auto
-            e = franck_1990::dielectric_constant_dt (density, temperature);
-            INFO("temperature ", temperature, " K, density ", density, " kg/cm3");
-            CHECK(e == doctest::Approx { e_expected }.scale (e_expected).epsilon (1e-1));
-        }
-    }
-    SUBCASE("dielectric constant, Franck et al., 1990 (new fit) vs. Svejensky et al., 2014")
-    {
-        for (const auto& [T, D, e_expected]: table_2)
-        {
-                const auto
-            temperature = T + 273.15;
-                const auto
-            density = D * 1000;
-                const auto
-            e = franck_1990::dielectric_constant_sverjensky_fit_dt (density, temperature);
-            INFO("temperature ", temperature, " K, density ", density, " kg/cm3");
-            CHECK(e == doctest::Approx { e_expected }.scale (e_expected).epsilon (1e-0));
-        }
-    }
-    SUBCASE("dielectric constant, Johnson et al., 1991 vs. Svejensky et al., 2014")
-    {
-        for (const auto& [T, D, e_expected]: table_2)
-        {
-                const auto
-            temperature = T + 273.15;
-                const auto
-            density = D * 1000;
-                const auto
-            e = johnson_1991::dielectric_constant_dt (density, temperature);
+            e = johnson_norton_1991::dielectric_constant_dt (density, temperature);
             INFO("temperature ", temperature, " K, density ", density, " kg/cm3");
             CHECK(e == doctest::Approx { e_expected }.scale (e_expected).epsilon (1e-0));
         }
