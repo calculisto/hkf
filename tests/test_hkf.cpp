@@ -322,6 +322,14 @@ TEST_CASE("hkf")
                 ) 
             });
         }
+        // The density, found by iapws::r6_inverse, makes g noisy along an
+        // isobar (about 3e-15 relative): with a step h, the finite
+        // differences below have an error of about 3e-15 |g| / (h |dg/dT|),
+        // above the tolerance for h = 1e-6 where dg/dT is small (it changes
+        // sign near 1000 °C, 3000 bar). A larger step has a larger
+        // truncation error, which reaches 1.6e-5 for h = 1e-3 at 100 °C,
+        // 1000 bar, where g is nearly 0. With h = 1e-4 (°C, bar), the
+        // errors are at most 1.6e-7 relative on the states below.
             const auto
         dgdt_fd = central_finite_difference (
             [P_in_bar](auto T_in_C_)
@@ -333,7 +341,7 @@ TEST_CASE("hkf")
                 ) * 1e-3;
                 return g (T_in_C_, D_in_g_per_cm3_, P_in_bar);
             }
-            , 1e-6
+            , 1e-4
             , T_in_C
         );
             const auto
@@ -363,7 +371,7 @@ TEST_CASE("hkf")
                     , d_D_in_g_per_cm3_d_T_in_C
                 );
             }
-            , 1e-6
+            , 1e-4
             , T_in_C
         );   
             const auto
@@ -376,7 +384,7 @@ TEST_CASE("hkf")
                 D_ = iapws::r6_inverse::density_pt (P_in_bar_ * 1e5, T_in_C + 273.15);
                 return g (T_in_C, D_ * 1e-3, P_in_bar_);
             }
-            , 1e-6
+            , 1e-4
             , P_in_bar
         );
         if (D_in_g_per_cm3 < 1)
