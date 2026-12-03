@@ -19,28 +19,28 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980")
     SUBCASE("detail")
     {
             using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980::detail;
-        CHECK(d_k_1 (reduced_temperature) == Approx { 
+        CHECK(d_k_1_d_reduced_temperature (reduced_temperature) == Approx { 
             central_finite_difference (
                   k_1 <double>
                 , 1e-6
                 , reduced_temperature
             ) 
         });
-        CHECK(d_k_2 (reduced_temperature) == Approx { 
+        CHECK(d_k_2_d_reduced_temperature (reduced_temperature) == Approx { 
             central_finite_difference (
                   k_2 <double>
                 , 1e-6
                 , reduced_temperature
             ) 
         });
-        CHECK(d_k_3 (reduced_temperature) == Approx { 
+        CHECK(d_k_3_d_reduced_temperature (reduced_temperature) == Approx { 
             central_finite_difference (
                   k_3 <double>
                 , 1e-6
                 , reduced_temperature
             ) 
         });
-        CHECK(d_k_4 (reduced_temperature) == Approx { 
+        CHECK(d_k_4_d_reduced_temperature (reduced_temperature) == Approx { 
             central_finite_difference (
                   k_4 <double>
                 , 1e-6
@@ -48,30 +48,30 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980")
             ) 
         });
             using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980::detail;
-        CHECK(d2_k_1 (reduced_temperature) == Approx { 
+        CHECK(d2_k_1_d_reduced_temperature2 (reduced_temperature) == Approx { 
             central_finite_difference (
-                  d_k_1 <double>
+                  d_k_1_d_reduced_temperature <double>
                 , 1e-6
                 , reduced_temperature
             ) 
         });
-        CHECK(d2_k_2 (reduced_temperature) == Approx { 
+        CHECK(d2_k_2_d_reduced_temperature2 (reduced_temperature) == Approx { 
             central_finite_difference (
-                  d_k_2 <double>
+                  d_k_2_d_reduced_temperature <double>
                 , 1e-6
                 , reduced_temperature
             ) 
         });
-        CHECK(d2_k_3 (reduced_temperature) == Approx { 
+        CHECK(d2_k_3_d_reduced_temperature2 (reduced_temperature) == Approx { 
             central_finite_difference (
-                  d_k_3 <double>
+                  d_k_3_d_reduced_temperature <double>
                 , 1e-6
                 , reduced_temperature
             ) 
         });
-        CHECK(d2_k_4 (reduced_temperature) == Approx { 
+        CHECK(d2_k_4_d_reduced_temperature2 (reduced_temperature) == Approx { 
             central_finite_difference (
-                  d_k_4 <double>
+                  d_k_4_d_reduced_temperature <double>
                 , 1e-6
                 , reduced_temperature
             ) 
@@ -91,7 +91,7 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980")
         ) }
     );
     CHECK(
-        d_dielectric_constant_d2_density_at_temperature_dt (
+        d2_dielectric_constant_d_density2_at_temperature_dt (
               density
             , temperature
         )
@@ -117,7 +117,7 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980")
         ) }
     );
     CHECK(
-        d_dielectric_constant_d2_temperature_at_density_dt (
+        d2_dielectric_constant_d_temperature2_at_density_dt (
               density
             , temperature
         )

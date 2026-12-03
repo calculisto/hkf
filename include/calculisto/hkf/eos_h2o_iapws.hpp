@@ -148,9 +148,9 @@ public:
             , .born_x = X
             , .d_density_d_pressure_at_temperature = dDdP
             , .hkf_g = g
-            , .hkf_d_g_d_pressure = dgdp
-            , .hkf_d_g_d_temperature = dgdt
-            , .hkf_d_g_d2_temperature = dgdtt
+            , .d_hkf_g_d_pressure_at_temperature = dgdp
+            , .d_hkf_g_d_temperature_at_pressure = dgdt
+            , .d2_hkf_g_d_temperature2_at_pressure = dgdtt
             , .born_z_ref = born_z_ref_
             , .born_y_ref = born_y_ref_
         };
@@ -198,7 +198,7 @@ private:
                       m::dielectric_constant_dt (D, T)
                     , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
                     , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
-                    , m::d_dielectric_constant_d2_temperature_at_pressure_dt (
+                    , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
                           D, T, dDdTaP, dDd2TaP, dDdTDaPT)
                 };
             }
@@ -210,7 +210,7 @@ private:
                       m::dielectric_constant_dt (D, T)
                     , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
                     , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
-                    , m::d_dielectric_constant_d2_temperature_at_pressure_dt (
+                    , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
                           D, T, dDdTaP, dDd2TaP, dDdTDaPT)
                 };
             }
@@ -222,7 +222,7 @@ private:
                       m::dielectric_constant_dt (D, T)
                     , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
                     , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
-                    , m::d_dielectric_constant_d2_temperature_at_pressure_dt (
+                    , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
                           D, T, dDdTaP, dDd2TaP, dDdTDaPT)
                 };
             }

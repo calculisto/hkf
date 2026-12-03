@@ -224,9 +224,9 @@ TEST_CASE("hkf")
             , .born_x = 0.
             , .d_density_d_pressure_at_temperature = 0.
             , .hkf_g = g_supcrt
-            , .hkf_d_g_d_pressure = dgdP
-            , .hkf_d_g_d_temperature = dgdT
-            , .hkf_d_g_d2_temperature = d2gdT2
+            , .d_hkf_g_d_pressure_at_temperature = dgdP
+            , .d_hkf_g_d_temperature_at_pressure = dgdT
+            , .d2_hkf_g_d_temperature2_at_pressure = d2gdT2
         };
         for (auto const& [aq_data, results]: std::views::zip (data.aqueous_species, w_and_co))
         {
@@ -295,7 +295,7 @@ TEST_CASE("hkf")
         if (T_in_C >= 155 && T_in_C <= 355)
         {
             CHECK(
-                df_dt  (T_in_C, P_in_bar) 
+                d_f_d_t  (T_in_C, P_in_bar) 
                 == 
                 Approx { central_finite_difference <0> (
                     f <double, double>
@@ -305,7 +305,7 @@ TEST_CASE("hkf")
                 ) 
             });
             CHECK(
-                df_dp  (T_in_C, P_in_bar) 
+                d_f_d_p  (T_in_C, P_in_bar) 
                 == 
                 Approx { central_finite_difference <1> (
                     f <double, double>
@@ -315,10 +315,10 @@ TEST_CASE("hkf")
                 ) 
             });
             CHECK(
-                df_dtt (T_in_C, P_in_bar) 
+                d2_f_d_t2 (T_in_C, P_in_bar) 
                 == 
                 Approx { central_finite_difference <0> (
-                    df_dt <double, double>
+                    d_f_d_t <double, double>
                     , 1e-6
                     , T_in_C
                     , P_in_bar
@@ -367,7 +367,7 @@ TEST_CASE("hkf")
                     , T_in_C_ + 273.15
                     ) * 1e-3;
                 ;
-                return dg_dt (
+                return d_g_d_t (
                       T_in_C_
                     , D_in_g_per_cm3_
                     , P_in_bar
@@ -393,7 +393,7 @@ TEST_CASE("hkf")
         if (D_in_g_per_cm3 < 1)
         {
             CHECK(
-                da_g_dt  (T_in_C)
+                d_a_g_d_t  (T_in_C)
                 == 
                 Approx { central_finite_difference <0> (
                     a_g <double>
@@ -402,7 +402,7 @@ TEST_CASE("hkf")
                 ) 
             });
             CHECK(
-                db_g_dt  (T_in_C) 
+                d_b_g_d_t  (T_in_C) 
                 == 
                 Approx { central_finite_difference <0> (
                     b_g <double>
@@ -411,32 +411,32 @@ TEST_CASE("hkf")
                 ) 
             });
             CHECK(
-                da_g_dtt (T_in_C) 
+                d2_a_g_d_t2 (T_in_C) 
                 == 
                 Approx { central_finite_difference <0> (
-                    da_g_dt <double>
+                    d_a_g_d_t <double>
                     , 1e-6
                     , T_in_C
                 ) 
             });
             CHECK(
-                db_g_dtt (T_in_C) 
+                d2_b_g_d_t2 (T_in_C) 
                 == 
                 Approx { central_finite_difference <0> (
-                    db_g_dt <double>
+                    d_b_g_d_t <double>
                     , 1e-6
                     , T_in_C
                 ) 
             });
 
             CHECK(
-                dg_dt  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdT * 1e-3)
+                d_g_d_t  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdT * 1e-3)
                 ==
                 Approx { dgdt_fd }.scale (dgdt_fd == 0 ? 1. : fabs (dgdt_fd))
             );
 
             CHECK(
-                dg_dtt (
+                d2_g_d_t2 (
                       T_in_C
                     , D_in_g_per_cm3
                     , P_in_bar
@@ -447,7 +447,7 @@ TEST_CASE("hkf")
                 Approx { dgdtt_fd }.scale (dgdtt_fd == 0 ? 1. : fabs (dgdtt_fd))
             );
             CHECK(
-                dg_dd  (T_in_C, D_in_g_per_cm3, P_in_bar)
+                d_g_d_d  (T_in_C, D_in_g_per_cm3, P_in_bar)
                 ==
                 Approx { central_finite_difference <1> (
                     g <double, double, double>
@@ -458,7 +458,7 @@ TEST_CASE("hkf")
                 ) 
             });
             CHECK(
-                dg_dp  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdP * 1e-3 / 1e-5)
+                d_g_d_p  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdP * 1e-3 / 1e-5)
                 ==
                 Approx { dgdp_fd }.scale (dgdp_fd == 0 ? 1. : fabs (dgdp_fd))
             );
@@ -489,9 +489,9 @@ TEST_CASE("hkf")
             h2o = iapws_eos.compute_properties_tp (T, P);
             if (h2o.density < 1000)
             {
-                CHECK(h2o.hkf_d_g_d_pressure == Approx { dgdp_fd }.scale (dgdp_fd == 0 ? 1. : fabs (dgdp_fd)));
-                CHECK(h2o.hkf_d_g_d_temperature == Approx { dgdt_fd }.scale (dgdt_fd == 0 ? 1. : fabs (dgdt_fd)));
-                CHECK(h2o.hkf_d_g_d2_temperature == Approx { dgdtt_fd }.scale (dgdtt_fd == 0 ? 1. : fabs (dgdtt_fd)));
+                CHECK(h2o.d_hkf_g_d_pressure_at_temperature == Approx { dgdp_fd }.scale (dgdp_fd == 0 ? 1. : fabs (dgdp_fd)));
+                CHECK(h2o.d_hkf_g_d_temperature_at_pressure == Approx { dgdt_fd }.scale (dgdt_fd == 0 ? 1. : fabs (dgdt_fd)));
+                CHECK(h2o.d2_hkf_g_d_temperature2_at_pressure == Approx { dgdtt_fd }.scale (dgdtt_fd == 0 ? 1. : fabs (dgdtt_fd)));
             }
             for (auto const& aq_data:data.aqueous_species)
             {

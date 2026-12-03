@@ -250,7 +250,7 @@ d_z_d_dr_dr_tr (
     return r;
 }
     auto
-d_z_d2_tr_dr_tr (
+d2_z_d_tr2_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ){
@@ -280,7 +280,7 @@ d_z_d2_tr_dr_tr (
     ;
 }
     auto
-d_z_d_dr_tr_dr_tr (
+d2_z_d_dr_d_tr_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ){
@@ -312,7 +312,7 @@ d_z_d_dr_tr_dr_tr (
     return r;
 }
     auto
-d_z_d2_dr_dr_tr (
+d2_z_d_dr2_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ){
@@ -538,7 +538,7 @@ d_F_density_d_dr_dr_tr (
     ;
 }
     auto
-d_F_density_d2_tr_dr_tr (
+d2_F_density_d_tr2_dr_tr (
       auto const& reduced_density
     , auto const& reduced_temperature
 ){
@@ -549,7 +549,7 @@ d_F_density_d2_tr_dr_tr (
         * critical_temperature
         / reduced_temperature
         * (
-            d_z_d2_tr_dr_tr (reduced_density, reduced_temperature)
+            d2_z_d_tr2_dr_tr (reduced_density, reduced_temperature)
             -
             2 / reduced_temperature * (
                   d_z_d_tr_dr_tr (reduced_density, reduced_temperature)
@@ -560,7 +560,7 @@ d_F_density_d2_tr_dr_tr (
     ;
 }
     auto
-d_F_density_d_dr_tr_dr_tr (
+d2_F_density_d_dr_d_tr_dr_tr (
       auto const& reduced_density
     , auto const& reduced_temperature
 ){
@@ -574,7 +574,7 @@ d_F_density_d_dr_tr_dr_tr (
                 / reduced_temperature
             + d_z_d_tr_dr_tr (reduced_density, reduced_temperature) 
             + reduced_density
-                * d_z_d_dr_tr_dr_tr (reduced_density, reduced_temperature) 
+                * d2_z_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature) 
             - reduced_density
                 / reduced_temperature
                 * d_z_d_dr_dr_tr (reduced_density, reduced_temperature) 
@@ -582,7 +582,7 @@ d_F_density_d_dr_tr_dr_tr (
     ;
 }
     auto
-d_F_density_d2_dr_dr_tr (
+d2_F_density_d_dr2_dr_tr (
       auto const& reduced_density
     , auto const& reduced_temperature
 ){
@@ -593,7 +593,7 @@ d_F_density_d2_dr_dr_tr (
         / reduced_temperature
         * (
             2 * d_z_d_dr_dr_tr (reduced_density, reduced_temperature) 
-            + reduced_density * d_z_d2_dr_dr_tr (reduced_density, reduced_temperature) 
+            + reduced_density * d2_z_d_dr2_dr_tr (reduced_density, reduced_temperature) 
         )
     ;
 }
@@ -645,7 +645,7 @@ density_pt (
     return r;
 }
     constexpr auto
-inital_density_pt (
+initial_density_pt (
       const auto& pressure [[maybe_unused]]
     , const auto& temperature [[maybe_unused]]
 ){
@@ -661,7 +661,7 @@ density_pt (
     return density_pt (
           pressure
         , temperature
-        , inital_density_pt (pressure, temperature)
+        , initial_density_pt (pressure, temperature)
         , info
     );
 }
@@ -713,7 +713,7 @@ d_density_d_temperature_at_pressure_pt (
     return d_density_d_temperature_at_pressure_pt (
           pressure
         , temperature
-        , inital_density_pt (pressure, temperature)
+        , initial_density_pt (pressure, temperature)
         , info::none
     );
 }
@@ -755,7 +755,7 @@ d_density_d_pressure_at_temperature_pt (
     return d_density_d_pressure_at_temperature_pt (
           pressure
         , temperature
-        , inital_density_pt (pressure, temperature)
+        , initial_density_pt (pressure, temperature)
         , info::none
     );
 }
@@ -802,7 +802,7 @@ d_density_d_temperature_at_pressure_dt (
     ;
 }
     auto
-d_density_d2_temperature_at_pressure_density_dt (
+d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -815,24 +815,24 @@ d_density_d2_temperature_at_pressure_density_dt (
         const auto
     D = detail::d_F_density_d_dr_dr_tr (reduced_density, reduced_temperature);
         const auto
-    dN = detail::d_F_density_d2_tr_dr_tr (reduced_density, reduced_temperature);
+    dN = detail::d2_F_density_d_tr2_dr_tr (reduced_density, reduced_temperature);
         const auto
-    dD = detail::d_F_density_d_dr_tr_dr_tr (reduced_density, reduced_temperature);
+    dD = detail::d2_F_density_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature);
         const auto
     d_dr_d_tr = - N / D;
         const auto
-    d_dr_d2_tr = - (dN * D - N * dD) / D / D;
+    d2_dr_d_tr2 = - (dN * D - N * dD) / D / D;
     return
           reduced_temperature
         * critical_density
         / pow (temperature, 2)
         * (
-            2 * d_dr_d_tr + reduced_temperature * d_dr_d2_tr
+            2 * d_dr_d_tr + reduced_temperature * d2_dr_d_tr2
         ) * 1e3
     ;
 }
     auto
-d_density_d_temperature_density_at_pressure_temperature_dt (
+d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -845,12 +845,12 @@ d_density_d_temperature_density_at_pressure_temperature_dt (
         const auto
     D = detail::d_F_density_d_dr_dr_tr (reduced_density, reduced_temperature);
         const auto
-    dN = detail::d_F_density_d_dr_tr_dr_tr (reduced_density, reduced_temperature);
+    dN = detail::d2_F_density_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature);
         const auto
-    dD = detail::d_F_density_d2_dr_dr_tr (reduced_density, reduced_temperature);
+    dD = detail::d2_F_density_d_dr2_dr_tr (reduced_density, reduced_temperature);
         const auto
-    d_dr_d_dr_tr =  - (dN * D - N * dD) / D / D;
-    return - reduced_temperature / temperature * d_dr_d_dr_tr;
+    d2_dr_d_tr_d_dr =  - (dN * D - N * dD) / D / D;
+    return - reduced_temperature / temperature * d2_dr_d_tr_d_dr;
 }
 
     auto

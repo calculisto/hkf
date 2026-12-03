@@ -248,9 +248,9 @@ namespace
             , .born_x = s.X
             , .d_density_d_pressure_at_temperature = s.D * s.beta * 1e-2
             , .hkf_g = s.g
-            , .hkf_d_g_d_pressure = s.dgdP
-            , .hkf_d_g_d_temperature = s.dgdT
-            , .hkf_d_g_d2_temperature = s.d2gdT2
+            , .d_hkf_g_d_pressure_at_temperature = s.dgdP
+            , .d_hkf_g_d_temperature_at_pressure = s.dgdT
+            , .d2_hkf_g_d_temperature2_at_pressure = s.d2gdT2
         };
     }
         auto

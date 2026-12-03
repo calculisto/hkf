@@ -337,7 +337,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_z_d2_tr_dr_tr ( reduced_density, reduced_temperature)
+            d2_z_d_tr2_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <1> (
                 d_z_d_tr_dr_tr <double, double>
                 , 1e-6
@@ -346,7 +346,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_z_d_dr_tr_dr_tr ( reduced_density, reduced_temperature)
+            d2_z_d_dr_d_tr_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <1> (
                 d_z_d_dr_dr_tr <double, double>
                 , 1e-6
@@ -355,7 +355,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_z_d2_dr_dr_tr ( reduced_density, reduced_temperature)
+            d2_z_d_dr2_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <0> (
                 d_z_d_dr_dr_tr <double, double>
                 , 1e-6
@@ -425,7 +425,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_F_density_d2_tr_dr_tr (reduced_density, reduced_temperature)
+            d2_F_density_d_tr2_dr_tr (reduced_density, reduced_temperature)
             == Approx { central_finite_difference <1> (
                 d_F_density_d_tr_dr_tr <double, double>
                 , 1e-6
@@ -434,7 +434,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_F_density_d_dr_tr_dr_tr (reduced_density, reduced_temperature)
+            d2_F_density_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature)
             == Approx { central_finite_difference <1> (
                 d_F_density_d_dr_dr_tr <double, double>
                 , 1e-6
@@ -443,7 +443,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_F_density_d2_dr_dr_tr (reduced_density, reduced_temperature)
+            d2_F_density_d_dr2_dr_tr (reduced_density, reduced_temperature)
             == Approx { central_finite_difference <0> (
                 d_F_density_d_dr_dr_tr <double, double>
                 , 1e-6
@@ -514,7 +514,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_density_d2_temperature_at_pressure_density_dt (density, temperature)
+            d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature)
             == Approx { central_finite_difference <1> (
                 d_density_d_temperature_at_pressure_dt <double, double>
                 , 1e-6
@@ -523,7 +523,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_density_d_temperature_density_at_pressure_temperature_dt (density, temperature)
+            d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature)
             == Approx { central_finite_difference <0> (
                 d_density_d_temperature_at_pressure_dt <double, double>
                 , 1e-6

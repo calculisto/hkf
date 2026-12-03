@@ -59,7 +59,7 @@ d_dielectric_constant_d_density_at_temperature_dt (
     return exp (B) * A * pow (D, A - 1) * 1e-3;
 }
     auto
-d_dielectric_constant_d2_density_at_temperature_dt (
+d2_dielectric_constant_d_density2_at_temperature_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -95,7 +95,7 @@ d_dielectric_constant_d_temperature_at_density_dt (
     return exp (B) * pow (D, A) * ( dA * log (D) + dB); 
 }
     auto
-d_dielectric_constant_d2_temperature_at_density_dt (
+d2_dielectric_constant_d_temperature2_at_density_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -119,7 +119,7 @@ d_dielectric_constant_d2_temperature_at_density_dt (
     return exp (B) * pow (D, A) * (pow (dA * log (D) + dB, 2) + d2A * log (D) + d2B); 
 }
     auto
-d_dielectric_constant_d_density_temperature_at_temperature_density_dt (
+d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
       auto const& density
     , auto const& temperature
 ){
@@ -162,19 +162,19 @@ d_dielectric_constant_d_temperature_at_pressure_dt (
     ;
 }
     auto
-d_dielectric_constant_d2_temperature_at_pressure_dt (
+d2_dielectric_constant_d_temperature2_at_pressure_dt (
       auto const& density
     , auto const& temperature
     , auto const& d_density_d_temperature_at_pressure
-    , auto const& d_density_d2_temperature_at_pressure_density
-    , auto const& d_density_d_temperature_density_at_pressure_temperature
+    , auto const& d_density_d_temperature_at_pressure_d_temperature_at_density
+    , auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
 ){
     return
-          d_dielectric_constant_d2_temperature_at_density_dt (density, temperature)
-        + 2 * d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_temperature_at_temperature_density_dt (density, temperature)
-        + d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d2_temperature_at_pressure_density
-        + pow (d_density_d_temperature_at_pressure, 2) * d_dielectric_constant_d2_density_at_temperature_dt (density, temperature)
-        + d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_density_at_pressure_temperature
+          d2_dielectric_constant_d_temperature2_at_density_dt (density, temperature)
+        + 2 * d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)
+        + d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_temperature_at_density
+        + pow (d_density_d_temperature_at_pressure, 2) * d2_dielectric_constant_d_density2_at_temperature_dt (density, temperature)
+        + d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_density_at_temperature
     ;
 }
 } // namespace calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014

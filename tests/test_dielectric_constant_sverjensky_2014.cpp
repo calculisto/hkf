@@ -788,14 +788,14 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
             }
             {
                     const auto
-                d_dielectric_constant_d2_density_at_temperature = 
-                    d_dielectric_constant_d2_density_at_temperature_dt (
+                d2_dielectric_constant_d_density2_at_temperature = 
+                    d2_dielectric_constant_d_density2_at_temperature_dt (
                         density
                         , temperature
                     )
                 ;
                     const auto
-                d_dielectric_constant_d2_density_at_temperature_fd = 
+                d2_dielectric_constant_d_density2_at_temperature_fd = 
                     central_finite_difference <0> (
                         d_dielectric_constant_d_density_at_temperature_dt <double, double>
                         , 1e-6
@@ -804,9 +804,9 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
                     )
                 ;
                 CHECK(
-                    d_dielectric_constant_d2_density_at_temperature 
+                    d2_dielectric_constant_d_density2_at_temperature 
                     == 
-                    Approx { d_dielectric_constant_d2_density_at_temperature_fd }
+                    Approx { d2_dielectric_constant_d_density2_at_temperature_fd }
                 );
             }
             {
@@ -834,14 +834,14 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
             }
             {
                     const auto
-                d_dielectric_constant_d2_temperature_at_density =
-                    d_dielectric_constant_d2_temperature_at_density_dt (
+                d2_dielectric_constant_d_temperature2_at_density =
+                    d2_dielectric_constant_d_temperature2_at_density_dt (
                         density
                         , temperature
                     )
                 ;
                     const auto
-                d_dielectric_constant_d2_temperature_at_density_fd = 
+                d2_dielectric_constant_d_temperature2_at_density_fd = 
                     central_finite_difference <1> (
                         d_dielectric_constant_d_temperature_at_density_dt <double, double>
                         , 1e-6
@@ -850,21 +850,21 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
                     )
                 ;
                 CHECK(
-                    d_dielectric_constant_d2_temperature_at_density 
+                    d2_dielectric_constant_d_temperature2_at_density 
                     == 
-                    Approx { d_dielectric_constant_d2_temperature_at_density_fd }
+                    Approx { d2_dielectric_constant_d_temperature2_at_density_fd }
                 );
             }
             {
                     const auto
-                d_dielectric_constant_d_density_temperature_at_temperature_density =
-                    d_dielectric_constant_d_density_temperature_at_temperature_density_dt (
+                d_dielectric_constant_d_density_at_temperature_d_temperature_at_density =
+                    d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
                         density
                         , temperature
                     )
                 ;
                     const auto
-                d_dielectric_constant_d_density_temperature_at_temperature_density_fd = 
+                d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_fd = 
                     central_finite_difference <0> (
                         d_dielectric_constant_d_temperature_at_density_dt <double, double>
                         , 1e-6
@@ -873,9 +873,9 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
                     )
                 ;
                 CHECK(
-                    d_dielectric_constant_d_density_temperature_at_temperature_density 
+                    d_dielectric_constant_d_density_at_temperature_d_temperature_at_density 
                     == 
-                    Approx { d_dielectric_constant_d_density_temperature_at_temperature_density_fd }
+                    Approx { d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_fd }
                 );
             }
                 const auto
@@ -946,31 +946,31 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
                 );
             }
                 const auto
-            d_density_d2_temperature_at_pressure_density = 
-                zhang_2005::d_density_d2_temperature_at_pressure_density_dt (
+            d_density_d_temperature_at_pressure_d_temperature_at_density = 
+                zhang_2005::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
                     density
                     , temperature
                 )
             ;
                 const auto
-            d_density_d_temperature_density_at_pressure_temperature =
-                zhang_2005::d_density_d_temperature_density_at_pressure_temperature_dt (
+            d_density_d_temperature_at_pressure_d_density_at_temperature =
+                zhang_2005::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
                     density
                     , temperature
                 )
             ;
             {
                     const auto
-                d_dielectric_constant_d2_temperature_at_pressure = 
-                    d_dielectric_constant_d2_temperature_at_pressure_dt (
+                d2_dielectric_constant_d_temperature2_at_pressure = 
+                    d2_dielectric_constant_d_temperature2_at_pressure_dt (
                         density
                         , temperature
                         , d_density_d_temperature_at_pressure
-                        , d_density_d2_temperature_at_pressure_density
-                        , d_density_d_temperature_density_at_pressure_temperature
+                        , d_density_d_temperature_at_pressure_d_temperature_at_density
+                        , d_density_d_temperature_at_pressure_d_density_at_temperature
                     );
                     const auto
-                d_dielectric_constant_d2_temperature_at_pressure_fd = 
+                d2_dielectric_constant_d_temperature2_at_pressure_fd = 
                     central_finite_difference <1, 2> (
                         [=](auto p, auto t)
                         {
@@ -984,9 +984,9 @@ TEST_CASE("dielectric_constant_sverjensky_2014")
                     )
                 ;
                 CHECK(
-                    d_dielectric_constant_d2_temperature_at_pressure 
+                    d2_dielectric_constant_d_temperature2_at_pressure 
                     == 
-                    Approx { d_dielectric_constant_d2_temperature_at_pressure_fd }
+                    Approx { d2_dielectric_constant_d_temperature2_at_pressure_fd }
                 );
             }
         }

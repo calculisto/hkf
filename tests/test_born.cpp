@@ -92,13 +92,13 @@
             , y
             , born::x (
                   e
-                , sverjensky_2014::d_dielectric_constant_d2_temperature_at_density_dt (density, temperature)
-                , sverjensky_2014::d_dielectric_constant_d_density_temperature_at_temperature_density_dt (density, temperature)
+                , sverjensky_2014::d2_dielectric_constant_d_temperature2_at_density_dt (density, temperature)
+                , sverjensky_2014::d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)
                 , dedd
-                , sverjensky_2014::d_dielectric_constant_d2_density_at_temperature_dt (density, temperature)
+                , sverjensky_2014::d2_dielectric_constant_d_density2_at_temperature_dt (density, temperature)
                 , dddt
-                , zhang_2005::d_density_d2_temperature_at_pressure_density_dt (density, temperature)
-                , zhang_2005::d_density_d_temperature_density_at_pressure_temperature_dt (density, temperature)
+                , zhang_2005::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature)
+                , zhang_2005::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature)
                 , y
             )
         };
@@ -230,13 +230,13 @@ TEST_CASE("Born function")
                     const auto
                 z_uemat = born::z (dielectric_constant_uemat);
                     const auto
-                d_density_d_presure_at_temperature_iapws = 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (density, temperature);
+                d_density_d_pressure_at_temperature_iapws = 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (density, temperature);
                     const auto
                 d_dielectric_constant_d_density_at_temperature_iapws = iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (density, temperature);
                     const auto
                 q_iapws = born::q (
                       dielectric_constant_iapws
-                    , d_density_d_presure_at_temperature_iapws
+                    , d_density_d_pressure_at_temperature_iapws
                     , d_dielectric_constant_d_density_at_temperature_iapws
                 );
                     const auto
@@ -270,49 +270,49 @@ TEST_CASE("Born function")
                     , zhang_2005::d_density_d_temperature_at_pressure_dt (density, temperature)
                 );
                     const auto
-                d_dielectric_constant_d2_temperature_at_density_iapws = iapws::r8::d2_relative_permittivity_d_temperature2_at_density_dt (density, temperature);
+                d2_dielectric_constant_d_temperature2_at_density_iapws = iapws::r8::d2_relative_permittivity_d_temperature2_at_density_dt (density, temperature);
                     const auto
-                d_dielectric_constant_d_density_temperature_at_temperature_density_iapws = iapws::r8::d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (density, temperature);
+                d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_iapws = iapws::r8::d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (density, temperature);
                     const auto
-                d_dielectric_constant_d2_density_at_temperature_iapws = iapws::r8::d2_relative_permittivity_d_density2_at_temperature_dt (density, temperature);
+                d2_dielectric_constant_d_density2_at_temperature_iapws = iapws::r8::d2_relative_permittivity_d_density2_at_temperature_dt (density, temperature);
                     const auto
-                d_density_d2_temperature_at_pressure_density_iapws = iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature);
+                d_density_d_temperature_at_pressure_d_temperature_at_density_iapws = iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature);
                     const auto
-                d_density_d_temperature_density_at_pressure_temperature_iapws = iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature);
+                d_density_d_temperature_at_pressure_d_density_at_temperature_iapws = iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature);
                     const auto
                 x_iapws = born::x (
                     dielectric_constant_iapws
-                    , d_dielectric_constant_d2_temperature_at_density_iapws
-                    , d_dielectric_constant_d_density_temperature_at_temperature_density_iapws
+                    , d2_dielectric_constant_d_temperature2_at_density_iapws
+                    , d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_iapws
                     , d_dielectric_constant_d_density_at_temperature_iapws
-                    , d_dielectric_constant_d2_density_at_temperature_iapws
+                    , d2_dielectric_constant_d_density2_at_temperature_iapws
                     , d_density_d_temperature_at_pressure_iapws
-                    , d_density_d2_temperature_at_pressure_density_iapws
-                    , d_density_d_temperature_density_at_pressure_temperature_iapws
+                    , d_density_d_temperature_at_pressure_d_temperature_at_density_iapws
+                    , d_density_d_temperature_at_pressure_d_density_at_temperature_iapws
                     , y_iapws
                 );
                     const auto
-                d_dielectric_constant_d2_temperature_at_density_sverj = sverjensky_2014::d_dielectric_constant_d2_temperature_at_density_dt (density, temperature);
+                d2_dielectric_constant_d_temperature2_at_density_sverj = sverjensky_2014::d2_dielectric_constant_d_temperature2_at_density_dt (density, temperature);
                     const auto
-                d_dielectric_constant_d_density_temperature_at_temperature_density_sverj = sverjensky_2014::d_dielectric_constant_d_density_temperature_at_temperature_density_dt (density, temperature);
+                d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_sverj = sverjensky_2014::d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (density, temperature);
                     const auto
-                d_dielectric_constant_d2_density_at_temperature_sverj = sverjensky_2014::d_dielectric_constant_d2_density_at_temperature_dt (density, temperature);
+                d2_dielectric_constant_d_density2_at_temperature_sverj = sverjensky_2014::d2_dielectric_constant_d_density2_at_temperature_dt (density, temperature);
                     const auto
                 d_density_d_temperature_at_pressure_zhang = zhang_2005::d_density_d_temperature_at_pressure_dt (density, temperature);
                     const auto
-                d_density_d2_temperature_at_pressure_density_zhang = zhang_2005::d_density_d2_temperature_at_pressure_density_dt (density, temperature);
+                d_density_d_temperature_at_pressure_d_temperature_at_density_zhang = zhang_2005::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature);
                     const auto
-                d_density_d_temperature_density_at_pressure_temperature_zhang = zhang_2005::d_density_d_temperature_density_at_pressure_temperature_dt (density, temperature);
+                d_density_d_temperature_at_pressure_d_density_at_temperature_zhang = zhang_2005::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature);
                     const auto
                 x_sverj = born::x (
                     dielectric_constant_sverj
-                    , d_dielectric_constant_d2_temperature_at_density_sverj
-                    , d_dielectric_constant_d_density_temperature_at_temperature_density_sverj
+                    , d2_dielectric_constant_d_temperature2_at_density_sverj
+                    , d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_sverj
                     , d_dielectric_constant_d_density_at_temperature_sverj
-                    , d_dielectric_constant_d2_density_at_temperature_sverj
+                    , d2_dielectric_constant_d_density2_at_temperature_sverj
                     , d_density_d_temperature_at_pressure_zhang
-                    , d_density_d2_temperature_at_pressure_density_zhang
-                    , d_density_d_temperature_density_at_pressure_temperature_zhang
+                    , d_density_d_temperature_at_pressure_d_temperature_at_density_zhang
+                    , d_density_d_temperature_at_pressure_d_density_at_temperature_zhang
                     , y_sverj
                 );
                     const auto

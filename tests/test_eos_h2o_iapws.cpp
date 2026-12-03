@@ -41,9 +41,9 @@ namespace
         CHECK(same (a.born_x, b.born_x));
         CHECK(same (a.d_density_d_pressure_at_temperature, b.d_density_d_pressure_at_temperature));
         CHECK(same (a.hkf_g, b.hkf_g));
-        CHECK(same (a.hkf_d_g_d_pressure, b.hkf_d_g_d_pressure));
-        CHECK(same (a.hkf_d_g_d_temperature, b.hkf_d_g_d_temperature));
-        CHECK(same (a.hkf_d_g_d2_temperature, b.hkf_d_g_d2_temperature));
+        CHECK(same (a.d_hkf_g_d_pressure_at_temperature, b.d_hkf_g_d_pressure_at_temperature));
+        CHECK(same (a.d_hkf_g_d_temperature_at_pressure, b.d_hkf_g_d_temperature_at_pressure));
+        CHECK(same (a.d2_hkf_g_d_temperature2_at_pressure, b.d2_hkf_g_d_temperature2_at_pressure));
     }
 } // namespace
 
