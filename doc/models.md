@@ -64,7 +64,8 @@ With SUPCRT92's water as input, hkf and SUPCRT92 agree to machine precision
 (G, H within 1e-9 cal/mol; S, Cp within 1e-12 cal/mol/K), except V (below).
 
 Differences between the paper and SUPCRT92's code (hkf follows the code,
-which is the correct one in both cases; see the comments in `hkf.hpp`):
+which is the correct one in both cases; see the comments in
+`standard_properties.hpp`):
 
 - eq. 60 prints −c1 (T − T_r); the code has +c1 (T − T_r), the integral of
   Cp = c1 + …;
