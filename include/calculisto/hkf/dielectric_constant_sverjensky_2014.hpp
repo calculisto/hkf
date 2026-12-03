@@ -1,7 +1,6 @@
 #pragma once
 #include <cmath>
 #include <numbers>
-    using std::numbers::pi;
 
     namespace
 calculisto::thermodynamics
@@ -60,7 +59,7 @@ dielectric_constant_dt (auto const& density, auto const& temperature)
     // y = 4 * pi / 9 * rho_star * mu_star_squared;
     // But this seems to somewhat work...
         const auto
-    y = 4 * pi / 9 * rho * pow (mu, 2) / temperature * 6.02214076e23 / k;
+    y = 4 * std::numbers::pi / 9 * rho * pow (mu, 2) / temperature * 6.02214076e23 / k;
 
         const auto
     a_1 = 0.4341 * pow (rho_star, 2);
@@ -90,7 +89,7 @@ dielectric_constant_sverjensky_fit_dt (auto const& density, auto const& temperat
     rho_star = rho * pow (sigma, 3) * 6.02214076e23;
     // Should be mu_star and rho_star...
         const auto
-    y = 4. * pi / 9. * pow (mu, 2) * rho / temperature * 6.02214076e23 / k;
+    y = 4. * std::numbers::pi / 9. * pow (mu, 2) * rho / temperature * 6.02214076e23 / k;
         const auto
     a_1 = 0.4341 * pow (rho_star, 2);
         const auto

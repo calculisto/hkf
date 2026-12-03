@@ -1,11 +1,21 @@
 #pragma once
 #include <calculisto/root_finding/root_finding.hpp>
-    using namespace calculisto::root_finding;
+#include <cmath>
 
 // https://doi.org/10.1016/j.pepi.2004.11.003
     namespace
 calculisto::thermodynamics::eos::water::zhang_2005
 {
+// The functions that find roots take root_finding's info as an argument:
+// its names are part of the interface, in this namespace (e.g.
+// density_pt (p, t, zhang_2005::info::evaluations)), as in iapws.
+        using
+    calculisto::root_finding::info_t;
+        using
+    calculisto::root_finding::info_tag_t;
+        namespace
+    info = calculisto::root_finding::info;
+
     constexpr auto
 critical_temperature = 647.25; // K
     constexpr auto
@@ -413,7 +423,7 @@ molar_volume_pt (
         const auto
     reduced_temperature = critical_temperature / temperature;
         auto
-    r = newton (
+    r = root_finding::newton (
           [=](auto reduced_molar_volume)
           { 
             return detail::F_molar_volume_vr_tr_p (
@@ -604,7 +614,7 @@ density_pt (
         const auto
     reduced_density_initial_guess = density_initial_guess * 1e-3 / critical_density;
         auto
-    r = newton (
+    r = root_finding::newton (
           [=](auto reduced_density)
           { 
             return detail::F_density_dr_tr_p (
