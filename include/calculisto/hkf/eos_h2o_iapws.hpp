@@ -76,13 +76,13 @@ public:
             const auto
         dDdT = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
             const auto
-        dDdTT = iapws::r6::d_density_d2_temperature_at_pressure_dt (D, T);
+        dDdTT = iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T);
             const auto
         dDdTaP = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
             const auto
-        dDd2TaP = iapws::r6::d_density_d2_temperature_at_pressure_density_dt (D, T);
+        dDd2TaP = iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (D, T);
             const auto
-        dDdTDaPT = iapws::r6::d_density_d_temperature_density_at_pressure_temperature_dt (D, T);
+        dDdTDaPT = iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (D, T);
             const auto
         [E, dEdD, dEdT, d2EdT] = dielectric (D, T, dDdTaP, dDd2TaP, dDdTDaPT);
             const auto
@@ -232,7 +232,7 @@ private:
                       iapws::r8::relative_permittivity_dt (D, T)
                     , iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (D, T)
                     , iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (D, T)
-                    , iapws::r8::d_relative_permittivity_d2_temperature_at_pressure_dt (
+                    , iapws::r8::d2_relative_permittivity_d_temperature2_at_pressure_dt (
                           D, T, dDdTaP, dDd2TaP, dDdTDaPT)
                 };
         }

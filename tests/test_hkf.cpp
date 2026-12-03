@@ -339,7 +339,7 @@ TEST_CASE("hkf")
             const auto
         dDdT = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
             const auto
-        dDdTT = iapws::r6::d_density_d2_temperature_at_pressure_dt (D, T);
+        dDdTT = iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T);
             const auto
         dgdtt_fd = central_finite_difference (
             [P_in_bar](auto T_in_C_)
