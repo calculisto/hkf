@@ -4,31 +4,6 @@
 #include <vector>
 #include <cmath>
 #include <ranges>
-#include <utility>
-
-// Debug output. Define CALCULISTO_HKF_DEBUG to print the intermediate values
-// (this requires the fmt library). Otherwise, the calls compile to nothing and
-// this header does not depend on fmt.
-#ifdef CALCULISTO_HKF_DEBUG
-#include <fmt/format.h>
-#endif
-    namespace
-calculisto::thermodynamics::hkf::detail
-{
-#ifdef CALCULISTO_HKF_DEBUG
-    template <class... Args>
-    void
-debug_println (fmt::format_string <Args...> format, Args&&... args)
-{
-    fmt::println (format, std::forward <Args> (args)...);
-}
-#else
-    template <class... Args>
-    constexpr void
-debug_println (Args const&...)
-{}
-#endif
-} // namespace calculisto::thermodynamics::hkf::detail
 
 // Equations and tables numbers refer to the paper:
 
@@ -278,19 +253,14 @@ detail // {{{
             const auto
         r = a * pow (1 - D_in_g_per_cm3, b);
 
-detail::debug_println ("        a= {}", a);
-detail::debug_println ("        b= {}", b);
-detail::debug_println ("        D= {}", D_in_g_per_cm3);
         // f is only defined for 155 <= T <= 355 °C and P <= 1000 bar
         // (Shock et al., 1992)
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000)
         {
-detail::debug_println ("        g= {}", r);
             return r;
         }
             const auto
         f_ = f (T_in_C, P_in_bar);
-detail::debug_println ("        g= {}", r - f_);
         return r - f_;
     }
         constexpr auto
@@ -448,27 +418,6 @@ detail::debug_println ("        g= {}", r - f_);
                 - data.charge / pow (3.082 + g, 2)
             ) * h2o_properties.hkf_d_g_d2_temperature
         ;
-detail::debug_println ("            {}", data.name);
-detail::debug_println ("         D= {}", h2o_properties.density * 1e-3);
-detail::debug_println ("     reref= {}", re_ref);
-detail::debug_println ("        re= {}", r);
-detail::debug_println ("         w= {}", omega);
-detail::debug_println ("         Z= {}", data.charge);
-detail::debug_println ("        Z3= {}", fabs (pow (data.charge, 3)) / pow (r, 2) - data.charge / pow (3.082 + g, 2));
-detail::debug_println ("        Z4= {}", fabs ((pow (data.charge, 4)) / pow (r, 3) - data.charge / pow (3.082 + g, 3)));
-detail::debug_println ("      dwdP= {}", domegadp);
-detail::debug_println ("      dwdT= {}", domegadt);
-detail::debug_println ("    d2wdT2= {}", domegadtt);
-detail::debug_println ("         g= {}", g);
-detail::debug_println ("      dgdp= {}", h2o_properties.hkf_d_g_d_pressure);
-detail::debug_println ("      dgdt= {}", dgdt);
-detail::debug_println ("     dgdt2= {}", h2o_properties.hkf_d_g_d2_temperature);
-detail::debug_println ("omega     = {}", omega     );
-detail::debug_println ("domegadp  = {}", domegadp  );
-detail::debug_println ("domegadt  = {}", domegadt  );
-detail::debug_println ("domegadtt = {}", domegadtt );
-detail::debug_println ("domegadtt1= {}", 2 * eta * (fabs ( (pow (data.charge, 4)) / pow (r, 3) - data.charge / pow (3.082 + g, 3))) * dgdt * dgdt);
-detail::debug_println ("domegadtt2= {}", eta * ( fabs (pow (data.charge, 3)) / r / r - data.charge / pow (3.082 + g, 2)) * h2o_properties.hkf_d_g_d2_temperature);
               
         return std::tuple {
               omega
@@ -829,7 +778,6 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P)
         S = S + SVterm;
         H = H + GVterm + T * SVterm;
     }
-detail::debug_println ("    {} DV= {}", data.name, V);
     // Back to SI
     return molal_properties_t { 
           V * 1e-6
@@ -877,7 +825,6 @@ compute_properties (data_gas_t const& data, auto const& T, auto const& P)
         , data.b
         , data.c
     );
-detail::debug_println ("    {} DV= {}", data.name, V);
     // Back to SI
     return molal_properties_t { 
           V  * 1e-6
@@ -896,7 +843,6 @@ compute_properties (
     , auto const& P
     , auto const& h2o_properties
 ){
-detail::debug_println ("{} --- ", data.name);
         const auto
     P_in_bar = P * 1e-5;
     // V, eq. 45
@@ -1019,7 +965,6 @@ detail::debug_println ("{} --- ", data.name);
         + data.omega * (Z_at_Pr_Tr + 1)
         + data.omega * Y_at_Pr_Tr * (T - T_ref)
     ;
-detail::debug_println ("  DV= {}", V);
     // Back to SI
     return molal_properties_t { 
           V * 1e-6
@@ -1124,27 +1069,20 @@ compute_properties (
     r = reaction_properties_t <Number> {};
     r.h2o = eos_h2o.compute_properties_tp (T, P);
     r.reaction = { 0, 0, 0, 0, 0 };
-auto vm = 0.;
     for (const auto& [mineral, data]: zip (reaction.minerals, reaction_data.minerals))
     {
             const auto
         properties = compute_properties (data, T, P);
         r.minerals.emplace_back (properties);
         r.reaction += properties * mineral.coefficient;
-vm += properties.volume * mineral.coefficient;
     }
-detail::debug_println ("  DV= {}  ({}) m", r.reaction.volume * 1e6, vm * 1e6);
-auto vg = 0.;
     for (const auto& [gas, data]: zip (reaction.gases, reaction_data.gases))
     {
             const auto
         properties = compute_properties (data, T, P);
         r.gases.emplace_back (properties);
         r.reaction += properties * gas.coefficient;
-vg += properties.volume * gas.coefficient;
     }
-detail::debug_println ("  DV= {}  ({}) g", r.reaction.volume * 1e6, vg * 1e6);
-auto va = 0.;
     for (const auto& [aqueous_species, data]: zip (reaction.aqueous_species, reaction_data.aqueous_species))
     {
             const auto
@@ -1156,11 +1094,8 @@ auto va = 0.;
         );
         r.aqueous_species.emplace_back (properties);
         r.reaction += properties * aqueous_species.coefficient;
-va += properties.volume * aqueous_species.coefficient;
     }
-detail::debug_println ("  DV= {}  ({}) a", r.reaction.volume * 1e6, va * 1e6);
     r.reaction += r.h2o.molal_properties * reaction.h2o;
-detail::debug_println ("  DV= {}  ({}) w", r.reaction.volume * 1e6, r.h2o.molal_properties.volume * reaction.h2o* 1e6);
     return r;
 }
 } // namespace calculisto::thermodynamics::hkf
