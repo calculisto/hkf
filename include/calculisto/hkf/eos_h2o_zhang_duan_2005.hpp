@@ -434,7 +434,7 @@ molar_volume_pt (
         , molar_volume_initial_guess * 1e6 / critical_molar_volume
           // options:
         , { 
-            .converged = [](auto curr, auto prev, auto f)
+            .converged = [](auto curr, auto prev, auto, auto f)
             { 
                 return fabs (f) < 1e-8 || fabs ((curr - prev)/curr) < 1e-8; 
             } 
@@ -629,7 +629,7 @@ density_pt (
         , reduced_density_initial_guess
           // options:
         , { 
-            .converged = [](auto curr, auto prev, auto f)
+            .converged = [](auto curr, auto prev, auto, auto f)
             { 
                 return fabs (f) < 1e-8 || fabs ((curr - prev)/curr) < 1e-8; 
             } 
