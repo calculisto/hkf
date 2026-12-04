@@ -26,7 +26,7 @@ detail
 // From the paper:
 // > We emphasize that Eq. (8) is completely empirical and should only be used
 // > between 100 and 1200 °C when the pressure is at least 1.0 kb.
-    auto 
+    auto
 dielectric_constant_dt (
       std::floating_point auto const& density
     , std::floating_point auto const& temperature
@@ -34,9 +34,9 @@ dielectric_constant_dt (
 {
         using std::exp, std::pow, std::sqrt;
         using namespace detail;
-        const auto 
+        const auto
     T = temperature - 273.15; // [K] -> [°C]
-        const auto 
+        const auto
     D = density / 1e3; // [kg/m3] -> [g/cm3]
         const auto
     A = a_1 * T + a_2 * sqrt (T) + a_3;
@@ -53,9 +53,9 @@ d_dielectric_constant_d_density_at_temperature_dt (
 {
         using std::exp, std::pow, std::sqrt;
         using namespace detail;
-        const auto 
+        const auto
     T = temperature - 273.15; // [K] -> [°C]
-        const auto 
+        const auto
     D = density / 1e3; // [kg/m3] -> [g/cm3]
         const auto
     A = a_1 * T + a_2 * sqrt (T) + a_3;
@@ -71,9 +71,9 @@ d2_dielectric_constant_d_density2_at_temperature_dt (
 {
         using std::exp, std::pow, std::sqrt;
         using namespace detail;
-        const auto 
+        const auto
     T = temperature - 273.15; // [K] -> [°C]
-        const auto 
+        const auto
     D = density / 1e3; // [kg/m3] -> [g/cm3]
         const auto
     A = a_1 * T + a_2 * sqrt (T) + a_3;
@@ -89,9 +89,9 @@ d_dielectric_constant_d_temperature_at_density_dt (
 {
         using std::exp, std::log, std::pow, std::sqrt;
         using namespace detail;
-        const auto 
+        const auto
     T = temperature - 273.15; // [K] -> [°C]
-        const auto 
+        const auto
     D = density / 1e3; // [kg/m3] -> [g/cm3]
         const auto
     A = a_1 * T + a_2 * sqrt (T) + a_3;
@@ -101,7 +101,7 @@ d_dielectric_constant_d_temperature_at_density_dt (
     dA = a_1 + a_2 / 2 / sqrt (T);
         const auto
     dB = b_1 + b_2 / 2 / sqrt (T);
-    return exp (B) * pow (D, A) * ( dA * log (D) + dB); 
+    return exp (B) * pow (D, A) * (dA * log (D) + dB);
 }
     auto
 d2_dielectric_constant_d_temperature2_at_density_dt (
@@ -111,9 +111,9 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
 {
         using std::exp, std::log, std::pow, std::sqrt;
         using namespace detail;
-        const auto 
+        const auto
     T = temperature - 273.15; // [K] -> [°C]
-        const auto 
+        const auto
     D = density / 1e3; // [kg/m3] -> [g/cm3]
         const auto
     A = a_1 * T + a_2 * sqrt (T) + a_3;
@@ -127,7 +127,11 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
     d2A = - a_2 / 4 / pow (T, 1.5);
         const auto
     d2B = - b_2 / 4 / pow (T, 1.5);
-    return exp (B) * pow (D, A) * (pow (dA * log (D) + dB, 2) + d2A * log (D) + d2B); 
+    return
+          exp (B)
+        * pow (D, A)
+        * (pow (dA * log (D) + dB, 2) + d2A * log (D) + d2B)
+    ;
 }
     auto
 d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
@@ -137,9 +141,9 @@ d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
 {
         using std::exp, std::log, std::pow, std::sqrt;
         using namespace detail;
-        const auto 
+        const auto
     T = temperature - 273.15; // [K] -> [°C]
-        const auto 
+        const auto
     D = density / 1e3; // [kg/m3] -> [g/cm3]
         const auto
     A = a_1 * T + a_2 * sqrt (T) + a_3;
@@ -149,7 +153,7 @@ d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
     dA = a_1 + a_2 / 2 / sqrt (T);
         const auto
     dB = b_1 + b_2 / 2 / sqrt (T);
-    return exp (B) * pow (D, A) / D * (A * (dA * log (D) + dB) + dA) * 1e-3; 
+    return exp (B) * pow (D, A) / D * (A * (dA * log (D) + dB) + dA) * 1e-3;
 }
     auto
 d_dielectric_constant_d_pressure_at_temperature_dt (
@@ -158,9 +162,12 @@ d_dielectric_constant_d_pressure_at_temperature_dt (
     , std::floating_point auto const& d_density_d_pressure_at_temperature
 ) noexcept
 {
-    return 
-          d_density_d_pressure_at_temperature 
-        * d_dielectric_constant_d_density_at_temperature_dt (density, temperature);
+    return
+          d_density_d_pressure_at_temperature
+        * d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          );
 }
 
     auto
@@ -170,9 +177,15 @@ d_dielectric_constant_d_temperature_at_pressure_dt (
     , std::floating_point auto const& d_density_d_temperature_at_pressure
 ) noexcept
 {
-    return 
-          d_dielectric_constant_d_temperature_at_density_dt (density, temperature)
-        + d_dielectric_constant_d_density_at_temperature_dt (density, temperature)
+    return
+          d_dielectric_constant_d_temperature_at_density_dt (
+                density
+              , temperature
+          )
+        + d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
         * d_density_d_temperature_at_pressure
     ;
 }
@@ -181,17 +194,41 @@ d2_dielectric_constant_d_temperature2_at_pressure_dt (
       std::floating_point auto const& density
     , std::floating_point auto const& temperature
     , std::floating_point auto const& d_density_d_temperature_at_pressure
-    , std::floating_point auto const& d_density_d_temperature_at_pressure_d_temperature_at_density
-    , std::floating_point auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
+    , std::floating_point auto const&
+          d_density_d_temperature_at_pressure_d_temperature_at_density
+    , std::floating_point auto const&
+          d_density_d_temperature_at_pressure_d_density_at_temperature
 ) noexcept
 {
         using std::pow;
     return
-          d2_dielectric_constant_d_temperature2_at_density_dt (density, temperature)
-        + 2 * d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)
-        + d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_temperature_at_density
-        + pow (d_density_d_temperature_at_pressure, 2) * d2_dielectric_constant_d_density2_at_temperature_dt (density, temperature)
-        + d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_density_at_temperature
+          d2_dielectric_constant_d_temperature2_at_density_dt (
+                density
+              , temperature
+          )
+        + 2
+        * d_density_d_temperature_at_pressure
+        * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
+              density
+            , temperature
+          )
+        + d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
+        * d_density_d_temperature_at_pressure_d_temperature_at_density
+        + pow (d_density_d_temperature_at_pressure, 2)
+        * d2_dielectric_constant_d_density2_at_temperature_dt (
+              density
+            , temperature
+          )
+        + d_density_d_temperature_at_pressure
+        * d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
+        * d_density_d_temperature_at_pressure_d_density_at_temperature
     ;
 }
-} // namespace calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014
+} // namespace
+  // calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014

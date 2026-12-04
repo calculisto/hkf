@@ -15,7 +15,7 @@
     namespace
 calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980
 {
-    constexpr auto 
+    constexpr auto
 reference_temperature = 273.15 + 25.; // K
     constexpr auto
 reference_density = 1000.; // kg/m3
@@ -36,7 +36,7 @@ detail
         constexpr auto
     k_2 (const auto& reduced_temperature) noexcept
     {
-        return 
+        return
               244.003 / reduced_temperature
             - 140.569
             + 27.7841 * reduced_temperature
@@ -46,7 +46,7 @@ detail
     k_3 (const auto& reduced_temperature) noexcept
     {
             using std::pow;
-        return 
+        return
             - 96.2805 / reduced_temperature
             + 41.7909 * reduced_temperature
             - 10.2099 * pow (reduced_temperature, 2)
@@ -56,7 +56,7 @@ detail
     k_4 (const auto& reduced_temperature) noexcept
     {
             using std::pow;
-        return 
+        return
             - 45.2059 * pow (reduced_temperature, -2)
             + 84.6395 / reduced_temperature
             - 35.8644
@@ -126,10 +126,13 @@ detail
             + 2 * 84.6395 * pow (reduced_temperature, -3)
         ;
     }
-} // namespace detail                        
+} // namespace detail
 
     auto
-dielectric_constant_dt (std::floating_point auto const& density, std::floating_point auto const& temperature) noexcept
+dielectric_constant_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
 {
         using std::pow;
         using namespace detail;
@@ -195,10 +198,14 @@ d_dielectric_constant_d_temperature_at_density_dt (
         const auto
     reduced_density = density / reference_density;
     return (
-        + d_k_1_d_reduced_temperature (reduced_temperature) * reduced_density
-        + d_k_2_d_reduced_temperature (reduced_temperature) * pow (reduced_density, 2)
-        + d_k_3_d_reduced_temperature (reduced_temperature) * pow (reduced_density, 3)
-        + d_k_4_d_reduced_temperature (reduced_temperature) * pow (reduced_density, 4)
+        + d_k_1_d_reduced_temperature (reduced_temperature)
+        * reduced_density
+        + d_k_2_d_reduced_temperature (reduced_temperature)
+        * pow (reduced_density, 2)
+        + d_k_3_d_reduced_temperature (reduced_temperature)
+        * pow (reduced_density, 3)
+        + d_k_4_d_reduced_temperature (reduced_temperature)
+        * pow (reduced_density, 4)
     ) / reference_temperature;
 }
     auto
@@ -214,10 +221,14 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
         const auto
     reduced_density = density / reference_density;
     return (
-        + d2_k_1_d_reduced_temperature2 (reduced_temperature) * reduced_density
-        + d2_k_2_d_reduced_temperature2 (reduced_temperature) * pow (reduced_density, 2)
-        + d2_k_3_d_reduced_temperature2 (reduced_temperature) * pow (reduced_density, 3)
-        + d2_k_4_d_reduced_temperature2 (reduced_temperature) * pow (reduced_density, 4)
+        + d2_k_1_d_reduced_temperature2 (reduced_temperature)
+        * reduced_density
+        + d2_k_2_d_reduced_temperature2 (reduced_temperature)
+        * pow (reduced_density, 2)
+        + d2_k_3_d_reduced_temperature2 (reduced_temperature)
+        * pow (reduced_density, 3)
+        + d2_k_4_d_reduced_temperature2 (reduced_temperature)
+        * pow (reduced_density, 4)
     ) / pow (reference_temperature, 2);
 }
     auto
@@ -234,9 +245,15 @@ d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
     reduced_density = density / reference_density;
     return (
         + d_k_1_d_reduced_temperature (reduced_temperature)
-        + 2 * d_k_2_d_reduced_temperature (reduced_temperature) * reduced_density
-        + 3 * d_k_3_d_reduced_temperature (reduced_temperature) * pow (reduced_density, 2)
-        + 4 * d_k_4_d_reduced_temperature (reduced_temperature) * pow (reduced_density, 3)
+        + 2
+        * d_k_2_d_reduced_temperature (reduced_temperature)
+        * reduced_density
+        + 3
+        * d_k_3_d_reduced_temperature (reduced_temperature)
+        * pow (reduced_density, 2)
+        + 4
+        * d_k_4_d_reduced_temperature (reduced_temperature)
+        * pow (reduced_density, 3)
     ) / reference_temperature / reference_density;
 }
     auto
@@ -246,9 +263,12 @@ d_dielectric_constant_d_pressure_at_temperature_dt (
     , std::floating_point auto const& d_density_d_pressure_at_temperature
 ) noexcept
 {
-    return 
-          d_density_d_pressure_at_temperature 
-        * d_dielectric_constant_d_density_at_temperature_dt (density, temperature);
+    return
+          d_density_d_pressure_at_temperature
+        * d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          );
 }
 
     auto
@@ -258,9 +278,15 @@ d_dielectric_constant_d_temperature_at_pressure_dt (
     , std::floating_point auto const& d_density_d_temperature_at_pressure
 ) noexcept
 {
-    return 
-          d_dielectric_constant_d_temperature_at_density_dt (density, temperature)
-        + d_dielectric_constant_d_density_at_temperature_dt (density, temperature)
+    return
+          d_dielectric_constant_d_temperature_at_density_dt (
+                density
+              , temperature
+          )
+        + d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
         * d_density_d_temperature_at_pressure
     ;
 }
@@ -269,17 +295,41 @@ d2_dielectric_constant_d_temperature2_at_pressure_dt (
       std::floating_point auto const& density
     , std::floating_point auto const& temperature
     , std::floating_point auto const& d_density_d_temperature_at_pressure
-    , std::floating_point auto const& d_density_d_temperature_at_pressure_d_temperature_at_density
-    , std::floating_point auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
+    , std::floating_point auto const&
+          d_density_d_temperature_at_pressure_d_temperature_at_density
+    , std::floating_point auto const&
+          d_density_d_temperature_at_pressure_d_density_at_temperature
 ) noexcept
 {
         using std::pow;
     return
-          d2_dielectric_constant_d_temperature2_at_density_dt (density, temperature)
-        + 2 * d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (density, temperature)
-        + d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_temperature_at_density
-        + pow (d_density_d_temperature_at_pressure, 2) * d2_dielectric_constant_d_density2_at_temperature_dt (density, temperature)
-        + d_density_d_temperature_at_pressure * d_dielectric_constant_d_density_at_temperature_dt (density, temperature) * d_density_d_temperature_at_pressure_d_density_at_temperature
+          d2_dielectric_constant_d_temperature2_at_density_dt (
+                density
+              , temperature
+          )
+        + 2
+        * d_density_d_temperature_at_pressure
+        * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
+              density
+            , temperature
+          )
+        + d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
+        * d_density_d_temperature_at_pressure_d_temperature_at_density
+        + pow (d_density_d_temperature_at_pressure, 2)
+        * d2_dielectric_constant_d_density2_at_temperature_dt (
+              density
+            , temperature
+          )
+        + d_density_d_temperature_at_pressure
+        * d_dielectric_constant_d_density_at_temperature_dt (
+              density
+            , temperature
+          )
+        * d_density_d_temperature_at_pressure_d_density_at_temperature
     ;
 }
-} // namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980
+} // namespace
+  // calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980

@@ -22,31 +22,31 @@
 // All the thermodynamic properties computed here are molal (i.e. per mole)
 
 // WARNING: The database units are expected to be those of SUPCRT's prons92 (for
-// now). In particular energies are in calorie. 
+// now). In particular energies are in calorie.
 // We provided the results in SI units.
 
-    namespace 
-calculisto::thermodynamics::hkf 
+    namespace
+calculisto::thermodynamics::hkf
 {
-    constexpr auto 
+    constexpr auto
 T_ref = 273.15 + 25.; // K
-    constexpr auto 
+    constexpr auto
 P_ref = 1e5; // Pa
 
-    constexpr auto 
+    constexpr auto
 joule_per_calorie = 4.184;
-    constexpr auto 
+    constexpr auto
 calorie_per_joule = 1 / joule_per_calorie;
-    constexpr auto 
+    constexpr auto
 bar_cm3_per_calorie = 10 * joule_per_calorie;
-    constexpr auto 
+    constexpr auto
 calorie_per_bar_cm3 = 1 / bar_cm3_per_calorie;
 
 
 // CODATA
-// Cox, J.D.,Wagman, D.D., Medvedev, V.A. (Eds.), 1989. 
-// CODATA Key Values for Thermodynamics. 
-// CODATA Series on Thermodynamic Properties. Hemisphere, New York, p. 271. 
+// Cox, J.D.,Wagman, D.D., Medvedev, V.A. (Eds.), 1989.
+// CODATA Key Values for Thermodynamics.
+// CODATA Series on Thermodynamic Properties. Hemisphere, New York, p. 271.
     constexpr auto
 h2o_standard_state_gibbs                  = -237140.; // J/mol
     constexpr auto
@@ -94,7 +94,7 @@ detail // {{{
             const auto
         p = 1000 - P_in_bar;
             const auto
-        r = 
+        r =
             - (pow (t, 4.8) + a_f_1 * pow (t, 16))
             * (3 * a_f_2 * pow (p, 2) + 4 * a_f_3 * pow (p, 3))
         ;
@@ -153,7 +153,7 @@ detail // {{{
         return a_g_2 + 2 * a_g_3 * T_in_C;
     }
         constexpr auto
-    d2_a_g_d_t2 ([[maybe_unused]]const auto& T_in_C) noexcept
+    d2_a_g_d_t2 ([[maybe_unused]] const auto& T_in_C) noexcept
     {
         return 2 * a_g_3;
     }
@@ -169,13 +169,17 @@ detail // {{{
         return b_g_2 + 2 * b_g_3 * T_in_C;
     }
         constexpr auto
-    d2_b_g_d_t2 ([[maybe_unused]]const auto& T_in_C) noexcept
+    d2_b_g_d_t2 ([[maybe_unused]] const auto& T_in_C) noexcept
     {
         return 2 * b_g_3;
     }
     // Eq. 49
         auto
-    g (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& P_in_bar) noexcept
+    g (
+          const auto& T_in_C
+        , auto const& D_in_g_per_cm3
+        , auto const& P_in_bar
+    ) noexcept
     {
             using std::pow;
             const auto
@@ -211,7 +215,10 @@ detail // {{{
             const auto
         r = pow (1 - D_in_g_per_cm3, b - 1) * (
               (1 - D_in_g_per_cm3) * d_a_g_d_t (T_in_C)
-            + a * (1 - D_in_g_per_cm3) * d_b_g_d_t (T_in_C) * log (1 - D_in_g_per_cm3)
+            + a
+            * (1 - D_in_g_per_cm3)
+            * d_b_g_d_t (T_in_C)
+            * log (1 - D_in_g_per_cm3)
             - a * b * d_D_in_g_per_cm3_d_T_in_C
         );
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
@@ -244,7 +251,7 @@ detail // {{{
             auto
         r = pow (1. - D_in_g_per_cm3, b - 2) * (
               pow (1. - D_in_g_per_cm3, 2) * (
-                d2a 
+                d2a
                 + 2 * da * db * log1d
                 + a * pow (db, 2) * pow (log1d, 2)
                 + a * d2b * log1d
@@ -260,7 +267,11 @@ detail // {{{
         return r - d2_f_d_t2 (T_in_C, P_in_bar);
     }
         auto
-    d_g_d_d (const auto& T_in_C, auto const& D_in_g_per_cm3, auto const& /*P_in_bar*/) noexcept
+    d_g_d_d (
+          const auto& T_in_C
+        , auto const& D_in_g_per_cm3
+        , auto const& /*P_in_bar*/
+    ) noexcept
     {
             using std::pow;
             const auto
@@ -277,7 +288,7 @@ detail // {{{
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
         , auto const& dDdP
- 
+
     ) noexcept
     {
             const auto
@@ -296,13 +307,21 @@ detail // {{{
         constexpr auto
     int_Cp_dT (auto T1, auto T2, auto a, auto b, auto c) noexcept
     {
-        return a * (T2 - T1) + b / 2 * (T2 * T2 - T1 * T1) - c * (1 / T2 - 1 / T1);
+        return
+              a * (T2 - T1)
+            + b / 2 * (T2 * T2 - T1 * T1)
+            - c * (1 / T2 - 1 / T1)
+        ;
     }
         auto
     int_Cp_dlnT (auto T1, auto T2, auto a, auto b, auto c) noexcept
     {
             using std::log;
-        return a * log (T2 / T1) + b * (T2 - T1) - c / 2 * (1 / T2 / T2 - 1 / T1 / T1);
+        return
+              a * log (T2 / T1)
+            + b * (T2 - T1)
+            - c / 2 * (1 / T2 / T2 - 1 / T1 / T1)
+        ;
     }
 } // }}} namespace detail
 
@@ -340,7 +359,7 @@ born_coefficient_and_derivatives (
         constexpr auto
     eta = 0.166027e6; // Å.cal.mol-1
         const auto
-    re_ref = pow (data.charge, 2) 
+    re_ref = pow (data.charge, 2)
         / (data.omega / eta + data.charge / 3.082)
     ;
         const auto
@@ -348,12 +367,12 @@ born_coefficient_and_derivatives (
         const auto
     r = re_ref + fabs (data.charge) * g;
         const auto
-    omega = eta * 
+    omega = eta *
         (pow (data.charge, 2) / r - data.charge / (3.082 + g))
     ;
         const auto
     domegadp = eta * (
-          -fabs (pow (data.charge, 3)) / pow (r, 2) 
+          -fabs (pow (data.charge, 3)) / pow (r, 2)
         + data.charge / pow (3.082 + g, 2)
     ) * h2o_properties.d_hkf_g_d_pressure_at_temperature;
         const auto
@@ -370,11 +389,11 @@ born_coefficient_and_derivatives (
               - data.charge / pow (3.082 + g, 3)
           ) * dgdt * dgdt
         - eta * (
-              fabs (pow (data.charge, 3)) / pow (r, 2) 
+              fabs (pow (data.charge, 3)) / pow (r, 2)
             - data.charge / pow (3.082 + g, 2)
         ) * h2o_properties.d2_hkf_g_d_temperature2_at_pressure
     ;
-          
+
     return result_t {
           omega
         , domegadp
@@ -407,13 +426,13 @@ g_and_derivatives (
         using
     result_t = std::tuple <value_t, value_t, value_t, value_t>;
     if (density >= 1000) return result_t {};
-        const auto 
+        const auto
     T_in_C = temperature - 273.15;
-        auto const 
+        auto const
     D_in_g_per_cm3 = density * 1e-3;
-        auto const 
+        auto const
     P_in_bar = pressure * 1e-5;
-        auto const 
+        auto const
     dDdP = d_density_d_pressure_at_temperature * 1e-3 / 1e-5;
         auto const
     dDdT = d_density_d_temperature_at_pressure * 1e-3;
@@ -441,7 +460,7 @@ molal_properties_t
     ;
         auto&
     operator += (molal_properties_t const& other) noexcept
-{
+    {
         volume                 += other.volume;
         isobaric_heat_capacity += other.isobaric_heat_capacity;
         entropy                += other.entropy;
@@ -465,9 +484,9 @@ molal_properties_t
 
     template <std::floating_point Number>
     struct
-properties_h2o_t 
+properties_h2o_t
 {
-        
+
         molal_properties_t <Number>
     molal_properties;
         Number
@@ -515,7 +534,11 @@ P_ref_in_bar = 1.; // bar
 // Thermodynamic properties of minerals
 // Eqs. 77-81
     auto
-compute_properties (data_mineral_t const& data, std::floating_point auto const& T, std::floating_point auto const& P) noexcept
+compute_properties (
+      data_mineral_t const& data
+    , std::floating_point auto const& T
+    , std::floating_point auto const& P
+) noexcept
 {
         using std::log;
         using
@@ -562,8 +585,20 @@ compute_properties (data_mineral_t const& data, std::floating_point auto const& 
         Ta = i == 0 ? T_ref : data.T[i - 1];
             const auto
         Tb = i == Cp_region - 1 ? T : data.T[i];
-        int_Cp_dT += detail::int_Cp_dT (Ta, Tb, data.a[i], data.b[i], data.c[i]);
-        int_Cp_dlnT += detail::int_Cp_dlnT (Ta, Tb, data.a[i], data.b[i], data.c[i]);
+        int_Cp_dT += detail::int_Cp_dT (
+              Ta
+            , Tb
+            , data.a[i]
+            , data.b[i]
+            , data.c[i]
+        );
+        int_Cp_dlnT += detail::int_Cp_dlnT (
+              Ta
+            , Tb
+            , data.a[i]
+            , data.b[i]
+            , data.c[i]
+        );
     }
         const auto
     Cp = detail::Cp (
@@ -688,7 +723,10 @@ compute_properties (data_mineral_t const& data, std::floating_point auto const& 
         Ttran = data.T[0];
 
             const auto
-        phase = (T <= Ttran || P_in_bar >= P_ref_in_bar + k * (T - data.T[0])) ? 1 : 2;
+        phase = (
+               T <= Ttran
+            || P_in_bar >= P_ref_in_bar + k * (T - data.T[0])
+        ) ? 1 : 2;
             const auto
         [ P_star, S_star ] = [&] () -> std::tuple <value_t, value_t>
         {
@@ -701,7 +739,7 @@ compute_properties (data_mineral_t const& data, std::floating_point auto const& 
                 return std::tuple { P_in_bar, 0. };
             }
             return std::tuple { P_ref_in_bar + k * (T - Ttran), Stran };
-        }();
+        } ();
         V = (phase == 2) ? VPrTtb : (
             VPrTra
             + ca * (P_in_bar - P_ref_in_bar)
@@ -710,34 +748,42 @@ compute_properties (data_mineral_t const& data, std::floating_point auto const& 
             (Ttran + (P_in_bar - P_ref_in_bar) / k - T_ref)
         );
             const auto
-        GVterm = [&]()
+        GVterm = [&] ()
         {
             if (data.name == "COESITE")
             {
                 V -= Vdiff;
                 return calorie_per_bar_cm3 * (
-                    (VPrTra - Vdiff) * (P_in_bar - P_star)
+                      (VPrTra - Vdiff) * (P_in_bar - P_star)
                     + (VPrTtb - Vdiff) * (P_star - P_ref_in_bar)
-                    - 0.5 * ca * (2 * P_ref_in_bar * (P_in_bar - P_star)
-                    - (P_in_bar * P_in_bar - P_star * P_star))
+                    - 0.5 * ca * (
+                          2 * P_ref_in_bar * (P_in_bar - P_star)
+                        - (P_in_bar * P_in_bar - P_star * P_star)
+                      )
                     - ca * k * (T - T_ref) * (P_in_bar - P_star)
                     + k * (ba + aa * ca * k) * (T - T_ref)
-                        * log ((aa + P_in_bar / k) / (aa + P_star / k))
+                    * log ((aa + P_in_bar / k) / (aa + P_star / k))
                 );
             }
             return calorie_per_bar_cm3 * (
-                VPrTra * (P_in_bar - P_star)
+                  VPrTra * (P_in_bar - P_star)
                 + VPrTtb * (P_star - P_ref_in_bar)
-                - 0.5 * ca * (2 * P_ref_in_bar * (P_in_bar - P_star) - (P_in_bar * P_in_bar - P_star * P_star))
+                - 0.5 * ca * (
+                      2 * P_ref_in_bar * (P_in_bar - P_star)
+                    - (P_in_bar * P_in_bar - P_star * P_star)
+                  )
                 - ca * k * (T - T_ref) * (P_in_bar - P_star)
                 + k * (ba + aa * ca * k) * (T - T_ref)
-                    * log ((aa + P_in_bar / k)/(aa + P_star / k))
+                * log ((aa + P_in_bar / k) / (aa + P_star / k))
             );
-        }();
+        } ();
             const auto
         SVterm = calorie_per_bar_cm3 * (
-            - k * (ba + aa * ca * k) * log ((aa + P_in_bar / k)/(aa + P_star / k))
-            + ca * k * (P_in_bar - P_star)) - S_star
+            - k
+            * (ba + aa * ca * k)
+            * log ((aa + P_in_bar / k) / (aa + P_star / k))
+            + ca * k * (P_in_bar - P_star)
+        ) - S_star
         ;
         G = G + GVterm;
         S = S + SVterm;
@@ -756,7 +802,11 @@ compute_properties (data_mineral_t const& data, std::floating_point auto const& 
 // Thermodynamic properties of gases
 // Same as for minerals except no phase transition
     auto
-compute_properties (data_gas_t const& data, std::floating_point auto const& T, std::floating_point auto const& P) noexcept
+compute_properties (
+      data_gas_t const& data
+    , std::floating_point auto const& T
+    , std::floating_point auto const& P
+) noexcept
 {
         using
     value_t = detail::value_t <decltype (T), decltype (P)>;
@@ -831,19 +881,19 @@ compute_properties (
         const auto
     T_ref_minus_Omega = T_ref - Omega; // K
         const auto
-    [ 
+    [
           omega
-        , domegadp 
-        , domegadt 
-        , domegadtt 
+        , domegadp
+        , domegadt
+        , domegadtt
     ] = born_coefficient_and_derivatives (data, h2o_properties);
-        auto const 
+        auto const
     Q = h2o_properties.born_q;
-        auto const 
+        auto const
     Z = h2o_properties.born_z;
-        auto const 
+        auto const
     Y = h2o_properties.born_y;
-        auto const 
+        auto const
     X = h2o_properties.born_x;
         const auto
     V = bar_cm3_per_calorie * (
@@ -859,8 +909,9 @@ compute_properties (
     Cp =
           data.c_1 + data.c_2 / pow (T_minus_Omega, 2)
         - 2 * T / pow (T_minus_Omega, 3) * (
-            data.a_3 * (P_in_bar - 1) + data.a_4 * log ((P_in_bar + Psi) / (Psi + 1))
-        )
+              data.a_3 * (P_in_bar - 1)
+            + data.a_4 * log ((P_in_bar + Psi) / (Psi + 1))
+          )
         + omega * T * X
         + 2 * T * Y * domegadt
         + T * (Z + 1) * domegadtt
@@ -926,8 +977,11 @@ compute_properties (
         + data.a_1 * (P_in_bar - P_ref_in_bar)
         + data.a_2 * log (P_plus_Psi / P_ref_plus_Psi)
         - data.c_2 * (
-              (1 / T_minus_Omega - 1 / T_ref_minus_Omega) * -T_minus_Omega / Omega
-            - T / Omega / Omega * log (T_ref * T_minus_Omega / T / T_ref_minus_Omega)
+              (1 / T_minus_Omega - 1 / T_ref_minus_Omega)
+            * -T_minus_Omega
+            / Omega
+            - T / Omega / Omega
+            * log (T_ref * T_minus_Omega / T / T_ref_minus_Omega)
           )
         + 1 / T_minus_Omega * (
               data.a_3 * (P_in_bar - P_ref_in_bar)
@@ -972,7 +1026,7 @@ reaction_t
 };
 
     struct
-reaction_data_t 
+reaction_data_t
 {
     // NOTE: we copy the data from the DB
         std::vector <data_mineral_t>
@@ -1041,7 +1095,10 @@ compute_properties (
     r = reaction_properties_t <Number> {};
     r.h2o = eos_h2o.compute_properties_tp (T, P);
     r.reaction = { 0, 0, 0, 0, 0 };
-    for (const auto& [mineral, data]: zip (reaction.minerals, reaction_data.minerals))
+    for (
+          const auto& [mineral, data]
+        : zip (reaction.minerals, reaction_data.minerals)
+    )
     {
             const auto
         properties = compute_properties (data, T, P);
@@ -1055,7 +1112,10 @@ compute_properties (
         r.gases.emplace_back (properties);
         r.reaction += properties * gas.coefficient;
     }
-    for (const auto& [aqueous_species, data]: zip (reaction.aqueous_species, reaction_data.aqueous_species))
+    for (
+          const auto& [aqueous_species, data]
+        : zip (reaction.aqueous_species, reaction_data.aqueous_species)
+    )
     {
             const auto
         properties = compute_properties (

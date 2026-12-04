@@ -43,7 +43,10 @@ public:
         // reference terms of the aqueous species (see properties_h2o_t).
             const auto
         ref = properties (
-              iapws::r6_inverse::density_pt (value_t { P_ref }, value_t { T_ref })
+              iapws::r6_inverse::density_pt (
+                    value_t { P_ref }
+                  , value_t { T_ref }
+              )
             , value_t { T_ref }
         );
         born_z_ref_ = ref.born_z;
@@ -97,9 +100,17 @@ private:
             const auto
         dDdTaP = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
             const auto
-        dDd2TaP = iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (D, T);
+        dDd2TaP =
+            iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+                  D
+                , T
+            );
             const auto
-        dDdTDaPT = iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (D, T);
+        dDdTDaPT =
+            iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+                  D
+                , T
+            );
             const auto
         [E, dEdD, dEdT, d2EdT] = dielectric (D, T, dDdTaP, dDd2TaP, dDdTDaPT);
             const auto
@@ -115,7 +126,9 @@ private:
             const auto
         V = 1 / D * iapws::molar_mass;
             const auto
-        Cp = iapws::r6::massic_isobaric_heat_capacity_dt (D, T) * iapws::molar_mass;;
+        Cp =
+              iapws::r6::massic_isobaric_heat_capacity_dt (D, T)
+            * iapws::molar_mass;;
 
         //
         // If you want to understand what is going on below, you need to read
@@ -138,7 +151,9 @@ private:
             const auto
         H = (H_iapws - 0.000611782e3 - 15970.89538e3) * iapws::molar_mass;
             const auto
-        G = (H_iapws - T * (S_iapws + 3.51562e3) - 12110.528e3) * iapws::molar_mass;
+        G =
+              (H_iapws - T * (S_iapws + 3.51562e3) - 12110.528e3)
+            * iapws::molar_mass;
 
             const auto
         [ g, dgdp, dgdt, dgdtt] = g_and_derivatives (
@@ -214,10 +229,21 @@ private:
                 m = dielectric_constant::sverjensky_2014;
                 return {
                       m::dielectric_constant_dt (D, T)
-                    , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
-                    , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
+                    , m::d_dielectric_constant_d_density_at_temperature_dt (
+                            D
+                          , T
+                      )
+                    , m::d_dielectric_constant_d_temperature_at_density_dt (
+                            D
+                          , T
+                      )
                     , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
-                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                            D
+                          , T
+                          , dDdTaP
+                          , dDd2TaP
+                          , dDdTDaPT
+                      )
                 };
             }
             case dielectric_model_t::johnson_norton_1991:
@@ -226,10 +252,21 @@ private:
                 m = dielectric_constant::johnson_norton_1991;
                 return {
                       m::dielectric_constant_dt (D, T)
-                    , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
-                    , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
+                    , m::d_dielectric_constant_d_density_at_temperature_dt (
+                            D
+                          , T
+                      )
+                    , m::d_dielectric_constant_d_temperature_at_density_dt (
+                            D
+                          , T
+                      )
                     , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
-                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                            D
+                          , T
+                          , dDdTaP
+                          , dDd2TaP
+                          , dDdTDaPT
+                      )
                 };
             }
             case dielectric_model_t::uematsu_franck_1980:
@@ -238,20 +275,42 @@ private:
                 m = dielectric_constant::uematsu_franck_1980;
                 return {
                       m::dielectric_constant_dt (D, T)
-                    , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
-                    , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
+                    , m::d_dielectric_constant_d_density_at_temperature_dt (
+                            D
+                          , T
+                      )
+                    , m::d_dielectric_constant_d_temperature_at_density_dt (
+                            D
+                          , T
+                      )
                     , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
-                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                            D
+                          , T
+                          , dDdTaP
+                          , dDd2TaP
+                          , dDdTDaPT
+                      )
                 };
             }
             case dielectric_model_t::iapws_r8_97:
             default:
                 return {
                       iapws::r8::relative_permittivity_dt (D, T)
-                    , iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (D, T)
-                    , iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (D, T)
+                    , iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (
+                            D
+                          , T
+                      )
+                    , iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (
+                            D
+                          , T
+                      )
                     , iapws::r8::d2_relative_permittivity_d_temperature2_at_pressure_dt (
-                          D, T, dDdTaP, dDd2TaP, dDdTDaPT)
+                            D
+                          , T
+                          , dDdTaP
+                          , dDd2TaP
+                          , dDdTDaPT
+                      )
                 };
         }
     }

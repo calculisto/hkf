@@ -45,7 +45,7 @@ data_gas_t
         double
     a;                     // MKg(1)
         double
-    b;                     // MKg(2) 
+    b;                     // MKg(2)
         double
     c;                     // MKg(3)
         double

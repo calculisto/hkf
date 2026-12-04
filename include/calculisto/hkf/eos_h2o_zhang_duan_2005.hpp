@@ -30,7 +30,7 @@ molar_mass = 18.01528; // g/mol
 critical_density = molar_mass / critical_molar_volume; // g/cm3
 
     namespace
-detail 
+detail
 {
         constexpr auto
     a_1 = 3.49824207e-01;
@@ -269,14 +269,17 @@ d2_z_d_dr2_at_tr_dr_tr (
 // (K): P = z R T D / M, with z a function of the reduced density
 // Dr = D / Dc and the reduced temperature Tr = Tc / T.
     auto
-pressure_dt (std::floating_point auto const& density, std::floating_point auto const& temperature) noexcept
+pressure_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
 {
         auto const
     reduced_density = density * 1e-3 / critical_density;
         const auto
     reduced_temperature = critical_temperature / temperature;
-    return 
-          detail::z_dr_tr (reduced_density, reduced_temperature) 
+    return
+          detail::z_dr_tr (reduced_density, reduced_temperature)
         * molar_gas_constant
         * temperature
         * density * 1e-3
