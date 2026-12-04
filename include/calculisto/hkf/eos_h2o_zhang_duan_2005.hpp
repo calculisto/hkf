@@ -73,17 +73,17 @@ z_dr_tr (
 {
         using std::exp, std::pow;
         using namespace detail;
-        const auto
+        auto const
     B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
-        const auto
+        auto const
     C = a_4 + a_5 * pow (Tr, 2) + a_6 * pow (Tr, 3);
-        const auto
+        auto const
     D = a_7 + a_8 * pow (Tr, 2) + a_9 * pow (Tr, 3);
-        const auto
+        auto const
     E = a_10 + a_11 * pow (Tr, 2) + a_12 * pow (Tr, 3);
-        const auto
+        auto const
     F = a_13 * Tr;
-        const auto
+        auto const
     G = a_14 / Tr;
     return
         1.
@@ -106,17 +106,17 @@ d_z_d_tr_at_dr_dr_tr (
 {
         using std::exp, std::pow;
         using namespace detail;
-        const auto
+        auto const
     dB = 2 * a_2 * Tr + 3 * a_3 * pow (Tr, 2);
-        const auto
+        auto const
     dC = 2 * a_5 * Tr + 3 * a_6 * pow (Tr, 2);
-        const auto
+        auto const
     dD = 2 * a_8 * Tr + 3 * a_9 * pow (Tr, 2);
-        const auto
+        auto const
     dE = 2 * a_11 * Tr + 3 * a_12 * pow (Tr, 2);
-        const auto
+        auto const
     dF = a_13;
-        const auto
+        auto const
     dG = - a_14 / pow (Tr, 2);
     return
           dB * Dr
@@ -138,19 +138,19 @@ d_z_d_dr_at_tr_dr_tr (
 {
         using std::exp, std::pow;
         using namespace detail;
-        const auto
+        auto const
     B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
-        const auto
+        auto const
     C = a_4 + a_5 * pow (Tr, 2) + a_6 * pow (Tr, 3);
-        const auto
+        auto const
     D = a_7 + a_8 * pow (Tr, 2) + a_9 * pow (Tr, 3);
-        const auto
+        auto const
     E = a_10 + a_11 * pow (Tr, 2) + a_12 * pow (Tr, 3);
-        const auto
+        auto const
     F = a_13 * Tr;
-        const auto
+        auto const
     G = a_14 / Tr;
-        const auto
+        auto const
     r =
           B
         + 2 * C * Dr
@@ -172,17 +172,17 @@ d2_z_d_tr2_at_dr_dr_tr (
 {
         using std::exp, std::pow;
         using namespace detail;
-        const auto
+        auto const
     d2B = 2 * a_2 + 6 * a_3 * Tr;
-        const auto
+        auto const
     d2C = 2 * a_5 + 6 * a_6 * Tr;
-        const auto
+        auto const
     d2D = 2 * a_8 + 6 * a_9 * Tr;
-        const auto
+        auto const
     d2E = 2 * a_11 + 6 * a_12 * Tr;
-        const auto
+        auto const
     d2F = 0.;
-        const auto
+        auto const
     d2G = 2 * a_14 / pow (Tr, 3);
     return
           d2B * Dr
@@ -204,19 +204,19 @@ d_z_d_dr_at_tr_d_tr_at_dr_dr_tr (
 {
         using std::exp, std::pow;
         using namespace detail;
-        const auto
+        auto const
     dB = 2 * a_2 * Tr + 3 * a_3 * pow (Tr, 2);
-        const auto
+        auto const
     dC = 2 * a_5 * Tr + 3 * a_6 * pow (Tr, 2);
-        const auto
+        auto const
     dD = 2 * a_8 * Tr + 3 * a_9 * pow (Tr, 2);
-        const auto
+        auto const
     dE = 2 * a_11 * Tr + 3 * a_12 * pow (Tr, 2);
-        const auto
+        auto const
     dF = a_13;
-        const auto
+        auto const
     dG = - a_14 / pow (Tr, 2);
-        const auto
+        auto const
     r =
           dB
         + 2 * dC * Dr
@@ -238,17 +238,17 @@ d2_z_d_dr2_at_tr_dr_tr (
 {
         using std::exp, std::pow;
         using namespace detail;
-        const auto
+        auto const
     C = a_4 + a_5 * pow (Tr, 2) + a_6 * pow (Tr, 3);
-        const auto
+        auto const
     D = a_7 + a_8 * pow (Tr, 2) + a_9 * pow (Tr, 3);
-        const auto
+        auto const
     E = a_10 + a_11 * pow (Tr, 2) + a_12 * pow (Tr, 3);
-        const auto
+        auto const
     F = a_13 * Tr;
-        const auto
+        auto const
     G = a_14 / Tr;
-        const auto
+        auto const
     r =
           2 * C
         + 12 * D * pow (Dr, 2)
@@ -276,7 +276,7 @@ pressure_dt (
 {
         auto const
     reduced_density = density * 1e-3 / critical_density;
-        const auto
+        auto const
     reduced_temperature = critical_temperature / temperature;
     return
           detail::z_dr_tr (reduced_density, reduced_temperature)

@@ -71,14 +71,14 @@ detail // {{{
 
     // Eq. 52
         auto
-    f (const auto& T_in_C, auto const& P_in_bar) noexcept
+    f (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         t = (T_in_C - 155) / 300;
-            const auto
+            auto const
         p = 1000 - P_in_bar;
-            const auto
+            auto const
         r =
               (pow (t, 4.8) + a_f_1 * pow (t, 16))
             * (a_f_2 * pow (p, 3) + a_f_3 * pow (p, 4))
@@ -86,14 +86,14 @@ detail // {{{
         return r;
     }
         auto
-    d_f_d_p (const auto& T_in_C, auto const& P_in_bar) noexcept
+    d_f_d_p (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         t = (T_in_C - 155) / 300;
-            const auto
+            auto const
         p = 1000 - P_in_bar;
-            const auto
+            auto const
         r =
             - (pow (t, 4.8) + a_f_1 * pow (t, 16))
             * (3 * a_f_2 * pow (p, 2) + 4 * a_f_3 * pow (p, 3))
@@ -101,12 +101,12 @@ detail // {{{
         return r;
     }
         auto
-    d_f_d_t (const auto& T_in_C, auto const& P_in_bar) noexcept
+    d_f_d_t (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         t = (T_in_C - 155.) / 300;
-            const auto
+            auto const
         p = 1000. - P_in_bar;
         return
               (4.8 * pow (t, 3.8) + 16 * a_f_1 * pow (t, 15))
@@ -114,12 +114,12 @@ detail // {{{
         ;
     }
         auto
-    d2_f_d_t2 (const auto& T_in_C, auto const& P_in_bar) noexcept
+    d2_f_d_t2 (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         t = (T_in_C - 155.) / 300;
-            const auto
+            auto const
         p = 1000. - P_in_bar;
         return
               (4.8 * 3.8 * pow (t, 2.8) + 16 * 15 * a_f_1 * pow (t, 14))
@@ -143,50 +143,50 @@ detail // {{{
 
     // Eq. 50
         constexpr auto
-    a_g (const auto& T_in_C) noexcept
+    a_g (auto const& T_in_C) noexcept
     {
         return a_g_1 + a_g_2 * T_in_C + a_g_3 * T_in_C * T_in_C;
     }
         constexpr auto
-    d_a_g_d_t (const auto& T_in_C) noexcept
+    d_a_g_d_t (auto const& T_in_C) noexcept
     {
         return a_g_2 + 2 * a_g_3 * T_in_C;
     }
         constexpr auto
-    d2_a_g_d_t2 ([[maybe_unused]] const auto& T_in_C) noexcept
+    d2_a_g_d_t2 ([[maybe_unused]] auto const& T_in_C) noexcept
     {
         return 2 * a_g_3;
     }
     // Eq. 51
         constexpr auto
-    b_g (const auto& T_in_C) noexcept
+    b_g (auto const& T_in_C) noexcept
     {
         return b_g_1 + b_g_2 * T_in_C + b_g_3 * T_in_C * T_in_C;
     }
         constexpr auto
-    d_b_g_d_t (const auto& T_in_C) noexcept
+    d_b_g_d_t (auto const& T_in_C) noexcept
     {
         return b_g_2 + 2 * b_g_3 * T_in_C;
     }
         constexpr auto
-    d2_b_g_d_t2 ([[maybe_unused]] const auto& T_in_C) noexcept
+    d2_b_g_d_t2 ([[maybe_unused]] auto const& T_in_C) noexcept
     {
         return 2 * b_g_3;
     }
     // Eq. 49
         auto
     g (
-          const auto& T_in_C
+          auto const& T_in_C
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
     ) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         a = a_g (T_in_C);
-            const auto
+            auto const
         b = b_g (T_in_C);
-            const auto
+            auto const
         r = a * pow (1 - D_in_g_per_cm3, b);
 
         // f is only defined for 155 <= T <= 355 °C and P <= 1000 bar
@@ -195,24 +195,24 @@ detail // {{{
         {
             return r;
         }
-            const auto
+            auto const
         f_ = f (T_in_C, P_in_bar);
         return r - f_;
     }
         auto
     d_g_d_t (
-          const auto& T_in_C
+          auto const& T_in_C
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
         , auto const& d_D_in_g_per_cm3_d_T_in_C
     ) noexcept
     {
             using std::log, std::pow;
-            const auto
+            auto const
         a = a_g (T_in_C);
-            const auto
+            auto const
         b = b_g (T_in_C);
-            const auto
+            auto const
         r = pow (1 - D_in_g_per_cm3, b - 1) * (
               (1 - D_in_g_per_cm3) * d_a_g_d_t (T_in_C)
             + a
@@ -226,7 +226,7 @@ detail // {{{
     }
         auto
     d2_g_d_t2 (
-          const auto& T_in_C
+          auto const& T_in_C
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
         , auto const& d_D_in_g_per_cm3_d_T_in_C
@@ -234,19 +234,19 @@ detail // {{{
     ) noexcept
     {
             using std::log, std::pow;
-            const auto
+            auto const
         a = a_g (T_in_C);
-            const auto
+            auto const
         b = b_g (T_in_C);
-            const auto
+            auto const
         da = d_a_g_d_t (T_in_C);
-            const auto
+            auto const
         db = d_b_g_d_t (T_in_C);
-            const auto
+            auto const
         d2a = d2_a_g_d_t2 (T_in_C);
-            const auto
+            auto const
         d2b = d2_b_g_d_t2 (T_in_C);
-            const auto
+            auto const
         log1d = log (1 - D_in_g_per_cm3);
             auto
         r = pow (1. - D_in_g_per_cm3, b - 2) * (
@@ -268,30 +268,30 @@ detail // {{{
     }
         auto
     d_g_d_d (
-          const auto& T_in_C
+          auto const& T_in_C
         , auto const& D_in_g_per_cm3
         , auto const& /*P_in_bar*/
     ) noexcept
     {
             using std::pow;
-            const auto
+            auto const
         a = a_g (T_in_C);
-            const auto
+            auto const
         b = b_g (T_in_C);
-            const auto
+            auto const
         r = -a * b * pow (1. - D_in_g_per_cm3, b - 1);
         return r;
     }
         auto
     d_g_d_p (
-          const auto& T_in_C
+          auto const& T_in_C
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
         , auto const& dDdP
 
     ) noexcept
     {
-            const auto
+            auto const
         r = d_g_d_d (T_in_C, D_in_g_per_cm3, P_in_bar) * dDdP;
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - d_f_d_p (T_in_C, P_in_bar);
@@ -300,7 +300,7 @@ detail // {{{
         constexpr auto
     Cp (auto T, auto a, auto b, auto c) noexcept
     {
-            const auto
+            auto const
         r = a + b * T + c / T / T;
         return r;
     }
@@ -336,7 +336,7 @@ properties_h2o_t;
 // HKF's g function of the water and its derivatives (properties_h2o_t).
 // omega is constant for the neutral species and H+.
     template <std::floating_point Number>
-    const auto
+    auto
 born_coefficient_and_derivatives (
       data_aqueous_species_t const& data
     , properties_h2o_t <Number> const& h2o_properties
@@ -358,31 +358,31 @@ born_coefficient_and_derivatives (
     }
         constexpr auto
     eta = 0.166027e6; // Å.cal.mol-1
-        const auto
+        auto const
     re_ref = pow (data.charge, 2)
         / (data.omega / eta + data.charge / 3.082)
     ;
-        const auto
+        auto const
     g = h2o_properties.hkf_g;
-        const auto
+        auto const
     r = re_ref + fabs (data.charge) * g;
-        const auto
+        auto const
     omega = eta *
         (pow (data.charge, 2) / r - data.charge / (3.082 + g))
     ;
-        const auto
+        auto const
     domegadp = eta * (
           -fabs (pow (data.charge, 3)) / pow (r, 2)
         + data.charge / pow (3.082 + g, 2)
     ) * h2o_properties.d_hkf_g_d_pressure_at_temperature;
-        const auto
+        auto const
     dgdt = h2o_properties.d_hkf_g_d_temperature_at_pressure;
-        const auto
+        auto const
     domegadt = -eta * (
           fabs (pow (data.charge, 3)) / pow (r, 2)
         - data.charge / pow (3.082 + g, 2)
     ) * dgdt;
-        const auto
+        auto const
     domegadtt =
           2 * eta * (
                 pow (data.charge, 4) / pow (r, 3)
@@ -426,7 +426,7 @@ g_and_derivatives (
         using
     result_t = std::tuple <value_t, value_t, value_t, value_t>;
     if (density >= 1000) return result_t {};
-        const auto
+        auto const
     T_in_C = temperature - 273.15;
         auto const
     D_in_g_per_cm3 = density * 1e-3;
@@ -548,9 +548,9 @@ compute_properties (
     // temperatures, in T[ntran]) only limits the validity of the heat
     // capacity coefficients: like SUPCRT92, the heat capacity is integrated
     // up to T beyond it.
-        const auto
+        auto const
     P_in_bar = P * 1e-5;
-        const auto
+        auto const
     ntran = data.max_phase_transition_count;
 
     // getphr: phase region at P and T (1 to ntran + 1), the transition
@@ -559,7 +559,7 @@ compute_properties (
     phase_region = 1;
     for (std::size_t i = 0; i < ntran; ++i)
     {
-            const auto
+            auto const
         T_transition_at_P = data.dP_dT[i] == 0
             ? data.T[i]
             : data.T[i] + (P_in_bar - P_ref_in_bar) / data.dP_dT[i];
@@ -581,9 +581,9 @@ compute_properties (
     int_Cp_dlnT = value_t {};
     for (std::size_t i = 0; i < Cp_region; ++i)
     {
-            const auto
+            auto const
         Ta = i == 0 ? T_ref : data.T[i - 1];
-            const auto
+            auto const
         Tb = i == Cp_region - 1 ? T : data.T[i];
         int_Cp_dT += detail::int_Cp_dT (
               Ta
@@ -600,7 +600,7 @@ compute_properties (
             , data.c[i]
         );
     }
-        const auto
+        auto const
     Cp = detail::Cp (
           T
         , data.a[Cp_region - 1]
@@ -628,7 +628,7 @@ compute_properties (
     ){
         if (ntran == 1 or (phase_region == 1 and T < data.T[1]))
         {
-                const auto
+                auto const
             P_transition_1 = P_ref_in_bar + (T - data.T[0]) * data.dP_dT[0];
             int_V_dP = calorie_per_bar_cm3 * (
                   data.V * (P_in_bar - P_ref_in_bar)
@@ -637,7 +637,7 @@ compute_properties (
         }
         else
         {
-                const auto
+                auto const
             P_transition_2 = P_ref_in_bar + (T - data.T[1]) * data.dP_dT[1];
             if (phase_region == 2)
             {
@@ -648,7 +648,7 @@ compute_properties (
             }
             else
             {
-                    const auto
+                    auto const
                 P_transition_1 = P_ref_in_bar + (T - data.T[0]) * data.dP_dT[0];
                 int_V_dP = calorie_per_bar_cm3 * (
                       data.V * (P_in_bar - P_ref_in_bar)
@@ -719,15 +719,15 @@ compute_properties (
         ba = 0.65995;
             constexpr auto
         ca = -0.4973e-4;
-            const auto
+            auto const
         Ttran = data.T[0];
 
-            const auto
+            auto const
         phase = (
                T <= Ttran
             || P_in_bar >= P_ref_in_bar + k * (T - data.T[0])
         ) ? 1 : 2;
-            const auto
+            auto const
         [ P_star, S_star ] = [&] () -> std::tuple <value_t, value_t>
         {
             if (T <= data.T[0])
@@ -747,7 +747,7 @@ compute_properties (
                 /
             (Ttran + (P_in_bar - P_ref_in_bar) / k - T_ref)
         );
-            const auto
+            auto const
         GVterm = [&] ()
         {
             if (data.name == "COESITE")
@@ -777,7 +777,7 @@ compute_properties (
                 * log ((aa + P_in_bar / k) / (aa + P_star / k))
             );
         } ();
-            const auto
+            auto const
         SVterm = calorie_per_bar_cm3 * (
             - k
             * (ba + aa * ca * k)
@@ -810,24 +810,24 @@ compute_properties (
 {
         using
     value_t = detail::value_t <decltype (T), decltype (P)>;
-        const auto
+        auto const
     P_in_bar = P * 1e-5;
-        const auto
+        auto const
     V = data.V;
-        const auto
+        auto const
     S =
           data.S
         + detail::int_Cp_dlnT (T_ref, T, data.a, data.b, data.c)
     ;
-        const auto
+        auto const
     int_V_dP = data.V * (P_in_bar - P_ref_in_bar) * calorie_per_bar_cm3;
-        const auto
+        auto const
     H =
           data.DH
         + detail::int_Cp_dT (T_ref, T, data.a, data.b, data.c)
         + int_V_dP
     ;
-        const auto
+        auto const
     G =
           data.DG
         - data.S * (T - T_ref)
@@ -835,7 +835,7 @@ compute_properties (
         - detail::int_Cp_dlnT (T_ref, T, data.a, data.b, data.c) * T
         + int_V_dP
     ;
-        const auto
+        auto const
     Cp = detail::Cp (
           T
         , data.a
@@ -865,22 +865,22 @@ compute_properties (
         using std::log, std::pow;
         using
     value_t = detail::value_t <decltype (T), decltype (P), Number>;
-        const auto
+        auto const
     P_in_bar = P * 1e-5;
     // V, eq. 45
         constexpr auto
     Psi = 2600.;
         constexpr auto
     Omega = 228.;
-        const auto
+        auto const
     P_plus_Psi = P_in_bar + Psi; // bar
-        const auto
+        auto const
     P_ref_plus_Psi = P_ref_in_bar + Psi; // bar
-        const auto
+        auto const
     T_minus_Omega = T - Omega; // K
-        const auto
+        auto const
     T_ref_minus_Omega = T_ref - Omega; // K
-        const auto
+        auto const
     [
           omega
         , domegadp
@@ -895,7 +895,7 @@ compute_properties (
     Y = h2o_properties.born_y;
         auto const
     X = h2o_properties.born_x;
-        const auto
+        auto const
     V = bar_cm3_per_calorie * (
           data.a_1
         + data.a_2 / P_plus_Psi
@@ -905,7 +905,7 @@ compute_properties (
         - (Z + 1) * domegadp
     );
     // Cp, eq. 62
-        const auto
+        auto const
     Cp =
           data.c_1 + data.c_2 / pow (T_minus_Omega, 2)
         - 2 * T / pow (T_minus_Omega, 3) * (
@@ -923,7 +923,7 @@ compute_properties (
         auto const
     Z_at_Pr_Tr = h2o_properties.born_z_ref;
     // S, eq. 61
-        const auto
+        auto const
     S =
           data.S
         + data.c_1 * log (T / T_ref)
@@ -941,7 +941,7 @@ compute_properties (
         - data.omega * Y_at_Pr_Tr
     ;
     // H, eq. 60
-        const auto
+        auto const
     H =
           data.DH
             // WARNING: Paper-code inconsistency here
@@ -964,7 +964,7 @@ compute_properties (
         - data.omega * T_ref * Y_at_Pr_Tr
     ;
     // G, eq. 59
-        const auto
+        auto const
     G =
           data.DG
         - data.S * (T - T_ref)
@@ -1060,21 +1060,21 @@ get_reaction_data (
 ){
         auto
     r = reaction_data_t {};
-    for (const auto& mineral: reaction.minerals)
+    for (auto const& mineral: reaction.minerals)
     {
-            const auto
+            auto const
         data = database.get_mineral (mineral.name);
         r.minerals.emplace_back (data);
     }
-    for (const auto& gas: reaction.gases)
+    for (auto const& gas: reaction.gases)
     {
-            const auto
+            auto const
         data = database.get_gas (gas.name);
         r.gases.emplace_back (data);
     }
-    for (const auto& aqueous_species: reaction.aqueous_species)
+    for (auto const& aqueous_species: reaction.aqueous_species)
     {
-            const auto
+            auto const
         data = database.get_aqueous_species (aqueous_species.name);
         r.aqueous_species.emplace_back (data);
     }
@@ -1096,28 +1096,28 @@ compute_properties (
     r.h2o = eos_h2o.compute_properties_tp (T, P);
     r.reaction = { 0, 0, 0, 0, 0 };
     for (
-          const auto& [mineral, data]
+          auto const& [mineral, data]
         : zip (reaction.minerals, reaction_data.minerals)
     )
     {
-            const auto
+            auto const
         properties = compute_properties (data, T, P);
         r.minerals.emplace_back (properties);
         r.reaction += properties * mineral.coefficient;
     }
-    for (const auto& [gas, data]: zip (reaction.gases, reaction_data.gases))
+    for (auto const& [gas, data]: zip (reaction.gases, reaction_data.gases))
     {
-            const auto
+            auto const
         properties = compute_properties (data, T, P);
         r.gases.emplace_back (properties);
         r.reaction += properties * gas.coefficient;
     }
     for (
-          const auto& [aqueous_species, data]
+          auto const& [aqueous_species, data]
         : zip (reaction.aqueous_species, reaction_data.aqueous_species)
     )
     {
-            const auto
+            auto const
         properties = compute_properties (
               data
             , T

@@ -23,7 +23,7 @@ type { mineral = 0, gas, aqueous_species };
     namespace
 supcrt92_prons_data
 {
-    const auto
+    auto const
 name_to_type = std::unordered_map <std::string_view, type>
 { // {{{
       { "AKERMANITE", type::mineral                 }
@@ -516,7 +516,7 @@ name_to_type = std::unordered_map <std::string_view, type>
     , { "ZnCl3-", type::aqueous_species             }
     , { "ZnCl4-2", type::aqueous_species            }
                                                     }; // }}}
-    const auto
+    auto const
 minerals = std::array <data_mineral_t, 179>
 {{ // {{{
       {{ "AKERMANITE", "Ca2MgSi2O7", "Ak", "Ca(2)Mg(1)Si(2)O(7)", "ref:1,19", "15.Mar.90", -879362, -926497, 50.03 }, 92.81, { 60.09, 0, 0, 0 }, { 0.0114, 0, 0, 0 }, { -1140000, 0, 0, 0 }, { 1700, 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, { 0, 0, 0 }, 0 }
@@ -699,7 +699,7 @@ minerals = std::array <data_mineral_t, 179>
     , {{ "IRON", "Fe", "Fe", "Fe(1)", "ref:7,8", "5.May.78", 0, 0, 6.52 }, 7.092, { 3.04, 11.13, 5.8, 6.74 }, { 0.00758, 0, 0.00198, 0.0016 }, { 60000, 0, 0, 0 }, { 1033, 1183, 1673, 1812 }, { 326, 215, 165 }, { 999999, 999999, 999999 }, { 999999, 999999, 999999 }, 3 }
     , {{ "PD-OXYANNITE", "KFe3(AlSi3)O10(OH)O-", "Pd-Oxn", "K(1)Fe(3)Al(1)Si(3)O(12)H(1)", "ref:1", "5.May.78", 999999, 999999, 68.5 }, 143.2, { 88.34, 97.91, 116.68, 110.24 }, { 0.05412, 0.03534, 0.00744, 0.01008 }, { -1805999.9999999998, -996000.0000000001, -463000, -463000 }, { 848, 950, 1050, 1100 }, { 999999, 999999, 999999 }, { 999999, 999999, 999999 }, { 999999, 999999, 999999 }, 3 }
 }}; // }}}
-    const auto
+    auto const
 mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "AKERMANITE", 0            }
@@ -882,7 +882,7 @@ mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "IRON", 177                }
     , { "PD-OXYANNITE", 178        }
 }; // }}}
-    const auto
+    auto const
 gases = std::array <data_gas_t, 16>
 {{ // {{{
       {{ "ARGON", "Ar,g", "Ar(1)", "Ar(g)", "ref:6,8", "27.Dec.89", 0, 0, 37.008 }, 0, 4.968, 0, 0, 8000 }
@@ -902,7 +902,7 @@ gases = std::array <data_gas_t, 16>
     , {{ "SULFUR-DIOXIDE", "SO2,g", "S(1)O(2)", "SO2(g)", "ref:6,8", "27.Dec.89", -71748, -70944, 59.33 }, 0, 11.04, 0.00188, -184000, 2000 }
     , {{ "XENON", "Xe,g", "Xe(1)", "Xe(g)", "ref:6,8", "27.Dec.89", 0, 0, 40.555 }, 0, 4.968, 0, 0, 8000 }
 }}; // }}}
-    const auto
+    auto const
 gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "ARGON",            0  }
@@ -922,7 +922,7 @@ gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "SULFUR-DIOXIDE",   14 }
     , { "XENON",            15 }
 }; // }}}
-    const auto
+    auto const
 aqueous_species = std::array <data_aqueous_species_t, 294>
 {{ // {{{
       {{ "1-BUTANAMINE,AQ", "C4H9NH2", "1-BUAM(aq)", "C(4)H(11)N(1)+(0)", "ref:4", "4.Sep.87", 9410, -36110, 47.2 }, 1.3926600000000002, 1972.0500000000002, 11.9476, -35941, 91.9109, 27736, -37480, 0 }
@@ -1220,7 +1220,7 @@ aqueous_species = std::array <data_aqueous_species_t, 294>
     , {{ "ZnCl3-", "ZnCl3(-)", "ZnCl3-", "Zn(1)Cl(3)-(1)", "ref:5", "JAN.91", -129310, -151060, 25 }, 0.9541700000000001, 1551.68, -0.3487, -34205, 42.3675, 55412, 125130.00000000001, -1 }
     , {{ "ZnCl4-2", "ZnCl4(-2)", "ZnCl4-2", "Zn(1)Cl(4)-(2)", "ref:5", "JAN.91", -161890, -195200, 36 }, 1.4662800000000002, 2802.13, -5.2636, -39374, 56.1061, 57855.99999999999, 266620, -2 }
 }}; // }}}
-    const auto
+    auto const
 aqueous_species_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "1-BUTANAMINE,AQ", 0      }
@@ -1543,7 +1543,7 @@ supcrt92_prons_t
         data_mineral_t
     get_mineral (std::string_view name) const override
     {
-            const auto
+            auto const
         index = index_of (supcrt92_prons_data::mineral_name_to_index, "mineral", name);
             auto
         data = supcrt92_prons_data::minerals.at (index);
@@ -1565,14 +1565,14 @@ supcrt92_prons_t
         data_gas_t
     get_gas (std::string_view name) const override
     {
-            const auto
+            auto const
         index = index_of (supcrt92_prons_data::gas_name_to_index, "gas", name);
         return supcrt92_prons_data::gases.at (index);
     }
         data_aqueous_species_t
     get_aqueous_species (std::string_view name) const override
     {
-            const auto
+            auto const
         index = index_of (supcrt92_prons_data::aqueous_species_name_to_index, "aqueous species", name);
             auto
         data = supcrt92_prons_data::aqueous_species.at (index);
@@ -1595,7 +1595,7 @@ private:
         , std::string_view kind
         , std::string_view name
     ){
-            const auto
+            auto const
         it = name_to_index.find (name);
         if (it == name_to_index.end ())
         {

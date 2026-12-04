@@ -25,17 +25,17 @@ reference_density = 1000.; // kg/m3
 detail
 {
         constexpr auto
-    k_0 (const auto& /*reduced_temperature*/) noexcept
+    k_0 (auto const& /*reduced_temperature*/) noexcept
     {
         return 1.;
     }
         constexpr auto
-    k_1 (const auto& reduced_temperature) noexcept
+    k_1 (auto const& reduced_temperature) noexcept
     {
         return 0.1470333593e2 / reduced_temperature;
     }
         constexpr auto
-    k_2 (const auto& reduced_temperature) noexcept
+    k_2 (auto const& reduced_temperature) noexcept
     {
         return
               0.2128462733e3 / reduced_temperature
@@ -44,7 +44,7 @@ detail
         ;
     }
         auto
-    k_3 (const auto& reduced_temperature) noexcept
+    k_3 (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return
@@ -54,7 +54,7 @@ detail
         ;
     }
         auto
-    k_4 (const auto& reduced_temperature) noexcept
+    k_4 (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return
@@ -64,13 +64,13 @@ detail
         ;
     }
         auto
-    d_k_1_d_reduced_temperature (const auto& reduced_temperature) noexcept
+    d_k_1_d_reduced_temperature (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return - 0.1470333593e2 * pow (reduced_temperature, -2);
     }
         auto
-    d_k_2_d_reduced_temperature (const auto& reduced_temperature) noexcept
+    d_k_2_d_reduced_temperature (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return
@@ -79,7 +79,7 @@ detail
         ;
     }
         auto
-    d_k_3_d_reduced_temperature (const auto& reduced_temperature) noexcept
+    d_k_3_d_reduced_temperature (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return
@@ -89,7 +89,7 @@ detail
         ;
     }
         auto
-    d_k_4_d_reduced_temperature (const auto& reduced_temperature) noexcept
+    d_k_4_d_reduced_temperature (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return
@@ -98,19 +98,19 @@ detail
         ;
     }
         auto
-    d2_k_1_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
+    d2_k_1_d_reduced_temperature2 (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return 2 * 0.1470333593e2 * pow (reduced_temperature, -3);
     }
         auto
-    d2_k_2_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
+    d2_k_2_d_reduced_temperature2 (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return + 2 * 0.2128462733e3 * pow (reduced_temperature, -3);
     }
         auto
-    d2_k_3_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
+    d2_k_3_d_reduced_temperature2 (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return
@@ -119,7 +119,7 @@ detail
         ;
     }
         auto
-    d2_k_4_d_reduced_temperature2 (const auto& reduced_temperature) noexcept
+    d2_k_4_d_reduced_temperature2 (auto const& reduced_temperature) noexcept
     {
             using std::pow;
         return
@@ -137,9 +137,9 @@ dielectric_constant_dt (
 {
         using std::pow;
         using namespace detail;
-        const auto
+        auto const
     reduced_temperature = temperature / reference_temperature;
-        const auto
+        auto const
     reduced_density = density / reference_density;
     return
           k_0 (reduced_temperature)
@@ -157,9 +157,9 @@ d_dielectric_constant_d_density_at_temperature_dt (
 {
         using std::pow;
         using namespace detail;
-        const auto
+        auto const
     reduced_temperature = temperature / reference_temperature;
-        const auto
+        auto const
     reduced_density = density / reference_density;
     return (
         + k_1 (reduced_temperature)
@@ -176,9 +176,9 @@ d2_dielectric_constant_d_density2_at_temperature_dt (
 {
         using std::pow;
         using namespace detail;
-        const auto
+        auto const
     reduced_temperature = temperature / reference_temperature;
-        const auto
+        auto const
     reduced_density = density / reference_density;
     return (
           2  * k_2 (reduced_temperature)
@@ -194,9 +194,9 @@ d_dielectric_constant_d_temperature_at_density_dt (
 {
         using std::pow;
         using namespace detail;
-        const auto
+        auto const
     reduced_temperature = temperature / reference_temperature;
-        const auto
+        auto const
     reduced_density = density / reference_density;
     return (
         + d_k_1_d_reduced_temperature (reduced_temperature)
@@ -217,9 +217,9 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
 {
         using std::pow;
         using namespace detail;
-        const auto
+        auto const
     reduced_temperature = temperature / reference_temperature;
-        const auto
+        auto const
     reduced_density = density / reference_density;
     return (
         + d2_k_1_d_reduced_temperature2 (reduced_temperature)
@@ -240,9 +240,9 @@ d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
 {
         using std::pow;
         using namespace detail;
-        const auto
+        auto const
     reduced_temperature = temperature / reference_temperature;
-        const auto
+        auto const
     reduced_density = density / reference_density;
     return (
         + d_k_1_d_reduced_temperature (reduced_temperature)

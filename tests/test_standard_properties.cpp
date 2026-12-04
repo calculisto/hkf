@@ -6,6 +6,7 @@
 #include <calculisto/hkf/eos_h2o_iapws.hpp>
 #include <calculisto/finite_difference/finite_difference.hpp>
     using calculisto::finite_difference::central_finite_difference;
+#include <type_traits>
 #include <utility>
     using namespace calculisto::thermodynamics::hkf;
 
@@ -207,6 +208,13 @@ standard_properties_argument_types_test
           double
         , hkf::compute_properties (hkf::data_aqueous_species_t {}, 1., 1., x)
     ));
+    // A result that can be moved from: not const.
+    static_assert (not std::is_const_v <decltype (
+        hkf::born_coefficient_and_derivatives (
+              hkf::data_aqueous_species_t {}
+            , h2o_t {}
+        )
+    )>);
         template <class T>
         concept
     accepts_number = requires

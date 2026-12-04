@@ -34,13 +34,13 @@ dielectric_constant_dt (
 {
         using std::exp, std::pow, std::sqrt;
         using namespace detail;
-        const auto
+        auto const
     T = temperature - 273.15; // [K] -> [°C]
-        const auto
+        auto const
     D = density / 1e3; // [kg/m3] -> [g/cm3]
-        const auto
+        auto const
     A = a_1 * T + a_2 * sqrt (T) + a_3;
-        const auto
+        auto const
     B = b_1 * T + b_2 * sqrt (T) + b_3;
     return exp (B) * pow (D, A);
 }
@@ -53,13 +53,13 @@ d_dielectric_constant_d_density_at_temperature_dt (
 {
         using std::exp, std::pow, std::sqrt;
         using namespace detail;
-        const auto
+        auto const
     T = temperature - 273.15; // [K] -> [°C]
-        const auto
+        auto const
     D = density / 1e3; // [kg/m3] -> [g/cm3]
-        const auto
+        auto const
     A = a_1 * T + a_2 * sqrt (T) + a_3;
-        const auto
+        auto const
     B = b_1 * T + b_2 * sqrt (T) + b_3;
     return exp (B) * A * pow (D, A - 1) * 1e-3;
 }
@@ -71,13 +71,13 @@ d2_dielectric_constant_d_density2_at_temperature_dt (
 {
         using std::exp, std::pow, std::sqrt;
         using namespace detail;
-        const auto
+        auto const
     T = temperature - 273.15; // [K] -> [°C]
-        const auto
+        auto const
     D = density / 1e3; // [kg/m3] -> [g/cm3]
-        const auto
+        auto const
     A = a_1 * T + a_2 * sqrt (T) + a_3;
-        const auto
+        auto const
     B = b_1 * T + b_2 * sqrt (T) + b_3;
     return A * (A - 1) * exp (B) * pow (D, A - 2) * 1e-6;
 }
@@ -89,17 +89,17 @@ d_dielectric_constant_d_temperature_at_density_dt (
 {
         using std::exp, std::log, std::pow, std::sqrt;
         using namespace detail;
-        const auto
+        auto const
     T = temperature - 273.15; // [K] -> [°C]
-        const auto
+        auto const
     D = density / 1e3; // [kg/m3] -> [g/cm3]
-        const auto
+        auto const
     A = a_1 * T + a_2 * sqrt (T) + a_3;
-        const auto
+        auto const
     B = b_1 * T + b_2 * sqrt (T) + b_3;
-        const auto
+        auto const
     dA = a_1 + a_2 / 2 / sqrt (T);
-        const auto
+        auto const
     dB = b_1 + b_2 / 2 / sqrt (T);
     return exp (B) * pow (D, A) * (dA * log (D) + dB);
 }
@@ -111,21 +111,21 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
 {
         using std::exp, std::log, std::pow, std::sqrt;
         using namespace detail;
-        const auto
+        auto const
     T = temperature - 273.15; // [K] -> [°C]
-        const auto
+        auto const
     D = density / 1e3; // [kg/m3] -> [g/cm3]
-        const auto
+        auto const
     A = a_1 * T + a_2 * sqrt (T) + a_3;
-        const auto
+        auto const
     B = b_1 * T + b_2 * sqrt (T) + b_3;
-        const auto
+        auto const
     dA = a_1 + a_2 / 2 / sqrt (T);
-        const auto
+        auto const
     dB = b_1 + b_2 / 2 / sqrt (T);
-        const auto
+        auto const
     d2A = - a_2 / 4 / pow (T, 1.5);
-        const auto
+        auto const
     d2B = - b_2 / 4 / pow (T, 1.5);
     return
           exp (B)
@@ -141,17 +141,17 @@ d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
 {
         using std::exp, std::log, std::pow, std::sqrt;
         using namespace detail;
-        const auto
+        auto const
     T = temperature - 273.15; // [K] -> [°C]
-        const auto
+        auto const
     D = density / 1e3; // [kg/m3] -> [g/cm3]
-        const auto
+        auto const
     A = a_1 * T + a_2 * sqrt (T) + a_3;
-        const auto
+        auto const
     B = b_1 * T + b_2 * sqrt (T) + b_3;
-        const auto
+        auto const
     dA = a_1 + a_2 / 2 / sqrt (T);
-        const auto
+        auto const
     dB = b_1 + b_2 / 2 / sqrt (T);
     return exp (B) * pow (D, A) / D * (A * (dA * log (D) + dB) + dA) * 1e-3;
 }

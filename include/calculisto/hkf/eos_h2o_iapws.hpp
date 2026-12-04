@@ -41,7 +41,7 @@ public:
     {
         // Born functions at T_ref, P_ref with this dielectric model, for the
         // reference terms of the aqueous species (see properties_h2o_t).
-            const auto
+            auto const
         ref = properties (
               iapws::r6_inverse::density_pt (
                     value_t { P_ref }
@@ -89,46 +89,46 @@ private:
         properties_h2o_t <Number>
     properties (value_t const& D, value_t const& T) const noexcept
     {
-            const auto
+            auto const
         P = iapws::r6::pressure_dt (D, T);
-            const auto
+            auto const
         dDdP = 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
-            const auto
+            auto const
         dDdT = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
-            const auto
+            auto const
         dDdTT = iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T);
-            const auto
+            auto const
         dDdTaP = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
-            const auto
+            auto const
         dDd2TaP =
             iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
                   D
                 , T
             );
-            const auto
+            auto const
         dDdTDaPT =
             iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
                   D
                 , T
             );
-            const auto
+            auto const
         [E, dEdD, dEdT, d2EdT] = dielectric (D, T, dDdTaP, dDd2TaP, dDdTDaPT);
-            const auto
+            auto const
         Q = born::q (E, dDdP, dEdD);
-            const auto
+            auto const
         Z = born::z (E);
-            const auto
+            auto const
         Y = born::y (E, dEdT, dEdD, dDdTaP);
-            const auto
+            auto const
         X = born::x (E, d2EdT, Y);
 
         // /!\ The followings are molal
-            const auto
+            auto const
         V = 1 / D * iapws::molar_mass;
-            const auto
+            auto const
         Cp =
               iapws::r6::massic_isobaric_heat_capacity_dt (D, T)
-            * iapws::molar_mass;;
+            * iapws::molar_mass;
 
         //
         // If you want to understand what is going on below, you need to read
@@ -142,20 +142,20 @@ private:
         // available here:
         //   https://github.com/llnl/H2OI95
         //
-            const auto
+            auto const
         S_iapws = iapws::r6::massic_entropy_dt (D, T);
-            const auto
+            auto const
         H_iapws = iapws::r6::massic_enthalpy_dt (D, T);
-            const auto
+            auto const
         S = (S_iapws + 3.5156150e3) * iapws::molar_mass;
-            const auto
+            auto const
         H = (H_iapws - 0.000611782e3 - 15970.89538e3) * iapws::molar_mass;
-            const auto
+            auto const
         G =
               (H_iapws - T * (S_iapws + 3.51562e3) - 12110.528e3)
             * iapws::molar_mass;
 
-            const auto
+            auto const
         [ g, dgdp, dgdt, dgdtt] = g_and_derivatives (
               T
             , D
@@ -165,7 +165,7 @@ private:
             , dDdTT
         );
 
-            const auto
+            auto const
         number = [] (value_t const& x) { return static_cast <Number> (x); };
         return properties_h2o_t <Number> {
             .molal_properties = {
