@@ -1,6 +1,7 @@
 #pragma once
 #include <concepts>
 #include "standard_properties.hpp"
+#include "detail/value.hpp"
 #include "born.hpp"
 #include "dielectric_constant_sverjensky_2014.hpp"
 #include "dielectric_constant_johnson_norton_1991.hpp"
@@ -80,7 +81,7 @@ private:
     // The type of the computations: the coefficients of iapws and hkf are
     // doubles, so that a float is computed in double, then stored in Number.
         using
-    value_t = decltype (Number {} * 1.);
+    value_t = detail::value_t <Number>;
 
         properties_h2o_t <Number>
     properties (value_t const& D, value_t const& T) const noexcept

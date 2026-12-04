@@ -15,6 +15,26 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+#include <type_traits>
+#include <calculisto/hkf/detail/value.hpp>
+
+// The type of the computations: that of the arguments, at least double.
+    namespace
+value_test
+{
+        using
+    calculisto::thermodynamics::hkf::detail::value_t;
+        template <class... T>
+        concept
+    has_value_t = requires { typename value_t <T...>; };
+    static_assert (std::is_same_v <value_t <float>, double>);
+    static_assert (std::is_same_v <value_t <float, float const&>, double>);
+    static_assert (std::is_same_v <value_t <double const&, float>, double>);
+    static_assert (std::is_same_v <value_t <float, long double>, long double>);
+    static_assert (std::is_same_v <value_t <long double const&>, long double>);
+    static_assert (not has_value_t <int>);
+    static_assert (not has_value_t <double, int>);
+} // namespace value_test
 
     const auto
 iapws_eos = iapws_eos_t <double> {};

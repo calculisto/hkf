@@ -1,6 +1,7 @@
 #pragma once
 #include <concepts>
 #include "database.hpp"
+#include "detail/value.hpp"
 #include <string>
 #include <vector>
 #include <cmath>
@@ -324,7 +325,7 @@ born_coefficient_and_derivatives (
 {
         using std::fabs, std::pow;
         using
-    value_t = decltype (Number {} * 1.);
+    value_t = detail::value_t <Number>;
         using
     result_t = std::tuple <value_t, value_t, value_t, value_t>;
     if (data.charge == 0 or data.name == "H+")
@@ -395,15 +396,14 @@ g_and_derivatives (
 ) noexcept
 {
         using
-    value_t = decltype (
-          temperature
-        * density
-        * pressure
-        * d_density_d_pressure_at_temperature
-        * d_density_d_temperature_at_pressure
-        * d2_density_d_temperature2_at_pressure
-        * 1.
-    );
+    value_t = detail::value_t <
+          decltype (temperature)
+        , decltype (density)
+        , decltype (pressure)
+        , decltype (d_density_d_pressure_at_temperature)
+        , decltype (d_density_d_temperature_at_pressure)
+        , decltype (d2_density_d_temperature2_at_pressure)
+    >;
         using
     result_t = std::tuple <value_t, value_t, value_t, value_t>;
     if (density >= 1000) return result_t {};
@@ -519,7 +519,7 @@ compute_properties (data_mineral_t const& data, std::floating_point auto const& 
 {
         using std::log;
         using
-    value_t = decltype (T * P * 1.);
+    value_t = detail::value_t <decltype (T), decltype (P)>;
     // As SUPCRT92's minspc and its subroutines (reac92d.f): getphr, getCpr,
     // Cptrms, Vterms, pttrms and quartz. Tmax (stored after the transition
     // temperatures, in T[ntran]) only limits the validity of the heat
@@ -759,7 +759,7 @@ compute_properties (data_mineral_t const& data, std::floating_point auto const& 
 compute_properties (data_gas_t const& data, std::floating_point auto const& T, std::floating_point auto const& P) noexcept
 {
         using
-    value_t = decltype (T * P * 1.);
+    value_t = detail::value_t <decltype (T), decltype (P)>;
         const auto
     P_in_bar = P * 1e-5;
         const auto
@@ -814,7 +814,7 @@ compute_properties (
 {
         using std::log, std::pow;
         using
-    value_t = decltype (T * P * Number {} * 1.);
+    value_t = detail::value_t <decltype (T), decltype (P), Number>;
         const auto
     P_in_bar = P * 1e-5;
     // V, eq. 45

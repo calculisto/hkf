@@ -1,6 +1,7 @@
 #pragma once
 #include <concepts>
 #include <calculisto/root_finding/root_finding.hpp>
+#include "detail/value.hpp"
 #include <cmath>
 
 // https://doi.org/10.1016/j.pepi.2004.11.003
@@ -527,7 +528,10 @@ detail
     liquid_bracket_pt (auto const& pressure, auto const& temperature)
     {
             using
-        value_t = decltype (pressure * temperature * 1.);
+        value_t = hkf::detail::value_t <
+              decltype (pressure)
+            , decltype (temperature)
+        >;
             int
         count = 0;
             auto
@@ -612,24 +616,29 @@ detail
     }
 } // namespace detail
 
-    template <info_tag_t InfoTag = info::tag::none>
+    template <
+          info_tag_t InfoTag = info::tag::none
+        , std::floating_point Pressure
+        , std::floating_point Temperature
+        , class Value = hkf::detail::value_t <Pressure, Temperature>
+    >
+        // Value is deduced from options of another type: reject them.
+        requires std::same_as <
+              Value
+            , hkf::detail::value_t <Pressure, Temperature>
+        >
     auto
 density_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-    , root_finding::brent_options_t <
-          decltype (pressure * temperature * 1.)
-        , decltype (pressure * temperature * 1.)
-      > const& options = {}
+      Pressure const& pressure
+    , Temperature const& temperature
+    , root_finding::brent_options_t <Value, Value> const& options = {}
     , info_t <InfoTag> info = info::none
 ){
-        using
-    value_t = decltype (pressure * temperature * 1.);
         auto const
     bracket = detail::liquid_bracket_pt (pressure, temperature);
         auto
     r = root_finding::brent (
-          [&] (value_t const& density)
+          [&] (Value const& density)
           {
             return pressure_dt (density, temperature) - pressure;
           }
@@ -655,15 +664,22 @@ density_pt (
 }
 
 // The options and the info are those of the density.
-    template <info_tag_t InfoTag = info::tag::none>
+    template <
+          info_tag_t InfoTag = info::tag::none
+        , std::floating_point Pressure
+        , std::floating_point Temperature
+        , class Value = hkf::detail::value_t <Pressure, Temperature>
+    >
+        // Value is deduced from options of another type: reject them.
+        requires std::same_as <
+              Value
+            , hkf::detail::value_t <Pressure, Temperature>
+        >
     auto
 molar_volume_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-    , root_finding::brent_options_t <
-          decltype (pressure * temperature * 1.)
-        , decltype (pressure * temperature * 1.)
-      > const& options = {}
+      Pressure const& pressure
+    , Temperature const& temperature
+    , root_finding::brent_options_t <Value, Value> const& options = {}
     , info_t <InfoTag> info = info::none
 ){
         auto

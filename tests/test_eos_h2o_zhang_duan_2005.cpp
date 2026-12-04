@@ -609,6 +609,27 @@ zhang_duan_2005_argument_types_test
           float
         , m::molar_volume_pt (x, x, m::info::evaluations)
     ));
+    // Options of the type of the computation only.
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::density_pt (
+              x
+            , x
+            , calculisto::root_finding::brent_options_t <float, float> {}
+          )
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::molar_volume_pt (
+              x
+            , x
+            , calculisto::root_finding::brent_options_t <
+                  long double
+                , long double
+              > {}
+            , m::info::evaluations
+          )
+    ));
 } // namespace zhang_duan_2005_argument_types_test
 
 TEST_CASE("zhang_duan_2005")
