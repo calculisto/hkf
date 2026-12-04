@@ -98,7 +98,7 @@ z_dr_tr (
     ;
 }
     auto
-d_z_d_tr_dr_tr (
+d_z_d_tr_at_dr_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ) noexcept
@@ -130,7 +130,7 @@ d_z_d_tr_dr_tr (
     ;
 }
     auto
-d_z_d_dr_dr_tr (
+d_z_d_dr_at_tr_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ) noexcept
@@ -164,7 +164,7 @@ d_z_d_dr_dr_tr (
     return r;
 }
     auto
-d2_z_d_tr2_dr_tr (
+d2_z_d_tr2_at_dr_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ) noexcept
@@ -196,7 +196,7 @@ d2_z_d_tr2_dr_tr (
     ;
 }
     auto
-d2_z_d_dr_d_tr_dr_tr (
+d_z_d_dr_at_tr_d_tr_at_dr_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ) noexcept
@@ -230,7 +230,7 @@ d2_z_d_dr_d_tr_dr_tr (
     return r;
 }
     auto
-d2_z_d_dr2_dr_tr (
+d2_z_d_dr2_at_tr_dr_tr (
       auto const& Dr // reduced_density
     , auto const& Tr // reduced_temperature
 ) noexcept
@@ -264,208 +264,9 @@ d2_z_d_dr2_dr_tr (
 }
 } // namespace detail
 
-    namespace
-detail
-{
-    auto
-d_F_density_d_tr_dr_tr (
-      auto const& reduced_density
-    , auto const& reduced_temperature
-) noexcept
-{
-    return 
-          molar_gas_constant
-        * reduced_density 
-        * critical_density
-        * critical_temperature
-        / reduced_temperature
-        * (
-              d_z_d_tr_dr_tr (reduced_density, reduced_temperature)
-            - z_dr_tr (reduced_density, reduced_temperature)
-            / reduced_temperature
-          )
-    ;
-}
-    auto
-d_F_density_d_dr_dr_tr (
-      auto const& reduced_density
-    , auto const& reduced_temperature
-) noexcept
-{
-    return 
-          molar_gas_constant
-        * critical_temperature
-        / reduced_temperature
-        * critical_density
-        * (
-              z_dr_tr (reduced_density, reduced_temperature)
-            + reduced_density * d_z_d_dr_dr_tr (reduced_density, reduced_temperature)
-        )
-    ;
-}
-    auto
-d2_F_density_d_tr2_dr_tr (
-      auto const& reduced_density
-    , auto const& reduced_temperature
-) noexcept
-{
-    return
-        molar_gas_constant
-        * reduced_density
-        * critical_density
-        * critical_temperature
-        / reduced_temperature
-        * (
-            d2_z_d_tr2_dr_tr (reduced_density, reduced_temperature)
-            -
-            2 / reduced_temperature * (
-                  d_z_d_tr_dr_tr (reduced_density, reduced_temperature)
-                - z_dr_tr (reduced_density, reduced_temperature)
-                    / reduced_temperature
-            )
-        )
-    ;
-}
-    auto
-d2_F_density_d_dr_d_tr_dr_tr (
-      auto const& reduced_density
-    , auto const& reduced_temperature
-) noexcept
-{
-    return 
-          molar_gas_constant
-        * critical_density
-        * critical_temperature
-        / reduced_temperature
-        * (
-            - z_dr_tr (reduced_density, reduced_temperature) 
-                / reduced_temperature
-            + d_z_d_tr_dr_tr (reduced_density, reduced_temperature) 
-            + reduced_density
-                * d2_z_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature) 
-            - reduced_density
-                / reduced_temperature
-                * d_z_d_dr_dr_tr (reduced_density, reduced_temperature) 
-        )
-    ;
-}
-    auto
-d2_F_density_d_dr2_dr_tr (
-      auto const& reduced_density
-    , auto const& reduced_temperature
-) noexcept
-{
-    return 
-          molar_gas_constant
-        * critical_density
-        * critical_temperature
-        / reduced_temperature
-        * (
-            2 * d_z_d_dr_dr_tr (reduced_density, reduced_temperature) 
-            + reduced_density * d2_z_d_dr2_dr_tr (reduced_density, reduced_temperature) 
-        )
-    ;
-}
-} // namespace detail
-
-    auto
-d_density_d_pressure_at_temperature_dt (
-      std::floating_point auto const& density
-    , std::floating_point auto const& temperature
-) noexcept
-{
-        auto const
-    reduced_density = density * 1e-3 / critical_density;
-        const auto
-    reduced_temperature = critical_temperature / temperature;
-    return 
-          critical_density
-        * molar_mass
-        / detail::d_F_density_d_dr_dr_tr (
-              reduced_density
-            , reduced_temperature
-        ) * 1e-2 // g/cm3/bar -> S.I.
-    ;
-}
-    auto
-d_density_d_temperature_at_pressure_dt (
-      std::floating_point auto const& density
-    , std::floating_point auto const& temperature
-) noexcept
-{
-        auto const
-    reduced_density = density * 1e-3 / critical_density;
-        const auto
-    reduced_temperature = critical_temperature / temperature;
-        const auto
-    N = detail::d_F_density_d_tr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    D = detail::d_F_density_d_dr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    d_dr_d_tr = - N / D;
-    return 
-        - reduced_temperature 
-        * critical_density
-        / temperature
-        * d_dr_d_tr
-        * 1e3 // g/cm3/K -> S.I.
-    ;
-}
-    auto
-d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
-      std::floating_point auto const& density
-    , std::floating_point auto const& temperature
-) noexcept
-{
-        using std::pow;
-        auto const
-    reduced_density = density * 1e-3 / critical_density;
-        const auto
-    reduced_temperature = critical_temperature / temperature;
-        const auto
-    N = detail::d_F_density_d_tr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    D = detail::d_F_density_d_dr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    dN = detail::d2_F_density_d_tr2_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    dD = detail::d2_F_density_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    d_dr_d_tr = - N / D;
-        const auto
-    d2_dr_d_tr2 = - (dN * D - N * dD) / D / D;
-    return
-          reduced_temperature
-        * critical_density
-        / pow (temperature, 2)
-        * (
-            2 * d_dr_d_tr + reduced_temperature * d2_dr_d_tr2
-        ) * 1e3
-    ;
-}
-    auto
-d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
-      std::floating_point auto const& density
-    , std::floating_point auto const& temperature
-) noexcept
-{
-        auto const
-    reduced_density = density * 1e-3 / critical_density;
-        const auto
-    reduced_temperature = critical_temperature / temperature;
-        const auto
-    N = detail::d_F_density_d_tr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    D = detail::d_F_density_d_dr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    dN = detail::d2_F_density_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    dD = detail::d2_F_density_d_dr2_dr_tr (reduced_density, reduced_temperature);
-        const auto
-    d2_dr_d_tr_d_dr =  - (dN * D - N * dD) / D / D;
-    return - reduced_temperature / temperature * d2_dr_d_tr_d_dr;
-}
-
+// The pressure (Pa) and its derivatives at density D (kg/m3) and temperature T
+// (K): P = z R T D / M, with z a function of the reduced density
+// Dr = D / Dc and the reduced temperature Tr = Tc / T.
     auto
 pressure_dt (std::floating_point auto const& density, std::floating_point auto const& temperature) noexcept
 {
@@ -481,6 +282,211 @@ pressure_dt (std::floating_point auto const& density, std::floating_point auto c
         / molar_mass
         * 1e5
     ;
+}
+    auto
+d_pressure_d_density_at_temperature_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+        auto const
+    reduced_density = density * 1e-3 / critical_density;
+        auto const
+    reduced_temperature = critical_temperature / temperature;
+    return
+          (
+              detail::z_dr_tr (reduced_density, reduced_temperature)
+            + reduced_density
+            * detail::d_z_d_dr_at_tr_dr_tr (
+                  reduced_density
+                , reduced_temperature
+              )
+          )
+        * molar_gas_constant
+        * temperature
+        * 1e-3
+        / molar_mass
+        * 1e5
+    ;
+}
+    auto
+d_pressure_d_temperature_at_density_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+        auto const
+    reduced_density = density * 1e-3 / critical_density;
+        auto const
+    reduced_temperature = critical_temperature / temperature;
+    return
+          (
+              detail::z_dr_tr (reduced_density, reduced_temperature)
+            - reduced_temperature
+            * detail::d_z_d_tr_at_dr_dr_tr (
+                  reduced_density
+                , reduced_temperature
+              )
+          )
+        * molar_gas_constant
+        * density * 1e-3
+        / molar_mass
+        * 1e5
+    ;
+}
+    auto
+d2_pressure_d_density2_at_temperature_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+        auto const
+    reduced_density = density * 1e-3 / critical_density;
+        auto const
+    reduced_temperature = critical_temperature / temperature;
+    return
+          (
+              2
+            * detail::d_z_d_dr_at_tr_dr_tr (
+                  reduced_density
+                , reduced_temperature
+              )
+            + reduced_density
+            * detail::d2_z_d_dr2_at_tr_dr_tr (
+                  reduced_density
+                , reduced_temperature
+              )
+          )
+        * molar_gas_constant
+        * temperature
+        * 1e-3
+        / molar_mass
+        * 1e5
+        * 1e-3
+        / critical_density
+    ;
+}
+    auto
+d2_pressure_d_temperature2_at_density_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+        auto const
+    reduced_density = density * 1e-3 / critical_density;
+        auto const
+    reduced_temperature = critical_temperature / temperature;
+    return
+          reduced_temperature
+        * reduced_temperature
+        * detail::d2_z_d_tr2_at_dr_dr_tr (reduced_density, reduced_temperature)
+        * molar_gas_constant
+        * density * 1e-3
+        / molar_mass
+        * 1e5
+        / temperature
+    ;
+}
+    auto
+d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+        auto const
+    reduced_density = density * 1e-3 / critical_density;
+        auto const
+    reduced_temperature = critical_temperature / temperature;
+        auto const
+    z = detail::z_dr_tr (reduced_density, reduced_temperature);
+        auto const
+    d_z_d_dr = detail::d_z_d_dr_at_tr_dr_tr (
+          reduced_density
+        , reduced_temperature
+    );
+        auto const
+    d_z_d_tr = detail::d_z_d_tr_at_dr_dr_tr (
+          reduced_density
+        , reduced_temperature
+    );
+        auto const
+    d2_z_d_dr_d_tr = detail::d_z_d_dr_at_tr_d_tr_at_dr_dr_tr (
+          reduced_density
+        , reduced_temperature
+    );
+    return
+          (
+              z
+            + reduced_density * d_z_d_dr
+            - reduced_temperature * d_z_d_tr
+            - reduced_temperature * reduced_density * d2_z_d_dr_d_tr
+          )
+        * molar_gas_constant
+        * 1e-3
+        / molar_mass
+        * 1e5
+    ;
+}
+
+// The derivatives of the density, from those of the pressure.
+    auto
+d_density_d_pressure_at_temperature_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+    return 1 / d_pressure_d_density_at_temperature_dt (density, temperature);
+}
+    auto
+d_density_d_temperature_at_pressure_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+    return
+        - d_pressure_d_temperature_at_density_dt (density, temperature)
+        / d_pressure_d_density_at_temperature_dt (density, temperature)
+    ;
+}
+    auto
+d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+        auto const
+    d_p_d_t = d_pressure_d_temperature_at_density_dt (density, temperature);
+        auto const
+    d_p_d_d = d_pressure_d_density_at_temperature_dt (density, temperature);
+        auto const
+    d2_p_d_t2 = d2_pressure_d_temperature2_at_density_dt (density, temperature);
+        auto const
+    d2_p_d_d_d_t =
+        d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              density
+            , temperature
+        );
+    return - (d2_p_d_t2 * d_p_d_d - d_p_d_t * d2_p_d_d_d_t) / d_p_d_d / d_p_d_d;
+}
+    auto
+d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+) noexcept
+{
+        auto const
+    d_p_d_t = d_pressure_d_temperature_at_density_dt (density, temperature);
+        auto const
+    d_p_d_d = d_pressure_d_density_at_temperature_dt (density, temperature);
+        auto const
+    d2_p_d_d2 = d2_pressure_d_density2_at_temperature_dt (density, temperature);
+        auto const
+    d2_p_d_d_d_t =
+        d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              density
+            , temperature
+        );
+    return - (d2_p_d_d_d_t * d_p_d_d - d_p_d_t * d2_p_d_d2) / d_p_d_d / d_p_d_d;
 }
 
 // The density (kg/m3) and the molar volume (m3/mol) at pressure P (Pa) and
@@ -503,19 +509,6 @@ no_liquid_root_e
     namespace
 detail
 {
-    // The sign of dP/dD at (D, T).
-        auto
-    pressure_slope_dt (
-          auto const& density
-        , auto const& temperature
-    ) noexcept
-    {
-        return d_F_density_d_dr_dr_tr (
-              density * 1e-3 / critical_density
-            , critical_temperature / temperature
-        );
-    }
-
     // A bracket of the root on the liquid branch, and the number of
     // evaluations of the pressure it took.
         template <class Value>
@@ -547,7 +540,10 @@ detail
         slope = [&] (value_t const& density)
         {
             ++count;
-            return pressure_slope_dt (density, temperature);
+            return d_pressure_d_density_at_temperature_dt (
+                  density
+                , temperature
+            );
         };
         // An end of the branch, between a and b where the slope changes sign.
             auto const

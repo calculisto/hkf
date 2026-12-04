@@ -294,6 +294,24 @@ zhang_duan_2005_noexcept_test
     m = calculisto::thermodynamics::eos::water::zhang_2005;
     static_assert (noexcept (m::pressure_dt (1000., 300.)));
     static_assert (noexcept (
+        m::d_pressure_d_density_at_temperature_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d_pressure_d_temperature_at_density_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d2_pressure_d_density2_at_temperature_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d2_pressure_d_temperature2_at_density_dt (1000., 300.)
+    ));
+    static_assert (noexcept (
+        m::d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              1000.
+            , 300.
+        )
+    ));
+    static_assert (noexcept (
         m::d_density_d_pressure_at_temperature_dt (1000., 300.)
     ));
     static_assert (noexcept (
@@ -326,6 +344,121 @@ zhang_duan_2005_argument_types_test
     static_assert (CALCULISTO_HKF_ACCEPTS (long double, m::pressure_dt (x, x)));
     static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::pressure_dt (x, 1.)));
     static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::pressure_dt (1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d_pressure_d_density_at_temperature_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d_pressure_d_density_at_temperature_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d_pressure_d_density_at_temperature_dt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_pressure_d_density_at_temperature_dt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_pressure_d_density_at_temperature_dt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d_pressure_d_temperature_at_density_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d_pressure_d_temperature_at_density_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d_pressure_d_temperature_at_density_dt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_pressure_d_temperature_at_density_dt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_pressure_d_temperature_at_density_dt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d2_pressure_d_density2_at_temperature_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d2_pressure_d_density2_at_temperature_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d2_pressure_d_density2_at_temperature_dt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d2_pressure_d_density2_at_temperature_dt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d2_pressure_d_density2_at_temperature_dt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d2_pressure_d_temperature2_at_density_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d2_pressure_d_temperature2_at_density_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d2_pressure_d_temperature2_at_density_dt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d2_pressure_d_temperature2_at_density_dt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d2_pressure_d_temperature2_at_density_dt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              x
+            , 1.
+          )
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+              1.
+            , x
+          )
+    ));
     static_assert (CALCULISTO_HKF_ACCEPTS (
           double
         , m::d_density_d_pressure_at_temperature_dt (x, x)
@@ -481,25 +614,6 @@ zhang_duan_2005_argument_types_test
 TEST_CASE("zhang_duan_2005")
 {
         using namespace calculisto::thermodynamics::eos::water::zhang_2005::detail;
-    // The function whose root is the reduced density, at P in bar, for the
-    // finite differences of its derivatives.
-        auto const
-    F_density_dr_tr_p = [] (
-          auto const& reduced_density
-        , auto const& reduced_temperature
-        , auto const& pressure_in_bar
-    ){
-        return
-              z_dr_tr (reduced_density, reduced_temperature)
-            * molar_gas_constant
-            * critical_temperature
-            / reduced_temperature
-            * reduced_density
-            * critical_density
-            - pressure_in_bar
-            * molar_mass
-        ;
-    };
     for (const auto [temperature, pressure, molar_volume, delta_V]: table_6)
     {
             const auto
@@ -509,12 +623,10 @@ TEST_CASE("zhang_duan_2005")
             const auto
         reduced_density = density_is_g_per_cm3 / critical_density;
             const auto
-        pressure_in_bar = pressure * 1e6 / 1e5;
-            const auto
         reduced_temperature = critical_temperature / temperature;
         INFO("T= ", temperature, " K, P= ", pressure, " MPa, expected D= ", expected_density, " kg/m3");
         CHECK(
-            d_z_d_tr_dr_tr ( reduced_density, reduced_temperature)
+            d_z_d_tr_at_dr_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <1> (
                 z_dr_tr <double, double>
                 , 1e-6
@@ -523,7 +635,7 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d_z_d_dr_dr_tr ( reduced_density, reduced_temperature)
+            d_z_d_dr_at_tr_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <0> (
                 z_dr_tr <double, double>
                 , 1e-6
@@ -532,87 +644,96 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
         CHECK(
-            d2_z_d_tr2_dr_tr ( reduced_density, reduced_temperature)
+            d2_z_d_tr2_at_dr_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <1> (
-                d_z_d_tr_dr_tr <double, double>
+                d_z_d_tr_at_dr_dr_tr <double, double>
                 , 1e-6
                 , reduced_density
                 , reduced_temperature
             ) }
         );
         CHECK(
-            d2_z_d_dr_d_tr_dr_tr ( reduced_density, reduced_temperature)
+            d_z_d_dr_at_tr_d_tr_at_dr_dr_tr (
+                  reduced_density
+                , reduced_temperature
+            )
             == Approx { central_finite_difference <1> (
-                d_z_d_dr_dr_tr <double, double>
+                d_z_d_dr_at_tr_dr_tr <double, double>
                 , 1e-6
                 , reduced_density
                 , reduced_temperature
             ) }
         );
         CHECK(
-            d2_z_d_dr2_dr_tr ( reduced_density, reduced_temperature)
+            d2_z_d_dr2_at_tr_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <0> (
-                d_z_d_dr_dr_tr <double, double>
+                d_z_d_dr_at_tr_dr_tr <double, double>
                 , 1e-6
                 , reduced_density
                 , reduced_temperature
             ) }
         );
+        // A step of 1e-3 (kg/m3 or K): with 1e-6, the rounding of the
+        // pressure's first derivatives (e.g. 5e6 Pa/K at 973.15 K) gives
+        // relative errors of 1e-5 in the second ones.
         CHECK(
-            d_F_density_d_tr_dr_tr (reduced_density, reduced_temperature)
-            == Approx { central_finite_difference (
-                [=](auto Tr)
-                {
-                    return F_density_dr_tr_p (
-                        reduced_density
-                        , Tr
-                        , pressure_in_bar
-                    );
-                }
-                , 1e-6
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d_F_density_d_dr_dr_tr (reduced_density, reduced_temperature)
-            == Approx { central_finite_difference (
-                [=](auto Dr)
-                {
-                    return F_density_dr_tr_p (
-                        Dr
-                        , reduced_temperature
-                        , pressure_in_bar
-                    );
-                }
-                , 1e-6
-                , reduced_density
-            ) }
-        );
-        CHECK(
-            d2_F_density_d_tr2_dr_tr (reduced_density, reduced_temperature)
-            == Approx { central_finite_difference <1> (
-                d_F_density_d_tr_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d2_F_density_d_dr_d_tr_dr_tr (reduced_density, reduced_temperature)
-            == Approx { central_finite_difference <1> (
-                d_F_density_d_dr_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d2_F_density_d_dr2_dr_tr (reduced_density, reduced_temperature)
+            d_pressure_d_density_at_temperature_dt (
+                  expected_density
+                , temperature
+            )
             == Approx { central_finite_difference <0> (
-                d_F_density_d_dr_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
+                pressure_dt <double, double>
+                , 1e-3
+                , expected_density
+                , temperature
+            ) }
+        );
+        CHECK(
+            d_pressure_d_temperature_at_density_dt (
+                  expected_density
+                , temperature
+            )
+            == Approx { central_finite_difference <1> (
+                pressure_dt <double, double>
+                , 1e-3
+                , expected_density
+                , temperature
+            ) }
+        );
+        CHECK(
+            d2_pressure_d_density2_at_temperature_dt (
+                  expected_density
+                , temperature
+            )
+            == Approx { central_finite_difference <0> (
+                d_pressure_d_density_at_temperature_dt <double, double>
+                , 1e-3
+                , expected_density
+                , temperature
+            ) }
+        );
+        CHECK(
+            d2_pressure_d_temperature2_at_density_dt (
+                  expected_density
+                , temperature
+            )
+            == Approx { central_finite_difference <1> (
+                d_pressure_d_temperature_at_density_dt <double, double>
+                , 1e-3
+                , expected_density
+                , temperature
+            ) }
+        );
+        CHECK(
+            d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
+                  expected_density
+                , temperature
+            )
+            == Approx { central_finite_difference <1> (
+                d_pressure_d_density_at_temperature_dt <double, double>
+                , 1e-3
+                , expected_density
+                , temperature
             ) }
         );
         /*
@@ -653,6 +774,10 @@ TEST_CASE("zhang_duan_2005")
                 .scale (expected_density)
                 .epsilon (1e-2) // WARNING: low
         );
+        // A step of 1e3 Pa, relative tolerance (measured: 2e-8 at most in
+        // the range of the model; with a step of 1e-6 Pa, the rounding of
+        // the density gives errors of order 1, and the default scale of
+        // Approx, 1, accepted any value of the order of 1e-7).
         CHECK(
             d_density_d_pressure_at_temperature_dt (density, temperature)
             == Approx { central_finite_difference (
@@ -660,9 +785,9 @@ TEST_CASE("zhang_duan_2005")
                 {
                     return density_pt (P, temperature);
                 }
-                , 1e-6
+                , 1e3
                 , pressure * 1e6
-            ) }
+            ) }.scale (0)
         );
         CHECK(
             d_density_d_temperature_at_pressure_dt (density, temperature)
