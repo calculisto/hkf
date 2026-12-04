@@ -62,106 +62,7 @@ detail
         constexpr auto
     gamma = 1.05999998e-02;
 
-    auto
-z_vr_tr (
-      auto const& Vr // reduced_molar_volume
-    , auto const& Tr // reduced_temperature
-) noexcept
-{
-        using std::exp, std::pow;
-        using namespace detail;
-        const auto
-    B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
-        const auto
-    C = a_4 + a_5 * pow (Tr, 2) + a_6 * pow (Tr, 3);
-        const auto
-    D = a_7 + a_8 * pow (Tr, 2) + a_9 * pow (Tr, 3);
-        const auto
-    E = a_10 + a_11 * pow (Tr, 2) + a_12 * pow (Tr, 3);
-        const auto
-    F = a_13 * Tr;
-        const auto
-    G = a_14 / Tr;
-    return
-        1.
-        + B / Vr
-        + C / pow (Vr, 2)
-        + D / pow (Vr, 4)
-        + E / pow (Vr, 5)
-        + (
-              F / pow (Vr, 2)
-            + G / pow (Vr, 4)
-          )
-        * exp (-gamma / pow (Vr, 2))
-    ;
-}
-    auto
-d_z_d_vr_vr_tr (
-      auto const& Vr // reduced_molar_volume
-    , auto const& Tr // reduced_temperature
-) noexcept
-{
-        using std::exp, std::pow;
-        using namespace detail;
-        const auto
-    B = a_1 + a_2 * pow (Tr, 2) + a_3 * pow (Tr, 3);
-        const auto
-    C = a_4 + a_5 * pow (Tr, 2) + a_6 * pow (Tr, 3);
-        const auto
-    D = a_7 + a_8 * pow (Tr, 2) + a_9 * pow (Tr, 3);
-        const auto
-    E = a_10 + a_11 * pow (Tr, 2) + a_12 * pow (Tr, 3);
-        const auto
-    F = a_13 * Tr;
-        const auto
-    G = a_14 / Tr;
-        const auto
-    r = 
-        - B / pow (Vr, 2)
-        - 2 * C / pow (Vr, 3)
-        - 4 * D / pow (Vr, 5)
-        - 5 * E / pow (Vr, 6)
-        - 2 * (
-              F / pow (Vr, 3) * (1 - gamma / pow (Vr, 2))
-            + G / pow (Vr, 5) * (2 - gamma / pow (Vr, 2))
-          )
-        * exp (-gamma / pow (Vr, 2))
-    ;
-    return r;
-}
 
-    auto
-d_z_d_tr_vr_tr (
-      auto const& Vr // reduced_molar_volume
-    , auto const& Tr // reduced_temperature
-) noexcept
-{
-        using std::exp, std::pow;
-        using namespace detail;
-        const auto
-    dB = 2 * a_2 * Tr + 3 * a_3 * pow (Tr, 2);
-        const auto
-    dC = 2 * a_5 * Tr + 3 * a_6 * pow (Tr, 2);
-        const auto
-    dD = 2 * a_8 * Tr + 3 * a_9 * pow (Tr, 2);
-        const auto
-    dE = 2 * a_11 * Tr + 3 * a_12 * pow (Tr, 2);
-        const auto
-    dF = a_13;
-        const auto
-    dG = - a_14 / pow (Tr, 2);
-    return
-          dB / Vr
-        + dC / pow (Vr, 2)
-        + dD / pow (Vr, 4)
-        + dE / pow (Vr, 5)
-        + (
-              dF / pow (Vr, 2)
-            + dG / pow (Vr, 4)
-          )
-        * exp (-gamma / pow (Vr, 2))
-    ;
-}
 
     auto
 z_dr_tr (
@@ -367,173 +268,6 @@ d2_z_d_dr2_dr_tr (
 detail
 {
     auto
-F_molar_volume_vr_tr_p (
-      auto const& reduced_molar_volume
-    , auto const& reduced_temperature
-    , auto const& pressure_in_bar
-) noexcept
-{
-    return 
-          z_vr_tr (reduced_molar_volume, reduced_temperature)
-        * molar_gas_constant 
-        * critical_temperature 
-        / reduced_temperature
-        / reduced_molar_volume
-        / critical_molar_volume
-        - pressure_in_bar
-    ;
-}
-    auto
-d_F_molar_volume_d_tr_vr_tr (
-      auto const& reduced_molar_volume
-    , auto const& reduced_temperature
-) noexcept
-{
-    return 
-          molar_gas_constant
-        * critical_temperature
-        / reduced_temperature
-        / critical_molar_volume
-        / reduced_molar_volume
-        * (
-              d_z_d_tr_vr_tr (reduced_molar_volume, reduced_temperature)
-            - z_vr_tr (reduced_molar_volume, reduced_temperature)
-            / reduced_temperature
-        )
-    ;
-}
-    auto
-d_F_molar_volume_d_vr_vr_tr (
-      auto const& reduced_molar_volume
-    , auto const& reduced_temperature
-) noexcept
-{
-    return 
-          molar_gas_constant
-        * critical_temperature
-        / reduced_temperature
-        / critical_molar_volume
-        / reduced_molar_volume
-        * (
-              d_z_d_vr_vr_tr (reduced_molar_volume, reduced_temperature)
-            - z_vr_tr (reduced_molar_volume, reduced_temperature)
-            / reduced_molar_volume
-          )
-    ;
-}
-} // namespace detail
-
-    constexpr auto
-initial_molar_volume_pt (
-      [[maybe_unused]] std::floating_point auto const& pressure
-    , [[maybe_unused]] std::floating_point auto const& temperature
-) noexcept
-{
-        using
-    value_t = decltype (pressure * temperature * 1.);
-    // This value has been tuned so that we pass the Sverjensky, 2014 tests.
-    return value_t { 10. * 1e-6 };
-}
-
-    template <info_tag_t InfoTag = info::tag::none>
-    auto
-molar_volume_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-    , std::floating_point auto const& molar_volume_initial_guess
-    , info_t <InfoTag> info = info::none
-){
-        using
-    value_t = decltype (
-        pressure * temperature * molar_volume_initial_guess * 1.
-    );
-        const auto
-    pressure_in_bar = pressure / 1e5;
-        const auto
-    reduced_temperature = critical_temperature / temperature;
-        auto
-    r = root_finding::newton (
-          [=](auto reduced_molar_volume)
-          { 
-            return detail::F_molar_volume_vr_tr_p (
-                  reduced_molar_volume
-                , reduced_temperature
-                , pressure_in_bar
-            )
-            ;
-          }
-        , [=](auto reduced_molar_volume)
-          {
-            return detail::d_F_molar_volume_d_vr_vr_tr (
-                  reduced_molar_volume
-                , reduced_temperature
-            )
-            ;
-          }
-        , value_t { molar_volume_initial_guess * 1e6 / critical_molar_volume }
-        , {}
-        , info
-    );
-    if constexpr (InfoTag == info::tag::none)
-    {
-        r *= critical_molar_volume * 1e-6; // Back to S.I.
-    }
-    else
-    {
-        r.first *= critical_molar_volume * 1e-6;
-    }
-    return r;
-}
-
-    template <info_tag_t InfoTag>
-    auto
-molar_volume_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-    , info_t <InfoTag> info
-){
-    return molar_volume_pt (
-          pressure
-        , temperature
-        , initial_molar_volume_pt (pressure, temperature)
-        , info
-    );
-}
-    auto
-molar_volume_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-){
-    return molar_volume_pt (
-          pressure
-        , temperature
-        , initial_molar_volume_pt (pressure, temperature)
-        , info::none
-    );
-}
-
-    namespace
-detail
-{
-    auto
-F_density_dr_tr_p (
-      auto const& reduced_density
-    , auto const& reduced_temperature
-    , auto const& pressure_in_bar
-) noexcept
-{
-    return 
-          z_dr_tr (reduced_density, reduced_temperature)
-        * molar_gas_constant 
-        * critical_temperature
-        / reduced_temperature 
-        * reduced_density
-        * critical_density
-        - pressure_in_bar
-        * molar_mass
-    ;
-}
-    auto
 d_F_density_d_tr_dr_tr (
       auto const& reduced_density
     , auto const& reduced_temperature
@@ -634,90 +368,6 @@ d2_F_density_d_dr2_dr_tr (
 }
 } // namespace detail
 
-    template <info_tag_t InfoTag = info::tag::none>
-    auto
-density_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-    , std::floating_point auto const& density_initial_guess
-    , info_t <InfoTag> info = info::none
-){
-        using
-    value_t = decltype (pressure * temperature * density_initial_guess * 1.);
-        const auto
-    pressure_in_bar = pressure * 1e-5;
-        const auto
-    reduced_temperature = critical_temperature / temperature;
-        const auto
-    reduced_density_initial_guess = value_t {
-        density_initial_guess * 1e-3 / critical_density
-    };
-        auto
-    r = root_finding::newton (
-          [=](auto reduced_density)
-          { 
-            return detail::F_density_dr_tr_p (
-                  reduced_density
-                , reduced_temperature
-                , pressure_in_bar
-            );
-          }
-        , [=](auto reduced_density)
-          {
-            return detail::d_F_density_d_dr_dr_tr(
-                  reduced_density
-                , reduced_temperature
-            );
-          }
-        , reduced_density_initial_guess
-        , {}
-        , info
-    );
-    if constexpr (InfoTag == info::tag::none)
-    {
-        r *= critical_density * 1e3; // Back to S.I.
-    }
-    else
-    {
-        r.first *= critical_density * 1e3;
-    }
-    return r;
-}
-    constexpr auto
-initial_density_pt (
-      std::floating_point auto const& pressure [[maybe_unused]]
-    , std::floating_point auto const& temperature [[maybe_unused]]
-) noexcept
-{
-        using
-    value_t = decltype (pressure * temperature * 1.);
-    return value_t { 1800. };
-}
-    template <info_tag_t InfoTag>
-    auto
-density_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-    , info_t <InfoTag> info
-){
-    return density_pt (
-          pressure
-        , temperature
-        , initial_density_pt (pressure, temperature)
-        , info
-    );
-}
-    auto
-density_pt (
-      std::floating_point auto const& pressure
-    , std::floating_point auto const& temperature
-){
-    return density_pt (
-          pressure
-        , temperature
-        , info::none
-    );
-}
     auto
 d_density_d_pressure_at_temperature_dt (
       std::floating_point auto const& density
@@ -831,5 +481,214 @@ pressure_dt (std::floating_point auto const& density, std::floating_point auto c
         / molar_mass
         * 1e5
     ;
+}
+
+// The density (kg/m3) and the molar volume (m3/mol) at pressure P (Pa) and
+// temperature T (K), on the liquid branch of the isotherm, where the pressure
+// rises with the density: from the minimum of the loop below about 700 K (or
+// from zero density above) to a maximum at high density (1567 kg/m3 at
+// 273.15 K, more at higher temperatures), beyond which the pressure decreases,
+// with no physical meaning. The root is bracketed on that branch, starting
+// from 1200 kg/m3 (on it from 186 to 6000 K), then found by Brent's method,
+// with the given options and info: the info counts every evaluation of the
+// pressure, including those of the bracketing. Throws no_liquid_root_e where
+// the branch doesn't reach P: above its maximum at low temperatures (e.g.
+// above 2.5 GPa at 273.15 K), and below the minimum of the loop, where only
+// a vapour exists (between about 600 and 700 K, up to a few MPa). The model
+// is meant for 273.15 K and 100 MPa to 2000 K and 20 GPa.
+    struct
+no_liquid_root_e
+{};
+
+    namespace
+detail
+{
+    // The sign of dP/dD at (D, T).
+        auto
+    pressure_slope_dt (
+          auto const& density
+        , auto const& temperature
+    ) noexcept
+    {
+        return d_F_density_d_dr_dr_tr (
+              density * 1e-3 / critical_density
+            , critical_temperature / temperature
+        );
+    }
+
+    // A bracket of the root on the liquid branch, and the number of
+    // evaluations of the pressure it took.
+        template <class Value>
+        struct
+    liquid_bracket_t
+    {
+            Value
+          low
+        , high
+        ;
+            int
+        evaluation_count;
+    };
+
+        auto
+    liquid_bracket_pt (auto const& pressure, auto const& temperature)
+    {
+            using
+        value_t = decltype (pressure * temperature * 1.);
+            int
+        count = 0;
+            auto
+        f = [&] (value_t const& density)
+        {
+            ++count;
+            return pressure_dt (density, temperature) - pressure;
+        };
+            auto
+        slope = [&] (value_t const& density)
+        {
+            ++count;
+            return pressure_slope_dt (density, temperature);
+        };
+        // An end of the branch, between a and b where the slope changes sign.
+            auto const
+        branch_end = [&] (value_t const& a, value_t const& b)
+        {
+            return root_finding::brent (slope, a, b);
+        };
+            constexpr auto
+        step = 1.5;
+        // From 1200 kg/m3, 100 steps reach 4.8e20 and 3e-15 kg/m3.
+            constexpr auto
+        max_steps = 100;
+            auto
+        near = value_t { 1200 };
+        if (not (slope (near) > 0))
+        {
+            throw no_liquid_root_e {};
+        }
+        if (f (near) < 0)
+        {
+            for (auto i = 0; i < max_steps; ++i)
+            {
+                    auto const
+                far = near * step;
+                if (not (slope (far) > 0))
+                {
+                        auto const
+                    maximum = branch_end (near, far);
+                    if (not (f (maximum) > 0))
+                    {
+                        throw no_liquid_root_e {};
+                    }
+                    return liquid_bracket_t <value_t> { near, maximum, count };
+                }
+                if (not (f (far) < 0))
+                {
+                    return liquid_bracket_t <value_t> { near, far, count };
+                }
+                near = far;
+            }
+        }
+        else
+        {
+            for (auto i = 0; i < max_steps; ++i)
+            {
+                    auto const
+                far = near / step;
+                if (not (slope (far) > 0))
+                {
+                        auto const
+                    minimum = branch_end (far, near);
+                    if (not (f (minimum) < 0))
+                    {
+                        throw no_liquid_root_e {};
+                    }
+                    return liquid_bracket_t <value_t> { minimum, near, count };
+                }
+                if (not (f (far) > 0))
+                {
+                    return liquid_bracket_t <value_t> { far, near, count };
+                }
+                near = far;
+            }
+        }
+        throw no_liquid_root_e {};
+    }
+} // namespace detail
+
+    template <info_tag_t InfoTag = info::tag::none>
+    auto
+density_pt (
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
+    , root_finding::brent_options_t <
+          decltype (pressure * temperature * 1.)
+        , decltype (pressure * temperature * 1.)
+      > const& options = {}
+    , info_t <InfoTag> info = info::none
+){
+        using
+    value_t = decltype (pressure * temperature * 1.);
+        auto const
+    bracket = detail::liquid_bracket_pt (pressure, temperature);
+        auto
+    r = root_finding::brent (
+          [&] (value_t const& density)
+          {
+            return pressure_dt (density, temperature) - pressure;
+          }
+        , bracket.low
+        , bracket.high
+        , options
+        , info
+    );
+    if constexpr (InfoTag == info::tag::evaluations)
+    {
+        r.second.evaluation_count += bracket.evaluation_count;
+    }
+    return r;
+}
+    template <info_tag_t InfoTag>
+    auto
+density_pt (
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
+    , info_t <InfoTag> info
+){
+    return density_pt (pressure, temperature, {}, info);
+}
+
+// The options and the info are those of the density.
+    template <info_tag_t InfoTag = info::tag::none>
+    auto
+molar_volume_pt (
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
+    , root_finding::brent_options_t <
+          decltype (pressure * temperature * 1.)
+        , decltype (pressure * temperature * 1.)
+      > const& options = {}
+    , info_t <InfoTag> info = info::none
+){
+        auto
+    r = density_pt (pressure, temperature, options, info);
+    if constexpr (InfoTag == info::tag::none)
+    {
+        return molar_mass * 1e-3 / r;
+    }
+    else
+    {
+        r.first = molar_mass * 1e-3 / r.first;
+        return r;
+    }
+}
+    template <info_tag_t InfoTag>
+    auto
+molar_volume_pt (
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
+    , info_t <InfoTag> info
+){
+    return molar_volume_pt (pressure, temperature, {}, info);
 }
 } // namespace calculisto::thermodynamics::eos::water::zhang_2005

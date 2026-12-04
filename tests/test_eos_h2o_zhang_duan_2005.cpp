@@ -2,6 +2,8 @@
     using doctest::Approx;
 #include "test_tools.hpp"
 #include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
+#include <cmath>
+#include <limits>
 #include <vector>
     using namespace calculisto::thermodynamics::eos::water::zhang_2005;
 #include <calculisto/finite_difference/finite_difference.hpp>
@@ -309,8 +311,6 @@ zhang_duan_2005_noexcept_test
             , 300.
         )
     ));
-    static_assert (noexcept (m::initial_density_pt (1e5, 300.)));
-    static_assert (noexcept (m::initial_molar_volume_pt (1e5, 300.)));
     static_assert (not noexcept (m::density_pt (1e5, 300.)));
     static_assert (not noexcept (m::molar_volume_pt (1e5, 300.)));
 } // namespace zhang_duan_2005_noexcept_test
@@ -436,60 +436,11 @@ zhang_duan_2005_argument_types_test
             , x
           )
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          double
-        , m::initial_density_pt (x, x)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          float
-        , m::initial_density_pt (x, x)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          long double
-        , m::initial_density_pt (x, x)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
-          int
-        , m::initial_density_pt (x, 1.)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
-          int
-        , m::initial_density_pt (1., x)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          double
-        , m::initial_molar_volume_pt (x, x)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          float
-        , m::initial_molar_volume_pt (x, x)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          long double
-        , m::initial_molar_volume_pt (x, x)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
-          int
-        , m::initial_molar_volume_pt (x, 1.)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
-          int
-        , m::initial_molar_volume_pt (1., x)
-    ));
     static_assert (CALCULISTO_HKF_ACCEPTS (double, m::density_pt (x, x)));
     static_assert (CALCULISTO_HKF_ACCEPTS (float, m::density_pt (x, x)));
     static_assert (CALCULISTO_HKF_ACCEPTS (long double, m::density_pt (x, x)));
     static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (x, 1.)));
     static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (1., x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, m::density_pt (x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (float, m::density_pt (x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          long double
-        , m::density_pt (x, x, x)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (x, 1., 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (1., x, 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (1., 1., x)));
     static_assert (CALCULISTO_HKF_ACCEPTS (double, m::molar_volume_pt (x, x)));
     static_assert (CALCULISTO_HKF_ACCEPTS (float, m::molar_volume_pt (x, x)));
     static_assert (CALCULISTO_HKF_ACCEPTS (
@@ -504,53 +455,53 @@ zhang_duan_2005_argument_types_test
           int
         , m::molar_volume_pt (1., x)
     ));
+    // The options and the info of Brent's method.
     static_assert (CALCULISTO_HKF_ACCEPTS (
           double
-        , m::molar_volume_pt (x, x, x)
+        , m::density_pt (x, x, m::info::evaluations)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::density_pt (
+              x
+            , x
+            , calculisto::root_finding::brent_options_t <
+                  long double
+                , long double
+              > {}
+            , m::info::convergence
+          )
     ));
     static_assert (CALCULISTO_HKF_ACCEPTS (
           float
-        , m::molar_volume_pt (x, x, x)
+        , m::molar_volume_pt (x, x, m::info::evaluations)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          long double
-        , m::molar_volume_pt (x, x, x)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
-          int
-        , m::molar_volume_pt (x, 1., 1.)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
-          int
-        , m::molar_volume_pt (1., x, 1.)
-    ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
-          int
-        , m::molar_volume_pt (1., 1., x)
-    ));
-    // Mixed types: the guess is converted to the type of the computation.
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          long double
-        , m::molar_volume_pt (x, x, 1e-5)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          long double
-        , m::density_pt (x, x, 1e3)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
-          double
-        , m::molar_volume_pt (x, x, 1e-5f)
-    ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, m::density_pt (x, x, 1e3f)));
 } // namespace zhang_duan_2005_argument_types_test
 
 TEST_CASE("zhang_duan_2005")
 {
         using namespace calculisto::thermodynamics::eos::water::zhang_2005::detail;
+    // The function whose root is the reduced density, at P in bar, for the
+    // finite differences of its derivatives.
+        auto const
+    F_density_dr_tr_p = [] (
+          auto const& reduced_density
+        , auto const& reduced_temperature
+        , auto const& pressure_in_bar
+    ){
+        return
+              z_dr_tr (reduced_density, reduced_temperature)
+            * molar_gas_constant
+            * critical_temperature
+            / reduced_temperature
+            * reduced_density
+            * critical_density
+            - pressure_in_bar
+            * molar_mass
+        ;
+    };
     for (const auto [temperature, pressure, molar_volume, delta_V]: table_6)
     {
-            const auto
-        reduced_molar_volume = molar_volume / critical_molar_volume;
             const auto
         density_is_g_per_cm3 = molar_mass / molar_volume;
             const auto
@@ -562,24 +513,6 @@ TEST_CASE("zhang_duan_2005")
             const auto
         reduced_temperature = critical_temperature / temperature;
         INFO("T= ", temperature, " K, P= ", pressure, " MPa, expected D= ", expected_density, " kg/m3");
-        CHECK(
-            d_z_d_tr_vr_tr ( reduced_molar_volume, reduced_temperature)
-            == Approx { central_finite_difference <1> (
-                z_vr_tr <double, double>
-                , 1e-6
-                , reduced_molar_volume
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d_z_d_vr_vr_tr ( reduced_molar_volume, reduced_temperature)
-            == Approx { central_finite_difference <0> (
-                z_vr_tr <double, double>
-                , 1e-6
-                , reduced_molar_volume
-                , reduced_temperature
-            ) }
-        );
         CHECK(
             d_z_d_tr_dr_tr ( reduced_density, reduced_temperature)
             == Approx { central_finite_difference <1> (
@@ -623,37 +556,6 @@ TEST_CASE("zhang_duan_2005")
                 , 1e-6
                 , reduced_density
                 , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d_F_molar_volume_d_tr_vr_tr (reduced_molar_volume, reduced_temperature)
-            == Approx { central_finite_difference (
-                [=](auto Tr)
-                {
-                    return F_molar_volume_vr_tr_p (
-                        reduced_molar_volume
-                        , Tr
-                        , pressure_in_bar
-                    );
-                }
-                , 1e-6
-                , reduced_temperature
-
-            ) }
-        );
-        CHECK(
-            d_F_molar_volume_d_vr_vr_tr (reduced_molar_volume, reduced_temperature)
-            == Approx { central_finite_difference (
-                [=](auto Vr)
-                {
-                    return F_molar_volume_vr_tr_p (
-                        Vr
-                        , reduced_temperature
-                        , pressure_in_bar
-                    );
-                }
-                , 1e-6
-                , reduced_molar_volume
             ) }
         );
         CHECK(
@@ -726,13 +628,11 @@ TEST_CASE("zhang_duan_2005")
             [density, info] = density_pt (
                   pressure * 1e6 // S.I.
                 , temperature
-                , 1800.
                 , info::convergence
             );
             CHECK(info.converged == true);
             CHECK(info.function_threw == false);
-            CHECK(info.derivative_threw == false);
-            CHECK(info.zero_derivative == false);
+            CHECK(info.no_sign_change == false);
             CHECK(
                 density 
                 == 
@@ -794,5 +694,106 @@ TEST_CASE("zhang_duan_2005")
             ) }
         );
     }
+}
+// The density is found on the liquid branch of the isotherm: before, Newton's
+// method from 1800 kg/m3 found a root beyond the maximum of the branch at low
+// temperatures, where the pressure decreases with the density (e.g. 1784
+// kg/m3 at 273.15 K and 100 MPa).
+TEST_CASE("zhang_duan_2005 liquid branch")
+{
+        using
+    limits = std::numeric_limits <double>;
+    // Densities found by bisection between the minimum of the loop and the
+    // maximum of the branch, located by scanning the isotherm (sandbox).
+        struct
+    reference_t
+    {
+            double
+          temperature
+        , pressure
+        , density
+        ;
+    };
+    for (auto const [temperature, pressure, expected]: {
+          reference_t { 273.15, 1e8, 1041.7922873561006 }
+        , reference_t { 273.15, 2e9, 1420.3777950343635 }
+        , reference_t { 323.15, 1e9, 1221.7519160108172 }
+        , reference_t { 323.15, 4e9, 1572.9267852355933 }
+        , reference_t { 373.15, 7.9e9, 1855.2799869726944 }
+    }){
+            auto const
+        density = density_pt (pressure, temperature);
+            auto const
+        slope = 1 / d_density_d_pressure_at_temperature_dt (
+              density
+            , temperature
+        );
+        // Within the noise of the pressure (measured: 5 epsilons of
+        // density + pressure / slope at most in the range of the model).
+        CHECK (
+               std::fabs (density - expected)
+            <= 16 * limits::epsilon () * (density + pressure / slope)
+        );
+        CHECK (
+               molar_volume_pt (pressure, temperature)
+            == molar_mass * 1e-3 / density
+        );
+    }
+    // In the range of the model, either the density is a root where the
+    // pressure rises with the density, or the branch doesn't reach the
+    // pressure (measured: 5 epsilons at most, on 39,266 states).
+    for (auto temperature = 273.15; temperature <= 2000.; temperature += 25.)
+    {
+        for (auto exponent = 8.; exponent <= 10.3; exponent += 0.1)
+        {
+                auto const
+            pressure = std::pow (10., exponent);
+            try
+            {
+                    auto const
+                density = density_pt (pressure, temperature);
+                    auto const
+                slope = 1 / d_density_d_pressure_at_temperature_dt (
+                      density
+                    , temperature
+                );
+                CHECK (slope > 0);
+                CHECK (
+                       std::fabs (pressure_dt (density, temperature) - pressure)
+                    <= 16 * limits::epsilon () * (density * slope + pressure)
+                );
+            }
+            catch (no_liquid_root_e const&)
+            {
+                // Above the maximum of the branch, at low temperatures.
+                CHECK (temperature < 500.);
+            }
+        }
+    }
+    // Above the maximum of the branch at 273.15 K (2.5 GPa), and below the
+    // minimum of the loop at 650 K, where only a vapour exists.
+    CHECK_THROWS_AS (density_pt (3.2e9, 273.15), no_liquid_root_e);
+    CHECK_THROWS_AS (density_pt (2e10, 273.15), no_liquid_root_e);
+    CHECK_THROWS_AS (density_pt (1e6, 650.), no_liquid_root_e);
+    CHECK_THROWS_AS (molar_volume_pt (3.2e9, 273.15), no_liquid_root_e);
+    // The info counts the evaluations of the bracketing too: those of
+    // Brent's method on the bracket, plus those that found it.
+        auto const
+    [density, info] = density_pt (1e8, 273.15, info::evaluations);
+        auto const
+    bracket = detail::liquid_bracket_pt (1e8, 273.15);
+        auto const
+    [same_density, brent_info] = calculisto::root_finding::brent (
+          [] (double d) { return pressure_dt (d, 273.15) - 1e8; }
+        , bracket.low
+        , bracket.high
+        , {}
+        , info::evaluations
+    );
+    CHECK (same_density == density);
+    CHECK (
+           info.evaluation_count
+        == brent_info.evaluation_count + bracket.evaluation_count
+    );
 }
 // vim: foldmethod=marker
