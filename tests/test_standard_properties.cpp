@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
+#include "test_tools.hpp"
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
 #include <calculisto/hkf/eos_h2o_iapws.hpp>
@@ -83,6 +84,143 @@ standard_properties_noexcept_test
         )
     ));
 } // namespace standard_properties_noexcept_test
+
+// The functions take floating-point arguments only, and the water
+// properties of properties_h2o_t.
+    namespace
+standard_properties_argument_types_test
+{
+        namespace
+    hkf = calculisto::thermodynamics::hkf;
+        using
+    h2o_t = hkf::properties_h2o_t <double>;
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , hkf::g_and_derivatives (x, x, x, x, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , hkf::g_and_derivatives (x, x, x, x, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , hkf::g_and_derivatives (x, x, x, x, x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::g_and_derivatives (x, 1., 1., 1., 1., 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::g_and_derivatives (1., x, 1., 1., 1., 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::g_and_derivatives (1., 1., x, 1., 1., 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::g_and_derivatives (1., 1., 1., x, 1., 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::g_and_derivatives (1., 1., 1., 1., x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::g_and_derivatives (1., 1., 1., 1., 1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , hkf::compute_properties (hkf::data_mineral_t {}, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , hkf::compute_properties (hkf::data_mineral_t {}, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , hkf::compute_properties (hkf::data_mineral_t {}, x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::compute_properties (hkf::data_mineral_t {}, x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::compute_properties (hkf::data_mineral_t {}, 1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , hkf::compute_properties (hkf::data_gas_t {}, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , hkf::compute_properties (hkf::data_gas_t {}, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , hkf::compute_properties (hkf::data_gas_t {}, x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::compute_properties (hkf::data_gas_t {}, x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::compute_properties (hkf::data_gas_t {}, 1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , hkf::compute_properties (hkf::data_aqueous_species_t {}, x, x, h2o_t {})
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , hkf::compute_properties (hkf::data_aqueous_species_t {}, x, x, h2o_t {})
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , hkf::compute_properties (hkf::data_aqueous_species_t {}, x, x, h2o_t {})
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::compute_properties (hkf::data_aqueous_species_t {}, x, 1., h2o_t {})
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , hkf::compute_properties (hkf::data_aqueous_species_t {}, 1., x, h2o_t {})
+    ));
+    // Water properties of another type, even with the same members.
+        struct
+    other_h2o_t
+        : h2o_t
+    {};
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          h2o_t
+        , hkf::born_coefficient_and_derivatives (hkf::data_aqueous_species_t {}, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          double
+        , hkf::born_coefficient_and_derivatives (hkf::data_aqueous_species_t {}, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          double
+        , hkf::compute_properties (hkf::data_aqueous_species_t {}, 1., 1., x)
+    ));
+        template <class T>
+        concept
+    accepts_number = requires
+    {
+        typename hkf::molal_properties_t <T>;
+        typename hkf::properties_h2o_t <T>;
+        typename hkf::equation_of_state_h2o_t <T>;
+        typename hkf::reaction_properties_t <T>;
+    };
+    static_assert (accepts_number <double>);
+    static_assert (accepts_number <float>);
+    static_assert (accepts_number <long double>);
+    static_assert (not accepts_number <int>);
+} // namespace standard_properties_argument_types_test
 
 TEST_CASE("standard volume of aqueous species is dG/dP")
 {

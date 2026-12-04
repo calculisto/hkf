@@ -1,4 +1,5 @@
 #pragma once
+#include <concepts>
 #include <calculisto/root_finding/root_finding.hpp>
 #include <cmath>
 
@@ -424,22 +425,28 @@ d_F_molar_volume_d_vr_vr_tr (
 
     constexpr auto
 initial_molar_volume_pt (
-      [[maybe_unused]] auto const& pressure
-    , [[maybe_unused]] auto const& temperature
+      [[maybe_unused]] std::floating_point auto const& pressure
+    , [[maybe_unused]] std::floating_point auto const& temperature
 ) noexcept
 {
+        using
+    value_t = decltype (pressure * temperature * 1.);
     // This value has been tuned so that we pass the Sverjensky, 2014 tests.
-    return 10. * 1e-6;
+    return value_t { 10. * 1e-6 };
 }
 
     template <info_tag_t InfoTag = info::tag::none>
     auto
 molar_volume_pt (
-      auto const& pressure
-    , auto const& temperature
-    , auto const& molar_volume_initial_guess
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& molar_volume_initial_guess
     , info_t <InfoTag> info = info::none
 ){
+        using
+    value_t = decltype (
+        pressure * temperature * molar_volume_initial_guess * 1.
+    );
         const auto
     pressure_in_bar = pressure / 1e5;
         const auto
@@ -463,7 +470,7 @@ molar_volume_pt (
             )
             ;
           }
-        , molar_volume_initial_guess * 1e6 / critical_molar_volume
+        , value_t { molar_volume_initial_guess * 1e6 / critical_molar_volume }
         , {}
         , info
     );
@@ -481,8 +488,8 @@ molar_volume_pt (
     template <info_tag_t InfoTag>
     auto
 molar_volume_pt (
-      auto const& pressure
-    , auto const& temperature
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
     , info_t <InfoTag> info
 ){
     return molar_volume_pt (
@@ -494,8 +501,8 @@ molar_volume_pt (
 }
     auto
 molar_volume_pt (
-      auto const& pressure
-    , auto const& temperature
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
 ){
     return molar_volume_pt (
           pressure
@@ -630,17 +637,21 @@ d2_F_density_d_dr2_dr_tr (
     template <info_tag_t InfoTag = info::tag::none>
     auto
 density_pt (
-      auto const& pressure
-    , auto const& temperature
-    , auto const& density_initial_guess
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& density_initial_guess
     , info_t <InfoTag> info = info::none
 ){
+        using
+    value_t = decltype (pressure * temperature * density_initial_guess * 1.);
         const auto
     pressure_in_bar = pressure * 1e-5;
         const auto
     reduced_temperature = critical_temperature / temperature;
         const auto
-    reduced_density_initial_guess = density_initial_guess * 1e-3 / critical_density;
+    reduced_density_initial_guess = value_t {
+        density_initial_guess * 1e-3 / critical_density
+    };
         auto
     r = root_finding::newton (
           [=](auto reduced_density)
@@ -674,17 +685,19 @@ density_pt (
 }
     constexpr auto
 initial_density_pt (
-      const auto& pressure [[maybe_unused]]
-    , const auto& temperature [[maybe_unused]]
+      std::floating_point auto const& pressure [[maybe_unused]]
+    , std::floating_point auto const& temperature [[maybe_unused]]
 ) noexcept
 {
-    return static_cast <decltype (pressure)> (1800.);
+        using
+    value_t = decltype (pressure * temperature * 1.);
+    return value_t { 1800. };
 }
     template <info_tag_t InfoTag>
     auto
 density_pt (
-      auto const& pressure
-    , auto const& temperature
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
     , info_t <InfoTag> info
 ){
     return density_pt (
@@ -696,8 +709,8 @@ density_pt (
 }
     auto
 density_pt (
-      auto const& pressure
-    , auto const& temperature
+      std::floating_point auto const& pressure
+    , std::floating_point auto const& temperature
 ){
     return density_pt (
           pressure
@@ -707,8 +720,8 @@ density_pt (
 }
     auto
 d_density_d_pressure_at_temperature_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         auto const
@@ -726,8 +739,8 @@ d_density_d_pressure_at_temperature_dt (
 }
     auto
 d_density_d_temperature_at_pressure_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         auto const
@@ -750,8 +763,8 @@ d_density_d_temperature_at_pressure_dt (
 }
     auto
 d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         using std::pow;
@@ -782,8 +795,8 @@ d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
 }
     auto
 d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         auto const
@@ -804,7 +817,7 @@ d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
 }
 
     auto
-pressure_dt (auto const& density, auto const& temperature) noexcept
+pressure_dt (std::floating_point auto const& density, std::floating_point auto const& temperature) noexcept
 {
         auto const
     reduced_density = density * 1e-3 / critical_density;

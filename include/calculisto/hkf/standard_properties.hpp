@@ -1,10 +1,12 @@
 #pragma once
+#include <concepts>
 #include "database.hpp"
 #include <string>
 #include <vector>
 #include <cmath>
 #include <cstddef>
 #include <ranges>
+#include <tuple>
 
 // Equations and tables numbers refer to the paper:
 
@@ -303,23 +305,32 @@ detail // {{{
     }
 } // }}} namespace detail
 
+    template <std::floating_point Number>
+    struct
+properties_h2o_t;
+
 // Born coefficient omega of an aqueous species and its derivatives, as in
 // SUPCRT92's omeg92 (Johnson et al., 1992, eqs. 55, 56, 63-65): the tuple
 // (omega, d omega / d P at T, d omega / d T at P, d2 omega / d T2 at P), in
 // the units of the database (cal/mol) per bar and per K. h2o_properties gives
 // HKF's g function of the water and its derivatives (properties_h2o_t).
 // omega is constant for the neutral species and H+.
+    template <std::floating_point Number>
     const auto
 born_coefficient_and_derivatives (
       data_aqueous_species_t const& data
-    , auto const& h2o_properties
+    , properties_h2o_t <Number> const& h2o_properties
 ) noexcept
 {
         using std::fabs, std::pow;
+        using
+    value_t = decltype (Number {} * 1.);
+        using
+    result_t = std::tuple <value_t, value_t, value_t, value_t>;
     if (data.charge == 0 or data.name == "H+")
     {
-        return std::tuple {
-            data.omega
+        return result_t {
+              data.omega
             , 0.
             , 0.
             , 0.
@@ -363,7 +374,7 @@ born_coefficient_and_derivatives (
         ) * h2o_properties.d2_hkf_g_d_temperature2_at_pressure
     ;
           
-    return std::tuple {
+    return result_t {
           omega
         , domegadp
         , domegadt
@@ -375,20 +386,27 @@ born_coefficient_and_derivatives (
 // WARNING: Input: in S.I. units, output in HKF units (bar, cal, etc.)
     auto
 g_and_derivatives (
-      const auto& temperature
-    , auto const& density
-    , auto const& pressure
-    , auto const& d_density_d_pressure_at_temperature
-    , auto const& d_density_d_temperature_at_pressure
-    , auto const& d2_density_d_temperature2_at_pressure
+      std::floating_point auto const& temperature
+    , std::floating_point auto const& density
+    , std::floating_point auto const& pressure
+    , std::floating_point auto const& d_density_d_pressure_at_temperature
+    , std::floating_point auto const& d_density_d_temperature_at_pressure
+    , std::floating_point auto const& d2_density_d_temperature2_at_pressure
 ) noexcept
 {
-    if (density >= 1000) return std::tuple {
-          0.
-        , 0.
-        , 0.
-        , 0.
-    };
+        using
+    value_t = decltype (
+          temperature
+        * density
+        * pressure
+        * d_density_d_pressure_at_temperature
+        * d_density_d_temperature_at_pressure
+        * d2_density_d_temperature2_at_pressure
+        * 1.
+    );
+        using
+    result_t = std::tuple <value_t, value_t, value_t, value_t>;
+    if (density >= 1000) return result_t {};
         const auto 
     T_in_C = temperature - 273.15;
         auto const 
@@ -402,7 +420,7 @@ g_and_derivatives (
         auto const
     dDdTT = d2_density_d_temperature2_at_pressure * 1e-3;
 
-    return std::tuple {
+    return result_t {
           detail::g      (T_in_C, D_in_g_per_cm3, P_in_bar)
         , detail::d_g_d_p  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdP)
         , detail::d_g_d_t  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdT)
@@ -410,7 +428,7 @@ g_and_derivatives (
     };
 }
 
-    template <class Number>
+    template <std::floating_point Number>
     struct
 molal_properties_t
 {
@@ -445,7 +463,7 @@ molal_properties_t
 };
 
 
-    template <class Number>
+    template <std::floating_point Number>
     struct
 properties_h2o_t 
 {
@@ -472,12 +490,12 @@ properties_h2o_t
     // Johnson-Norton dielectric constant), for water properties built by hand
     // from SUPCRT92's.
         Number
-    born_z_ref = -0.1278034682e-1;
+    born_z_ref = static_cast <Number> (-0.1278034682e-1);
         Number
-    born_y_ref = -0.5798650444e-4;
+    born_y_ref = static_cast <Number> (-0.5798650444e-4);
 };
 
-    template <class Number>
+    template <std::floating_point Number>
     class
 equation_of_state_h2o_t
 {
@@ -497,9 +515,11 @@ P_ref_in_bar = 1.; // bar
 // Thermodynamic properties of minerals
 // Eqs. 77-81
     auto
-compute_properties (data_mineral_t const& data, auto const& T, auto const& P) noexcept
+compute_properties (data_mineral_t const& data, std::floating_point auto const& T, std::floating_point auto const& P) noexcept
 {
         using std::log;
+        using
+    value_t = decltype (T * P * 1.);
     // As SUPCRT92's minspc and its subroutines (reac92d.f): getphr, getCpr,
     // Cptrms, Vterms, pttrms and quartz. Tmax (stored after the transition
     // temperatures, in T[ntran]) only limits the validity of the heat
@@ -533,9 +553,9 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P) no
         if (T > data.T[i]) ++Cp_region;
     }
         auto
-    int_Cp_dT = 0. * T;
+    int_Cp_dT = value_t {};
         auto
-    int_Cp_dlnT = 0. * T;
+    int_Cp_dlnT = value_t {};
     for (std::size_t i = 0; i < Cp_region; ++i)
     {
             const auto
@@ -556,7 +576,7 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P) no
     // Vterms: volume of the phase region, and its pressure integral, across
     // the phase boundaries when they depend on pressure.
         auto
-    V = data.V;
+    V = value_t { data.V };
     for (std::size_t i = 0; i < phase_region - 1; ++i)
     {
         V += data.DVt[i];
@@ -622,11 +642,11 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P) no
     // the phase stable at P_r and T, is the code's V_{P_r,T_r} (P - P_r) +
     // sum DV_t (P_t,T - P_r).
         auto
-    S_transitions = 0. * T;
+    S_transitions = value_t {};
         auto
-    H_transitions = 0. * T;
+    H_transitions = value_t {};
         auto
-    G_transitions = 0. * T;
+    G_transitions = value_t {};
     for (std::size_t i = 0; i < phase_region - 1; ++i)
     {
         S_transitions += data.DHt[i] / data.T[i];
@@ -670,7 +690,7 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P) no
             const auto
         phase = (T <= Ttran || P_in_bar >= P_ref_in_bar + k * (T - data.T[0])) ? 1 : 2;
             const auto
-        [ P_star, S_star ] = [&]()
+        [ P_star, S_star ] = [&] () -> std::tuple <value_t, value_t>
         {
             if (T <= data.T[0])
             {
@@ -724,7 +744,7 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P) no
         H = H + GVterm + T * SVterm;
     }
     // Back to SI
-    return molal_properties_t { 
+    return molal_properties_t <value_t> {
           V * 1e-6
         , Cp * joule_per_calorie
         , S * joule_per_calorie
@@ -736,8 +756,10 @@ compute_properties (data_mineral_t const& data, auto const& T, auto const& P) no
 // Thermodynamic properties of gases
 // Same as for minerals except no phase transition
     auto
-compute_properties (data_gas_t const& data, auto const& T, auto const& P) noexcept
+compute_properties (data_gas_t const& data, std::floating_point auto const& T, std::floating_point auto const& P) noexcept
 {
+        using
+    value_t = decltype (T * P * 1.);
         const auto
     P_in_bar = P * 1e-5;
         const auto
@@ -771,7 +793,7 @@ compute_properties (data_gas_t const& data, auto const& T, auto const& P) noexce
         , data.c
     );
     // Back to SI
-    return molal_properties_t { 
+    return molal_properties_t <value_t> {
           V  * 1e-6
         , Cp * joule_per_calorie
         , S  * joule_per_calorie
@@ -781,15 +803,18 @@ compute_properties (data_gas_t const& data, auto const& T, auto const& P) noexce
 }
 
 // Thermodynamic properties of aqueous species
+    template <std::floating_point Number>
     auto
 compute_properties (
       data_aqueous_species_t const& data
-    , auto const& T
-    , auto const& P
-    , auto const& h2o_properties
+    , std::floating_point auto const& T
+    , std::floating_point auto const& P
+    , properties_h2o_t <Number> const& h2o_properties
 ) noexcept
 {
         using std::log, std::pow;
+        using
+    value_t = decltype (T * P * Number {} * 1.);
         const auto
     P_in_bar = P * 1e-5;
     // V, eq. 45
@@ -913,7 +938,7 @@ compute_properties (
         + data.omega * Y_at_Pr_Tr * (T - T_ref)
     ;
     // Back to SI
-    return molal_properties_t { 
+    return molal_properties_t <value_t> {
           V * 1e-6
         , Cp * joule_per_calorie
         , S * joule_per_calorie
@@ -958,7 +983,7 @@ reaction_data_t
     aqueous_species;
 };
 
-    template <class Number>
+    template <std::floating_point Number>
     struct
 reaction_properties_t
 {
@@ -1002,13 +1027,13 @@ get_reaction_data (
     return r;
 }
 
-    template <class Number>
+    template <std::floating_point Number>
     auto
 compute_properties (
       reaction_t const& reaction
     , reaction_data_t const& reaction_data
-    , auto const& T
-    , auto const& P
+    , std::floating_point auto const& T
+    , std::floating_point auto const& P
     , equation_of_state_h2o_t <Number> const& eos_h2o
 ){
         using std::views::zip;

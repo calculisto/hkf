@@ -1,4 +1,5 @@
 #pragma once
+#include <concepts>
 #include <cmath>
 
 // Dielectric constant of water and steam of Uematsu and Franck (1980), the
@@ -128,7 +129,7 @@ detail
 } // namespace detail                        
 
     auto
-dielectric_constant_dt (const auto& density, const auto& temperature) noexcept
+dielectric_constant_dt (std::floating_point auto const& density, std::floating_point auto const& temperature) noexcept
 {
         using std::pow;
         using namespace detail;
@@ -146,8 +147,8 @@ dielectric_constant_dt (const auto& density, const auto& temperature) noexcept
 }
     auto
 d_dielectric_constant_d_density_at_temperature_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         using std::pow;
@@ -165,8 +166,8 @@ d_dielectric_constant_d_density_at_temperature_dt (
 }
     auto
 d2_dielectric_constant_d_density2_at_temperature_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         using std::pow;
@@ -183,8 +184,8 @@ d2_dielectric_constant_d_density2_at_temperature_dt (
 }
     auto
 d_dielectric_constant_d_temperature_at_density_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         using std::pow;
@@ -202,8 +203,8 @@ d_dielectric_constant_d_temperature_at_density_dt (
 }
     auto
 d2_dielectric_constant_d_temperature2_at_density_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         using std::pow;
@@ -221,8 +222,8 @@ d2_dielectric_constant_d_temperature2_at_density_dt (
 }
     auto
 d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
-      auto const& density
-    , auto const& temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
 ) noexcept
 {
         using std::pow;
@@ -240,9 +241,9 @@ d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
 }
     auto
 d_dielectric_constant_d_pressure_at_temperature_dt (
-      auto const& density
-    , auto const& temperature
-    , auto const& d_density_d_pressure_at_temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& d_density_d_pressure_at_temperature
 ) noexcept
 {
     return 
@@ -252,9 +253,9 @@ d_dielectric_constant_d_pressure_at_temperature_dt (
 
     auto
 d_dielectric_constant_d_temperature_at_pressure_dt (
-      const auto& density
-    , const auto& temperature
-    , const auto& d_density_d_temperature_at_pressure
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& d_density_d_temperature_at_pressure
 ) noexcept
 {
     return 
@@ -265,11 +266,11 @@ d_dielectric_constant_d_temperature_at_pressure_dt (
 }
     auto
 d2_dielectric_constant_d_temperature2_at_pressure_dt (
-      auto const& density
-    , auto const& temperature
-    , auto const& d_density_d_temperature_at_pressure
-    , auto const& d_density_d_temperature_at_pressure_d_temperature_at_density
-    , auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
+      std::floating_point auto const& density
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& d_density_d_temperature_at_pressure
+    , std::floating_point auto const& d_density_d_temperature_at_pressure_d_temperature_at_density
+    , std::floating_point auto const& d_density_d_temperature_at_pressure_d_density_at_temperature
 ) noexcept
 {
         using std::pow;

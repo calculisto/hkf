@@ -71,6 +71,89 @@ iapws_eos_noexcept_test
     static_assert (not std::is_nothrow_default_constructible_v <eos_t>);
 } // namespace iapws_eos_noexcept_test
 
+// The equation of state takes floating-point numbers only.
+    template <class T>
+    concept
+iapws_eos_accepts = requires
+{
+    typename calculisto::thermodynamics::hkf::iapws_eos_t <T>;
+};
+static_assert (iapws_eos_accepts <double>);
+static_assert (iapws_eos_accepts <float>);
+static_assert (iapws_eos_accepts <long double>);
+static_assert (not iapws_eos_accepts <int>);
+
+// A float equation of state computes in double, as the coefficients are
+// doubles, and stores the results in float: at a temperature and a pressure
+// that are floats, they are those of the double one, rounded.
+TEST_CASE("iapws_eos_t <float> rounds the results of iapws_eos_t <double>")
+{
+        const auto
+    eos_f = iapws_eos_t <float> {};
+        const auto
+    eos_d = iapws_eos_t <double> {};
+        const auto
+    rounded = [] (double x) { return static_cast <float> (x); };
+    for (auto [T, P]: {
+          std::pair { 300.f, 1e5f }
+        , std::pair { 400.f, 1e7f }
+        , std::pair { 600.f, 5e7f }
+        , std::pair { 800.f, 2e8f }
+    })
+    {
+        CAPTURE (T);
+        CAPTURE (P);
+            const auto
+        f = eos_f.compute_properties_tp (T, P);
+            const auto
+        d = eos_d.compute_properties_tp (double { T }, double { P });
+        CHECK (
+            f.molal_properties.volume
+            == rounded (d.molal_properties.volume)
+        );
+        CHECK (
+            f.molal_properties.isobaric_heat_capacity
+            == rounded (d.molal_properties.isobaric_heat_capacity)
+        );
+        CHECK (
+            f.molal_properties.entropy
+            == rounded (d.molal_properties.entropy)
+        );
+        CHECK (
+            f.molal_properties.enthalpy
+            == rounded (d.molal_properties.enthalpy)
+        );
+        CHECK (
+            f.molal_properties.gibbs_energy
+            == rounded (d.molal_properties.gibbs_energy)
+        );
+        CHECK (f.density == rounded (d.density));
+        CHECK (f.born_q == rounded (d.born_q));
+        CHECK (f.born_z == rounded (d.born_z));
+        CHECK (f.born_y == rounded (d.born_y));
+        CHECK (f.born_x == rounded (d.born_x));
+        CHECK (
+            f.d_density_d_pressure_at_temperature
+            == rounded (d.d_density_d_pressure_at_temperature)
+        );
+        CHECK (f.hkf_g == rounded (d.hkf_g));
+        CHECK (
+            f.d_hkf_g_d_pressure_at_temperature
+            == rounded (d.d_hkf_g_d_pressure_at_temperature)
+        );
+        CHECK (
+            f.d_hkf_g_d_temperature_at_pressure
+            == rounded (d.d_hkf_g_d_temperature_at_pressure)
+        );
+        CHECK (
+            f.d2_hkf_g_d_temperature2_at_pressure
+            == rounded (d.d2_hkf_g_d_temperature2_at_pressure)
+        );
+        CHECK (f.born_z_ref == rounded (d.born_z_ref));
+        CHECK (f.born_y_ref == rounded (d.born_y_ref));
+    }
+}
+
 TEST_CASE("compute_properties_dt agrees with compute_properties_tp in the stable domain")
 {
     for (const auto T: { 273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15 }) // K

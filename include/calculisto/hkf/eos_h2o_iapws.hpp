@@ -1,4 +1,5 @@
 #pragma once
+#include <concepts>
 #include "standard_properties.hpp"
 #include "born.hpp"
 #include "dielectric_constant_sverjensky_2014.hpp"
@@ -27,7 +28,7 @@ dielectric_model_t
     , uematsu_franck_1980 // Uematsu and Franck, 1980
 };
 
-    template <class Number>
+    template <std::floating_point Number>
     class
 iapws_eos_t
     : public equation_of_state_h2o_t <Number>
@@ -40,7 +41,10 @@ public:
         // Born functions at T_ref, P_ref with this dielectric model, for the
         // reference terms of the aqueous species (see properties_h2o_t).
             const auto
-        ref = compute_properties_tp (Number { T_ref }, Number { P_ref });
+        ref = properties (
+              iapws::r6_inverse::density_pt (value_t { P_ref }, value_t { T_ref })
+            , value_t { T_ref }
+        );
         born_z_ref_ = ref.born_z;
         born_y_ref_ = ref.born_y;
     }
@@ -60,7 +64,7 @@ public:
         properties_h2o_t <Number>
     compute_properties_tp (Number const& T, Number const& P) const override
     {
-        return compute_properties_dt (iapws::r6_inverse::density_pt (P, T), T);
+        return properties (iapws::r6_inverse::density_pt (P, T), T);
     }
 
     // Properties at density D (kg/m3) and temperature T (K). The pressure is
@@ -68,6 +72,18 @@ public:
     // is made, so metastable states are accepted.
         properties_h2o_t <Number>
     compute_properties_dt (Number const& D, Number const& T) const noexcept
+    {
+        return properties (D, T);
+    }
+
+private:
+    // The type of the computations: the coefficients of iapws and hkf are
+    // doubles, so that a float is computed in double, then stored in Number.
+        using
+    value_t = decltype (Number {} * 1.);
+
+        properties_h2o_t <Number>
+    properties (value_t const& D, value_t const& T) const noexcept
     {
             const auto
         P = iapws::r6::pressure_dt (D, T);
@@ -133,30 +149,31 @@ public:
             , dDdTT
         );
 
+            const auto
+        number = [] (value_t const& x) { return static_cast <Number> (x); };
         return properties_h2o_t <Number> {
             .molal_properties = {
-                  .volume = V
-                , .isobaric_heat_capacity = Cp
-                , .entropy = S
-                , .enthalpy = H
-                , .gibbs_energy = G
+                  .volume = number (V)
+                , .isobaric_heat_capacity = number (Cp)
+                , .entropy = number (S)
+                , .enthalpy = number (H)
+                , .gibbs_energy = number (G)
              }
-            , .density = D
-            , .born_q = Q
-            , .born_z = Z
-            , .born_y = Y
-            , .born_x = X
-            , .d_density_d_pressure_at_temperature = dDdP
-            , .hkf_g = g
-            , .d_hkf_g_d_pressure_at_temperature = dgdp
-            , .d_hkf_g_d_temperature_at_pressure = dgdt
-            , .d2_hkf_g_d_temperature2_at_pressure = dgdtt
+            , .density = number (D)
+            , .born_q = number (Q)
+            , .born_z = number (Z)
+            , .born_y = number (Y)
+            , .born_x = number (X)
+            , .d_density_d_pressure_at_temperature = number (dDdP)
+            , .hkf_g = number (g)
+            , .d_hkf_g_d_pressure_at_temperature = number (dgdp)
+            , .d_hkf_g_d_temperature_at_pressure = number (dgdt)
+            , .d2_hkf_g_d_temperature2_at_pressure = number (dgdtt)
             , .born_z_ref = born_z_ref_
             , .born_y_ref = born_y_ref_
         };
     }
 
-private:
         dielectric_model_t
     dielectric_model_;
     // Z and Y at T_ref, P_ref. Until the constructor sets them (they are
@@ -171,7 +188,7 @@ private:
         struct
     dielectric_t
     {
-            Number
+            value_t
           E
         , dEdD
         , dEdT
@@ -181,11 +198,11 @@ private:
 
         dielectric_t
     dielectric (
-          Number const& D
-        , Number const& T
-        , Number const& dDdTaP
-        , Number const& dDd2TaP
-        , Number const& dDdTDaPT
+          value_t const& D
+        , value_t const& T
+        , value_t const& dDdTaP
+        , value_t const& dDd2TaP
+        , value_t const& dDdTDaPT
     ) const noexcept
     {
         switch (dielectric_model_)

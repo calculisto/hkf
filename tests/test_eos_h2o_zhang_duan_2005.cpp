@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
     using doctest::Approx;
+#include "test_tools.hpp"
 #include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
 #include <vector>
     using namespace calculisto::thermodynamics::eos::water::zhang_2005;
@@ -313,6 +314,235 @@ zhang_duan_2005_noexcept_test
     static_assert (not noexcept (m::density_pt (1e5, 300.)));
     static_assert (not noexcept (m::molar_volume_pt (1e5, 300.)));
 } // namespace zhang_duan_2005_noexcept_test
+
+// The functions take floating-point arguments only.
+    namespace
+zhang_duan_2005_argument_types_test
+{
+        namespace
+    m = calculisto::thermodynamics::eos::water::zhang_2005;
+    static_assert (CALCULISTO_HKF_ACCEPTS (double, m::pressure_dt (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (float, m::pressure_dt (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (long double, m::pressure_dt (x, x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::pressure_dt (x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::pressure_dt (1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d_density_d_pressure_at_temperature_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d_density_d_pressure_at_temperature_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d_density_d_pressure_at_temperature_dt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_pressure_at_temperature_dt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_pressure_at_temperature_dt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d_density_d_temperature_at_pressure_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d_density_d_temperature_at_pressure_dt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d_density_d_temperature_at_pressure_dt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_temperature_at_pressure_dt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_temperature_at_pressure_dt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+              x
+            , 1.
+          )
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+              1.
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+              x
+            , x
+          )
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+              x
+            , 1.
+          )
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+              1.
+            , x
+          )
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::initial_density_pt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::initial_density_pt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::initial_density_pt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::initial_density_pt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::initial_density_pt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::initial_molar_volume_pt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::initial_molar_volume_pt (x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::initial_molar_volume_pt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::initial_molar_volume_pt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::initial_molar_volume_pt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (double, m::density_pt (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (float, m::density_pt (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (long double, m::density_pt (x, x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (double, m::density_pt (x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (float, m::density_pt (x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::density_pt (x, x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (x, 1., 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (1., x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (int, m::density_pt (1., 1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (double, m::molar_volume_pt (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (float, m::molar_volume_pt (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::molar_volume_pt (x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::molar_volume_pt (x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::molar_volume_pt (1., x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::molar_volume_pt (x, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          float
+        , m::molar_volume_pt (x, x, x)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::molar_volume_pt (x, x, x)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::molar_volume_pt (x, 1., 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::molar_volume_pt (1., x, 1.)
+    ));
+    static_assert (not CALCULISTO_HKF_ACCEPTS (
+          int
+        , m::molar_volume_pt (1., 1., x)
+    ));
+    // Mixed types: the guess is converted to the type of the computation.
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::molar_volume_pt (x, x, 1e-5)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          long double
+        , m::density_pt (x, x, 1e3)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (
+          double
+        , m::molar_volume_pt (x, x, 1e-5f)
+    ));
+    static_assert (CALCULISTO_HKF_ACCEPTS (double, m::density_pt (x, x, 1e3f)));
+} // namespace zhang_duan_2005_argument_types_test
 
 TEST_CASE("zhang_duan_2005")
 {
