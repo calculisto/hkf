@@ -1,22 +1,18 @@
 #include <doctest/doctest.h>
-    using doctest::Approx;
+#include "test_tools.hpp"
 #include <calculisto/hkf/hkf.hpp>
-#include <calculisto/hkf/database_supcrt92_prons.hpp>
-#include <calculisto/hkf/eos_h2o_iapws.hpp>
-    using namespace calculisto::thermodynamics::hkf;
-#include <calculisto/iapws/r6_inverse.hpp>
-#include <calculisto/iapws/r8.hpp>
-    using namespace calculisto::thermodynamics;
-#include <calculisto/finite_difference/finite_difference.hpp>
-    using calculisto::finite_difference::central_finite_difference;
-
-#include "skarn_result_aqueous_species.hpp"
-
-#include <algorithm>
-#include <cmath>
-#include <limits>
-#include <type_traits>
 #include <calculisto/hkf/detail/value.hpp>
+#include <calculisto/iapws/r6.hpp>
+#include <calculisto/iapws/r6_inverse.hpp>
+#include "skarn_result_aqueous_species.hpp"
+#include <array>
+#include <cmath>
+#include <ranges>
+#include <tuple>
+#include <type_traits>
+    using namespace calculisto::thermodynamics::hkf;
+    namespace
+iapws = calculisto::thermodynamics::iapws;
 
 // The type of the computations: that of the arguments, at least double.
     namespace
@@ -36,38 +32,18 @@ value_test
     static_assert (not has_value_t <double, int>);
 } // namespace value_test
 
-    const auto
-iapws_eos = iapws_eos_t <double> {};
-
-    // Boost.Math's relative_difference, which these tests used: the larger
-    // of |a - b| / |a| and |a - b| / |b|; the largest double for a NaN, an
-    // infinity against another value, or values of opposite signs; a value
-    // below the smallest normal double is raised to it.
-    auto
-relative_difference (double a, double b)
+    namespace
+hkf_test
 {
-        constexpr auto
-    largest = std::numeric_limits <double>::max ();
-        constexpr auto
-    smallest = std::numeric_limits <double>::min ();
-    if (std::isnan (a) or std::isnan (b)) return largest;
-    if (std::isinf (a) or std::isinf (b)) return a == b ? 0. : largest;
-    if ((a < 0) != (b < 0) and a != 0 and b != 0) return largest;
-    a = std::max (std::fabs (a), smallest);
-    b = std::max (std::fabs (b), smallest);
-    return std::max (std::fabs ((a - b) / a), std::fabs ((a - b) / b));
-}
+        using
+    calculisto::thermodynamics::hkf::tests::check_derivative;
+        using
+    calculisto::thermodynamics::hkf::tests::half_unit;
 
-    auto
-relative_error (double a, double b, double zero = 1e-8)
-{
-    if (fabs (a) < zero && fabs (b) < zero) return 0.;
-    return relative_difference (a, b);
-}
+        auto const
+    iapws_eos = iapws_eos_t <double> {};
 
-TEST_CASE("hkf")
-{
-    // SUPCRT92 results of the skarn run, when inside the range of validity
+    // SUPCRT92's results of the skarn run (the states, here).
         struct
     supcrt92_result_entry_t
     {
@@ -84,7 +60,7 @@ TEST_CASE("hkf")
         ;
     };
         constexpr auto
-    skarn_result = std::array <supcrt92_result_entry_t, 89> 
+    skarn_result = std::array <supcrt92_result_entry_t, 89>
     {{ // {{{
           { 500, 0, 1.024, 83.189, -103974, -142570, -137.0, 64.4, -234.9 }
         , { 500, 100, 0.980, 51.487, -87909, -154949, -176.5, 57.4, -91.8 }
@@ -175,9 +151,9 @@ TEST_CASE("hkf")
         , { 5000, 800, 0.702, -16.033, 78727, -193557, -252.6, 94.7, -50.4 }
         , { 5000, 900, 0.653, -19.415, 104220, -198657, -257.2, 101.9, -51.9 }
         , { 5000, 1000, 0.609, -22.342, 130157, -203967, -261.5, 108.4, -54.3 }
-}}; // }}}
+    }}; // }}}
 
-        const auto
+        auto const
     skarn_reaction = reaction_t
     {
           .title = "skarn reaction"
@@ -197,372 +173,422 @@ TEST_CASE("hkf")
         }
         , .h2o = 3.
     };
+        auto const
+    skarn_data = get_reaction_data (skarn_reaction, database::supcrt92_prons);
 
-        const auto
-    data = get_reaction_data (
-          skarn_reaction
-        , database::supcrt92_prons
-    );
-
-    // Aqueous species
-    for ( auto const& [
-              P_in_bar
-            , T_in_C
-            , D_in_g_per_cm3_supcrt
-            , g_supcrt
-            , dgdP
-            , dgdT
-            , d2gdT2
-            , w_and_co
-        ] : aq_sp_data
-    ){
-        INFO("T= ", T_in_C, "°C, P= ", P_in_bar, " bar, D= ", D_in_g_per_cm3_supcrt);
-        // SUPCRT92 computes the properties of water with the Haar-Gallagher-Kell
-        // (1984) equation of state, we use IAPWS-95: the densities differ by up
-        // to ~1.5%. Since g = a (1 - D)^b, a relative error on D is amplified
-        // by |b D / (1 - D)| in g (up to ~200 when D -> 1). Hence:
-        // - the formulas are checked tightly, using SUPCRT's own inputs;
-        // - the end-to-end values (IAPWS inputs) are only sanity-checked, with
-        //   a tolerance tied to the density difference.
-        // The derivatives of g are checked against finite differences below.
-        if (D_in_g_per_cm3_supcrt >= 1) continue;
-            using namespace hkf::detail;
-        // g from SUPCRT's density. The density is tabulated with 6 significant
-        // digits, hence the 1e-3 tolerance.
-        CHECK_MESSAGE(
-              relative_error (g (T_in_C, D_in_g_per_cm3_supcrt, P_in_bar), g_supcrt) < 1e-3
-            , "Got ", g (T_in_C, D_in_g_per_cm3_supcrt, P_in_bar), " expected ", g_supcrt
-        );
-        // omega and its derivatives from SUPCRT's g and derivatives
-            const auto
-        h2o_supcrt = hkf::properties_h2o_t <double> {
-              .molal_properties = {}
-            , .density = D_in_g_per_cm3_supcrt * 1e3
-            , .born_q = 0.
-            , .born_z = 0.
-            , .born_y = 0.
-            , .born_x = 0.
-            , .d_density_d_pressure_at_temperature = 0.
-            , .hkf_g = g_supcrt
-            , .d_hkf_g_d_pressure_at_temperature = dgdP
-            , .d_hkf_g_d_temperature_at_pressure = dgdT
-            , .d2_hkf_g_d_temperature2_at_pressure = d2gdT2
-        };
-        for (auto const& [aq_data, results]: std::views::zip (data.aqueous_species, w_and_co))
-        {
-            INFO("species: ", aq_data.name);
-                const auto
-            [ 
-                  omega
-                , domegadp 
-                , domegadt 
-                , domegadtt 
-            ] = born_coefficient_and_derivatives (aq_data, h2o_supcrt);
-            CHECK_MESSAGE(relative_error (omega    , results.w     ) < 1e-4, "Got ", omega    , " expected ", results.w     );
-            CHECK_MESSAGE(relative_error (domegadp , results.dwdP  ) < 1e-4, "Got ", domegadp , " expected ", results.dwdP  );
-            CHECK_MESSAGE(relative_error (domegadt , results.dwdT  ) < 1e-4, "Got ", domegadt , " expected ", results.dwdT  );
-            CHECK_MESSAGE(relative_error (domegadtt, results.d2wdT2) < 1e-4, "Got ", domegadtt, " expected ", results.d2wdT2);
-        }
-        // End-to-end sanity checks, with IAPWS-95 inputs
-            const auto
-        T = T_in_C + 273.15;
-            const auto
-        P = P_in_bar * 1e5;
-            const auto
-        D_in_g_per_cm3 = iapws::r6_inverse::density_pt (P, T) * 1e-3;
-            const auto
-        D_error = relative_error (D_in_g_per_cm3, D_in_g_per_cm3_supcrt);
-        CHECK(D_error < 2e-2);
-        if (D_in_g_per_cm3 >= 1) continue;
-            const auto
-        g_ = g (T_in_C, D_in_g_per_cm3, P_in_bar);
-            const auto
-        g_sensitivity = fabs (b_g (T_in_C) * D_in_g_per_cm3_supcrt / (1 - D_in_g_per_cm3_supcrt));
-        CHECK_MESSAGE(
-              relative_error (g_, g_supcrt) < 2 * g_sensitivity * D_error + 1e-3
-            , "Got ", g_
-            , " expected ", g_supcrt
-            , " D error is ", D_error
-            , " g sensitivity to D is ", g_sensitivity
-        );
-    }
-
-    for (auto const& [
-          P_in_bar
-        , T_in_C
-        , D_H2O_in_g_per_cm3
-        , LOG_K_in_cal
-        , DELTA_G_in_cal
-        , DELTA_H_in_cal
-        , DELTA_S_in_cal_per_K
-        , DELTA_V_in_cm3
-        , DELTA_Cp_in_cal_per_K
-    ]: skarn_result)
+    // The density of water (g/cm3), and its derivatives (per K, per bar), at
+    // T (C) and P (bar), from IAPWS-95.
+        auto const
+    density_tp = [] (double T_in_C, double P_in_bar)
     {
-        INFO("T= ", T_in_C, "°C, P= ", P_in_bar, " bar");
-            const auto
-        T = T_in_C + 273.15;
-            const auto
-        P = P_in_bar * 1e5;
-        // Use the IAPWS density, not the tabulated one: the finite differences
-        // below follow the IAPWS density along T and P, so the analytical
-        // derivatives must be evaluated on the same curve.
-            const auto
-        D = iapws::r6_inverse::density_pt (P, T);
-            const auto
-        D_in_g_per_cm3 = D * 1e-3;
-            using namespace hkf::detail;
-        if (T_in_C >= 155 && T_in_C <= 355)
-        {
-            CHECK(
-                d_f_d_t  (T_in_C, P_in_bar) 
-                == 
-                Approx { central_finite_difference <0> (
-                    f <double, double>
-                    , 1e-6
-                    , T_in_C
-                    , P_in_bar
-                ) 
-            });
-            CHECK(
-                d_f_d_p  (T_in_C, P_in_bar) 
-                == 
-                Approx { central_finite_difference <1> (
-                    f <double, double>
-                    , 1e-6
-                    , T_in_C
-                    , P_in_bar
-                ) 
-            });
-            CHECK(
-                d2_f_d_t2 (T_in_C, P_in_bar) 
-                == 
-                Approx { central_finite_difference <0> (
-                    d_f_d_t <double, double>
-                    , 1e-6
-                    , T_in_C
-                    , P_in_bar
-                ) 
-            });
-        }
-        // The density, found by iapws::r6_inverse, makes g noisy along an
-        // isobar (about 3e-15 relative): with a step h, the finite
-        // differences below have an error of about 3e-15 |g| / (h |dg/dT|),
-        // above the tolerance for h = 1e-6 where dg/dT is small (it changes
-        // sign near 1000 °C, 3000 bar). A larger step has a larger
-        // truncation error, which reaches 1.6e-5 for h = 1e-3 at 100 °C,
-        // 1000 bar, where g is nearly 0. With h = 1e-4 (°C, bar), the
-        // errors are at most 1.6e-7 relative on the states below.
-            const auto
-        dgdt_fd = central_finite_difference (
-            [P_in_bar](auto T_in_C_)
-            {
-                    const auto
-                D_in_g_per_cm3_ = iapws::r6_inverse::density_pt (
-                      P_in_bar * 1e5
-                    , T_in_C_ + 273.15
-                ) * 1e-3;
-                return g (T_in_C_, D_in_g_per_cm3_, P_in_bar);
-            }
-            , 1e-4
-            , T_in_C
+        return iapws::r6_inverse::density_pt (P_in_bar * 1e5, T_in_C + 273.15)
+            * 1e-3;
+    };
+        auto const
+    d_density_d_temperature_tp = [] (double T_in_C, double P_in_bar)
+    {
+        return iapws::r6::d_density_d_temperature_at_pressure_dt (
+              density_tp (T_in_C, P_in_bar) * 1e3
+            , T_in_C + 273.15
+        ) * 1e-3;
+    };
+        auto const
+    d2_density_d_temperature2_tp = [] (double T_in_C, double P_in_bar)
+    {
+        return iapws::r6::d2_density_d_temperature2_at_pressure_dt (
+              density_tp (T_in_C, P_in_bar) * 1e3
+            , T_in_C + 273.15
+        ) * 1e-3;
+    };
+        auto const
+    d_density_d_pressure_tp = [] (double T_in_C, double P_in_bar)
+    {
+        return 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (
+              density_tp (T_in_C, P_in_bar) * 1e3
+            , T_in_C + 273.15
+        ) * 1e-3 / 1e-5;
+    };
+
+    // The properties of water at T (C) and P (bar).
+        auto const
+    h2o_tp = [] (double T_in_C, double P_in_bar)
+    {
+        return iapws_eos.compute_properties_tp (
+              T_in_C + 273.15
+            , P_in_bar * 1e5
         );
-            const auto
-        dDdT = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
-            const auto
-        dDdTT = iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T);
-            const auto
-        dgdtt_fd = central_finite_difference (
-            [P_in_bar](auto T_in_C_)
+    };
+} // namespace hkf_test
+
+// SUPCRT92's g function from its densities, both printed to 6 significant
+// digits: within half a unit of the last digit of g, plus the change of g
+// over half a unit of the last digit of the density. Above 1 g/cm3, g is 0.
+TEST_CASE("g function: SUPCRT92")
+{
+        using namespace hkf_test;
+        using std::abs;
+    for (auto const& state: aq_sp_data)
+    {
+            auto const
+        [P_in_bar, T_in_C, D, g_supcrt, dgdP, dgdT, d2gdT2, w_and_co] = state;
+        CAPTURE(T_in_C);
+        CAPTURE(P_in_bar);
+        if (D >= 1)
+        {
+                auto const
+            [g, dgdp, dgdt, dgdtt] = g_and_derivatives (
+                  T_in_C + 273.15
+                , D * 1e3
+                , P_in_bar * 1e5
+                , 1e-6
+                , -0.5
+                , -1e-3
+            );
+            CHECK(g == 0);
+            CHECK(dgdp == 0);
+            CHECK(dgdt == 0);
+            CHECK(dgdtt == 0);
+            CHECK(g_supcrt == 0);
+            continue;
+        }
+            auto const
+        g = detail::g (T_in_C, D, P_in_bar);
+            auto const
+        tolerance =
+              abs (detail::g (T_in_C, D + half_unit (D), P_in_bar) - g)
+            + half_unit (g_supcrt)
+        ;
+        CHECK(abs (g - g_supcrt) <= tolerance);
+    }
+}
+
+// SUPCRT92's Born coefficients and derivatives from its g function and
+// derivatives, all printed to 6 significant digits: within half a unit of
+// the last digit of each result, plus the changes of the result over half a
+// unit of the last digit of each argument.
+TEST_CASE("Born coefficient: SUPCRT92")
+{
+        using namespace hkf_test;
+        using std::abs;
+    for (auto const& state: aq_sp_data)
+    {
+        CAPTURE(state.T_in_C);
+        CAPTURE(state.P_in_bar);
+            auto const
+        arguments = std::array {
+            state.g, state.dgdP, state.dgdT, state.d2gdT2
+        };
+            auto const
+        h2o = [&] (std::size_t shifted)
+        {
+                auto
+            a = arguments;
+            if (shifted < a.size ())
             {
-                    const auto
-                D_in_g_per_cm3_ = iapws::r6_inverse::density_pt (
-                      P_in_bar * 1e5
-                    , T_in_C_ + 273.15
-                ) * 1e-3;
-                    const auto
-                d_D_in_g_per_cm3_d_T_in_C =
-                    iapws::r6::d_density_d_temperature_at_pressure_dt (
-                          D_in_g_per_cm3_ * 1e3
-                    , T_in_C_ + 273.15
-                    ) * 1e-3;
-                ;
-                return d_g_d_t (
-                      T_in_C_
-                    , D_in_g_per_cm3_
-                    , P_in_bar
-                    , d_D_in_g_per_cm3_d_T_in_C
+                a[shifted] += half_unit (a[shifted]);
+            }
+                auto
+            r = properties_h2o_t <double> {};
+            r.hkf_g = a[0];
+            r.d_hkf_g_d_pressure_at_temperature = a[1];
+            r.d_hkf_g_d_temperature_at_pressure = a[2];
+            r.d2_hkf_g_d_temperature2_at_pressure = a[3];
+            return r;
+        };
+            auto const
+        as_array = [] (auto const& t)
+        {
+            return std::apply (
+                  [] (auto... x) { return std::array { double (x)... }; }
+                , t
+            );
+        };
+        for (auto const& [species, expected]: std::views::zip (
+              skarn_data.aqueous_species
+            , state.w_and_co
+        )){
+            CAPTURE(species.name);
+                auto const
+            omega = as_array (
+                born_coefficient_and_derivatives (species, h2o (4))
+            );
+                auto const
+            reference = std::array {
+                expected.w, expected.dwdP, expected.dwdT, expected.d2wdT2
+            };
+                auto
+            tolerance = std::array <double, 4> {};
+            for (auto i = 0uz; i < 4; ++i)
+            {
+                tolerance[i] = half_unit (reference[i]);
+            }
+            for (auto k = 0uz; k < 4; ++k)
+            {
+                    auto const
+                shifted = as_array (
+                    born_coefficient_and_derivatives (species, h2o (k))
                 );
+                for (auto i = 0uz; i < 4; ++i)
+                {
+                    tolerance[i] += abs (shifted[i] - omega[i]);
+                }
             }
-            , 1e-4
+            for (auto i = 0uz; i < 4; ++i)
+            {
+                CAPTURE(i);
+                CHECK(abs (omega[i] - reference[i]) <= tolerance[i]);
+            }
+        }
+    }
+}
+
+// The terms of g: f (Shock et al., 1992), for 155 to 355 C and up to 1000
+// bar, and the coefficients a_g, b_g.
+TEST_CASE("g function: derivatives of its terms")
+{
+        using namespace hkf_test;
+        using namespace detail;
+    for (auto const T_in_C: { 160., 200., 250., 300., 350. })
+    for (auto const P_in_bar: { 100., 500., 900. })
+    {
+        CAPTURE(T_in_C);
+        CAPTURE(P_in_bar);
+        CHECK(check_derivative <0> (
+              f <double, double>
+            , d_f_d_t <double, double>
             , T_in_C
-        );   
-            const auto
-        dDdP = 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
-            const auto
-        dgdp_fd = central_finite_difference <> (
-            [T_in_C](auto P_in_bar_) 
-            {
-                    const auto
-                D_ = iapws::r6_inverse::density_pt (P_in_bar_ * 1e5, T_in_C + 273.15);
-                return g (T_in_C, D_ * 1e-3, P_in_bar_);
-            }
-            , 1e-4
             , P_in_bar
-        );
-        if (D_in_g_per_cm3 < 1)
-        {
-            CHECK(
-                d_a_g_d_t  (T_in_C)
-                == 
-                Approx { central_finite_difference <0> (
-                    a_g <double>
-                    , 1e-6
-                    , T_in_C
-                ) 
-            });
-            CHECK(
-                d_b_g_d_t  (T_in_C) 
-                == 
-                Approx { central_finite_difference <0> (
-                    b_g <double>
-                    , 1e-6
-                    , T_in_C
-                ) 
-            });
-            CHECK(
-                d2_a_g_d_t2 (T_in_C) 
-                == 
-                Approx { central_finite_difference <0> (
-                    d_a_g_d_t <double>
-                    , 1e-6
-                    , T_in_C
-                ) 
-            });
-            CHECK(
-                d2_b_g_d_t2 (T_in_C) 
-                == 
-                Approx { central_finite_difference <0> (
-                    d_b_g_d_t <double>
-                    , 1e-6
-                    , T_in_C
-                ) 
-            });
+        ));
+        CHECK(check_derivative <1> (
+              f <double, double>
+            , d_f_d_p <double, double>
+            , T_in_C
+            , P_in_bar
+        ));
+        CHECK(check_derivative <0> (
+              d_f_d_t <double, double>
+            , d2_f_d_t2 <double, double>
+            , T_in_C
+            , P_in_bar
+        ));
+    }
+    for (auto const T_in_C: { 0.5, 100., 300., 600., 1000. })
+    {
+        CAPTURE(T_in_C);
+        CHECK(check_derivative (a_g <double>, d_a_g_d_t <double>, T_in_C));
+        CHECK(check_derivative (b_g <double>, d_b_g_d_t <double>, T_in_C));
+        CHECK(check_derivative (
+              d_a_g_d_t <double>
+            , d2_a_g_d_t2 <double>
+            , T_in_C
+        ));
+        CHECK(check_derivative (
+              d_b_g_d_t <double>
+            , d2_b_g_d_t2 <double>
+            , T_in_C
+        ));
+    }
+}
 
-            CHECK(
-                d_g_d_t  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdT * 1e-3)
-                ==
-                Approx { dgdt_fd }.scale (dgdt_fd == 0 ? 1. : fabs (dgdt_fd))
-            );
-
-            CHECK(
-                d2_g_d_t2 (
-                      T_in_C
-                    , D_in_g_per_cm3
-                    , P_in_bar
-                    , dDdT * 1e-3
-                    , dDdTT * 1e-3
-                ) 
-                == 
-                Approx { dgdtt_fd }.scale (dgdtt_fd == 0 ? 1. : fabs (dgdtt_fd))
-            );
-            CHECK(
-                d_g_d_d  (T_in_C, D_in_g_per_cm3, P_in_bar)
-                ==
-                Approx { central_finite_difference <1> (
-                    g <double, double, double>
-                    , 1e-6
-                    , T_in_C
-                    , D_in_g_per_cm3
-                    , P_in_bar
-                ) 
-            });
-            CHECK(
-                d_g_d_p  (T_in_C, D_in_g_per_cm3, P_in_bar, dDdP * 1e-3 / 1e-5)
-                ==
-                Approx { dgdp_fd }.scale (dgdp_fd == 0 ? 1. : fabs (dgdp_fd))
-            );
-        }
-        {
-                const auto
-            [
-                  g
-                , dgdp
-                , dgdt
-                , dgdtt
-            ] = g_and_derivatives (T, D, P, dDdP, dDdT, dDdTT);
-            if (D_in_g_per_cm3 < 1)
-            {
-                CHECK(dgdp == Approx { dgdp_fd }.scale (dgdp_fd == 0 ? 1. : fabs (dgdp_fd)));
-                CHECK(dgdt == Approx { dgdt_fd }.scale (dgdt_fd == 0 ? 1. : fabs (dgdt_fd)));
-                CHECK(dgdtt == Approx { dgdtt_fd }.scale (dgdtt_fd == 0 ? 1. : fabs (dgdtt_fd)));
-            }
-        }
-        /*
-        if (not (T_in_C == Approx { 200. } &&  P_in_bar == Approx { 500. }))
+// The derivatives of g at the states of the skarn run where the water is
+// less dense than 1 g/cm3 (g is 0 above), with IAPWS-95's densities: those of
+// detail (in C, g/cm3 and bar), of g_and_derivatives (from the properties of
+// water in SI units), and those that iapws_eos_t gives.
+TEST_CASE("g function: derivatives")
+{
+        using namespace hkf_test;
+    for (auto const& state: skarn_result)
+    {
+            auto const
+        T_in_C = state.T_in_C;
+            auto const
+        P_in_bar = state.P_in_bar;
+        if (density_tp (T_in_C, P_in_bar) >= 1)
         {
             continue;
         }
-        */
+        CAPTURE(T_in_C);
+        CAPTURE(P_in_bar);
+            auto const
+        g = [] (double T_in_C_, double P_in_bar_)
         {
-                const auto
-            h2o = iapws_eos.compute_properties_tp (T, P);
-            if (h2o.density < 1000)
+            return detail::g (
+                  T_in_C_
+                , density_tp (T_in_C_, P_in_bar_)
+                , P_in_bar_
+            );
+        };
+            auto const
+        d_g_d_t = [] (double T_in_C_, double P_in_bar_)
+        {
+            return detail::d_g_d_t (
+                  T_in_C_
+                , density_tp (T_in_C_, P_in_bar_)
+                , P_in_bar_
+                , d_density_d_temperature_tp (T_in_C_, P_in_bar_)
+            );
+        };
+            auto const
+        d2_g_d_t2 = [] (double T_in_C_, double P_in_bar_)
+        {
+            return detail::d2_g_d_t2 (
+                  T_in_C_
+                , density_tp (T_in_C_, P_in_bar_)
+                , P_in_bar_
+                , d_density_d_temperature_tp (T_in_C_, P_in_bar_)
+                , d2_density_d_temperature2_tp (T_in_C_, P_in_bar_)
+            );
+        };
+            auto const
+        d_g_d_p = [] (double T_in_C_, double P_in_bar_)
+        {
+            return detail::d_g_d_p (
+                  T_in_C_
+                , density_tp (T_in_C_, P_in_bar_)
+                , P_in_bar_
+                , d_density_d_pressure_tp (T_in_C_, P_in_bar_)
+            );
+        };
+        CHECK(check_derivative <0> (g, d_g_d_t, T_in_C, P_in_bar));
+        CHECK(check_derivative <0> (d_g_d_t, d2_g_d_t2, T_in_C, P_in_bar));
+        CHECK(check_derivative <1> (g, d_g_d_p, T_in_C, P_in_bar));
+        CHECK(check_derivative <1> (
+              detail::g <double, double, double>
+            , detail::d_g_d_d <double, double, double>
+            , T_in_C
+            , density_tp (T_in_C, P_in_bar)
+            , P_in_bar
+        ));
+
+            auto const
+        g_and_derivatives_tp = [] (double T_in_C_, double P_in_bar_)
+        {
+                auto const
+            T = T_in_C_ + 273.15;
+                auto const
+            D = density_tp (T_in_C_, P_in_bar_) * 1e3;
+            return g_and_derivatives (
+                  T
+                , D
+                , P_in_bar_ * 1e5
+                , 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (D, T)
+                , iapws::r6::d_density_d_temperature_at_pressure_dt (D, T)
+                , iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T)
+            );
+        };
+            auto const
+        term = [&] <std::size_t I> ()
+        {
+            return [&] (double T_in_C_, double P_in_bar_)
             {
-                CHECK(h2o.d_hkf_g_d_pressure_at_temperature == Approx { dgdp_fd }.scale (dgdp_fd == 0 ? 1. : fabs (dgdp_fd)));
-                CHECK(h2o.d_hkf_g_d_temperature_at_pressure == Approx { dgdt_fd }.scale (dgdt_fd == 0 ? 1. : fabs (dgdt_fd)));
-                CHECK(h2o.d2_hkf_g_d_temperature2_at_pressure == Approx { dgdtt_fd }.scale (dgdtt_fd == 0 ? 1. : fabs (dgdtt_fd)));
-            }
-            for (auto const& aq_data:data.aqueous_species)
-            {
-                // When D -> 1000 kg/m3, g ~ (1 - D)^b -> 0: the omega derivatives
-                // vanish and their finite differences are dominated by noise
-                if (h2o.density > 960) continue;
-                    const auto
-                [ 
-                      omega
-                    , domegadp 
-                    , domegadt 
-                    , domegadtt 
-                ] = born_coefficient_and_derivatives (aq_data, h2o);
-                CHECK(domegadp == Approx { central_finite_difference (
-                      // domegadp is in cal/mol/bar: differentiate w.r.t. P in bar
-                      [T, &aq_data](auto P_in_bar_)
-                      {
-                            const auto
-                        h2o_ = iapws_eos.compute_properties_tp (T, P_in_bar_ * 1e5);
-                            const auto
-                        r = born_coefficient_and_derivatives (aq_data, h2o_);
-                        return std::get <0> (r);
-                      }
-                    , 1e-5 // bar (= 1 Pa)
-                    , P_in_bar
-                ) });
-                CHECK(domegadt == Approx { central_finite_difference (
-                      [P, &aq_data](auto T_)
-                      {
-                            const auto
-                        h2o_ = iapws_eos.compute_properties_tp (T_, P);
-                            const auto
-                        r = born_coefficient_and_derivatives (aq_data, h2o_);
-                        return std::get <0> (r);
-                      }
-                    , 1e-6
-                    , T
-                ) }.scale (domegadt == 0 ? 1. : fabs (domegadt)).epsilon (5e-4));
-                CHECK(domegadtt == Approx { central_finite_difference (
-                      [P, &aq_data](auto T_)
-                      {
-                            const auto
-                        h2o_ = iapws_eos.compute_properties_tp (T_, P);
-                            const auto
-                        r = born_coefficient_and_derivatives (aq_data, h2o_);
-                        return std::get <2> (r);
-                      }
-                    , 1e-6
-                    , T
-                ) });
-            }
+                return std::get <I> (g_and_derivatives_tp (T_in_C_, P_in_bar_));
+            };
+        };
+        {
+            INFO("g_and_derivatives");
+            CHECK(check_derivative <1> (
+                  term.template operator () <0> ()
+                , term.template operator () <1> ()
+                , T_in_C
+                , P_in_bar
+            ));
+            CHECK(check_derivative <0> (
+                  term.template operator () <0> ()
+                , term.template operator () <2> ()
+                , T_in_C
+                , P_in_bar
+            ));
+            CHECK(check_derivative <0> (
+                  term.template operator () <2> ()
+                , term.template operator () <3> ()
+                , T_in_C
+                , P_in_bar
+            ));
         }
+        {
+            INFO("iapws_eos_t");
+                auto const
+            h2o_g = [] (double T_in_C_, double P_in_bar_)
+            {
+                return h2o_tp (T_in_C_, P_in_bar_).hkf_g;
+            };
+                auto const
+            h2o_dgdp = [] (double T_in_C_, double P_in_bar_)
+            {
+                return h2o_tp (T_in_C_, P_in_bar_)
+                    .d_hkf_g_d_pressure_at_temperature;
+            };
+                auto const
+            h2o_dgdt = [] (double T_in_C_, double P_in_bar_)
+            {
+                return h2o_tp (T_in_C_, P_in_bar_)
+                    .d_hkf_g_d_temperature_at_pressure;
+            };
+                auto const
+            h2o_d2gdt2 = [] (double T_in_C_, double P_in_bar_)
+            {
+                return h2o_tp (T_in_C_, P_in_bar_)
+                    .d2_hkf_g_d_temperature2_at_pressure;
+            };
+            CHECK(check_derivative <1> (h2o_g, h2o_dgdp, T_in_C, P_in_bar));
+            CHECK(check_derivative <0> (h2o_g, h2o_dgdt, T_in_C, P_in_bar));
+            CHECK(check_derivative <0> (
+                  h2o_dgdt
+                , h2o_d2gdt2
+                , T_in_C
+                , P_in_bar
+            ));
+        }
+    }
+}
+
+// The derivatives of the Born coefficients of the skarn run's aqueous
+// species, with the properties of water of iapws_eos_t.
+TEST_CASE("Born coefficient: derivatives")
+{
+        using namespace hkf_test;
+    for (auto const& state: skarn_result)
+    for (auto const& species: skarn_data.aqueous_species)
+    {
+            auto const
+        T_in_C = state.T_in_C;
+            auto const
+        P_in_bar = state.P_in_bar;
+        if (density_tp (T_in_C, P_in_bar) >= 1)
+        {
+            continue;
+        }
+        CAPTURE(T_in_C);
+        CAPTURE(P_in_bar);
+        CAPTURE(species.name);
+            auto const
+        term = [&] <std::size_t I> ()
+        {
+            return [&] (double T_in_C_, double P_in_bar_)
+            {
+                return std::get <I> (born_coefficient_and_derivatives (
+                      species
+                    , h2o_tp (T_in_C_, P_in_bar_)
+                ));
+            };
+        };
+        CHECK(check_derivative <1> (
+              term.template operator () <0> ()
+            , term.template operator () <1> ()
+            , T_in_C
+            , P_in_bar
+        ));
+        CHECK(check_derivative <0> (
+              term.template operator () <0> ()
+            , term.template operator () <2> ()
+            , T_in_C
+            , P_in_bar
+        ));
+        CHECK(check_derivative <0> (
+              term.template operator () <2> ()
+            , term.template operator () <3> ()
+            , T_in_C
+            , P_in_bar
+        ));
     }
 }
