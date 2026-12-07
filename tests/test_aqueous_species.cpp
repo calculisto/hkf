@@ -1101,7 +1101,13 @@ aqueous_species_test
 
     // The tolerance of the comparison of f (inputs) with reference: the change
     // of each result over a relative change epsilon of each input, plus
-    // 2 epsilon of the reference.
+    // 4 epsilon of the reference, for the noise of the result. Where a
+    // result changes by about 1 ulp over epsilon of an input, its rounding
+    // makes it a step function: a change of epsilon can leave it unchanged,
+    // and the noise is the only bound (G of N-OCTANE,AQ at 0 C, 500 bar:
+    // 0 for every input). With Apple's mathematical library, that G and H
+    // of Cl- at 600 C, 2000 bar are 3 and 4 ulps from SUPCRT92's, 2.1
+    // epsilon of the reference; with glibc, 0.
         template <std::size_t N, std::size_t M>
         auto
     rounding_tolerance (
@@ -1116,7 +1122,7 @@ aqueous_species_test
         tolerance = std::array <double, N> {};
         for (auto i = 0uz; i < N; ++i)
         {
-            tolerance[i] = 2 * epsilon * abs (reference[i]);
+            tolerance[i] = 4 * epsilon * abs (reference[i]);
         }
         for (auto k = 0uz; k < M; ++k)
         {
