@@ -131,6 +131,8 @@ born_test
     zhang_2005 = calculisto::thermodynamics::eos::water::zhang_2005;
         using
     calculisto::thermodynamics::hkf::tests::check_derivative;
+        using
+    calculisto::thermodynamics::hkf::tests::half_unit;
 
         struct
     born_functions_t
@@ -266,17 +268,6 @@ born_test
         CHECK(check_derivative <0> (z, q, P, T));
         CHECK(check_derivative <1> (z, y, P, T));
         CHECK(check_derivative <1> (y, x, P, T));
-    }
-
-    // Half a unit of the last of 6 significant digits.
-        double
-    half_unit (double v)
-    {
-        if (v == 0)
-        {
-            return 0;
-        }
-        return 0.5 * std::pow (10., std::floor (std::log10 (std::abs (v))) - 5);
     }
 } // namespace born_test
 

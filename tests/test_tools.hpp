@@ -108,6 +108,20 @@ detail
     }
 } // namespace detail
 
+// Half a unit of the last of the significant digits of v, as printed (e.g.
+// by SUPCRT92, with 6): the largest rounding error of a printed value. Zero
+// for zero, which is printed exactly.
+    inline double
+half_unit (double v, int digits = 6)
+{
+        using std::abs, std::floor, std::log10, std::pow;
+    if (v == 0)
+    {
+        return 0;
+    }
+    return 0.5 * pow (10., floor (log10 (abs (v))) - (digits - 1));
+}
+
 // Compares the derivative D of F with respect to its argument Index with a
 // central finite difference of F, at the arguments x (that argument nonzero).
 // The step, h = epsilon^(1/3) |x| rounded to a power of 2 (so that x + h and

@@ -573,11 +573,8 @@ TEST_CASE("dielectric_constant_johnson_norton_1991: derivatives at P and T")
 TEST_CASE("dielectric_constant_johnson_norton_1991: SUPCRT92")
 {
         using namespace johnson_norton_1991_test;
-        auto const
-    half_unit = [] (double v)
-    {
-        return 0.5 * std::pow (10., std::floor (std::log10 (std::abs (v))) - 5);
-    };
+        using
+    calculisto::thermodynamics::hkf::tests::half_unit;
     for (auto const* table: { &supcrt_data_isotherms, &supcrt_data_isobars })
     for (auto const& [key, states]: *table)
     for (auto const& [key_2, state]: states)
