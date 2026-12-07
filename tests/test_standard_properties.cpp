@@ -2,6 +2,7 @@
 #include "test_tools.hpp"
 #include "skarn_result_aqueous_species.hpp"
 #include "supcrt92_skarn.hpp"
+#include "supcrt92_tools.hpp"
 #include "supcrt_results.hpp"
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
@@ -237,49 +238,17 @@ standard_properties_test
         auto const
     iapws_eos = iapws_eos_t <double> {};
 
-    // Properties in SUPCRT92's units and order: G, H (cal/mol), S (cal/mol/K),
-    // V (cm3/mol), Cp (cal/mol/K).
-        auto
-    in_supcrt92_units (molal_properties_t <double> const& p)
-    {
-        return std::array {
-              p.gibbs_energy * calorie_per_joule
-            , p.enthalpy * calorie_per_joule
-            , p.entropy * calorie_per_joule
-            , p.volume * 1e6
-            , p.isobaric_heat_capacity * calorie_per_joule
-        };
-    }
-    // Half a unit of the last digit SUPCRT92 prints: G and H to the calorie;
-    // S, V and Cp to the tenth; T to the thousandth of a degree.
-        constexpr auto
-    printed_half_unit = std::array { 0.5, 0.5, 0.05, 0.05, 0.05 };
+        using
+    calculisto::thermodynamics::hkf::tests::in_supcrt92_units;
+        using
+    calculisto::thermodynamics::hkf::tests::printed_half_unit;
+        using
+    calculisto::thermodynamics::hkf::tests::supcrt92_volume_integral_excess;
+        using
+    calculisto::thermodynamics::hkf::tests::quartz_between_its_transitions;
+    // T to the thousandth of a degree, as SUPCRT92 prints it.
         constexpr auto
     T_half_unit = 5e-4; // K
-
-    // SUPCRT92 converts the volume integrals of the minerals from cm3 bar to
-    // cal with 0.23901488e-1 (reac92d.f: Vterms, GVterm, SVterm) rather than
-    // the exact 1 / 41.84 (4.184 J/cal, and 0.1 J per cm3 bar): 3.8e-5 more.
-    // Its G, H and S of a mineral differ from ours by that fraction of their
-    // change from P_ref to P (e.g. 1 cal for andradite at 5000 bar).
-        constexpr auto
-    supcrt92_volume_integral_excess = 0.23901488e-1 * bar_cm3_per_calorie - 1;
-
-    // Whether quartz is between its alpha-beta transition at P_ref and that
-    // at P (574.85 C at 1 bar, 705 C at 5000 bar): beta at P_ref, alpha at P.
-    // There, the heat capacity of quartz has a term SUPCRT92 omits,
-    // T dSVterm/dT (0.99 cal/mol/K at 600 C; see compute_properties), and
-    // that of a reaction with quartz differs from SUPCRT92's by its multiple.
-        bool
-    quartz_between_its_transitions (double T, double P_in_bar)
-    {
-            auto const&
-        quartz = database::supcrt92_prons.get_mineral ("QUARTZ");
-        return
-                T > quartz.T[0]
-            and P_in_bar >= P_ref_in_bar + quartz.dP_dT[0] * (T - quartz.T[0])
-        ;
-    }
 
     // SUPCRT92's water at the states of its skarn test, as printed: its Born
     // functions (supcrt_results.hpp), its g function and derivatives
@@ -506,6 +475,9 @@ TEST_CASE("skarn reaction: SUPCRT92")
             , state.DELTA_V_in_cm3
             , state.DELTA_Cp_in_cal_per_K
         };
+        // Where quartz is between its transitions, the heat capacity of the
+        // reaction differs from SUPCRT92's by a multiple of the term hkf adds
+        // to that of quartz.
             auto const
         compared = quartz_between_its_transitions (T, state.P_in_bar)
             ? reference.size () - 1 // not the heat capacity
