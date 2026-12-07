@@ -1,8 +1,11 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include "supcrt92_tools.hpp"
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
+#include <array>
 #include <cmath>
+#include <cstddef>
 #include <string_view>
 #include <vector>
     using namespace calculisto::thermodynamics::hkf;
@@ -17,7 +20,12 @@
 // alpha: 726.85 °C), where the heat capacity is still integrated; one, two
 // and three phase transitions (albite, chalcocite and pyrrhotite, iron),
 // with temperatures beyond Tmax (albite: 926.85 °C, chalcocite: 826.85 °C);
-// and quartz and coesite (SUPCRT92's quartz subroutine).
+// transitions whose temperature depends on pressure (ferrosilite and
+// enstatite, also between their transitions at P_ref and at P: ferrosilite
+// at 5000 bar and 200 °C, enstatite at 1000 °C); and quartz and coesite
+// (SUPCRT92's quartz subroutine). SUPCRT92 doesn't give those of
+// ferrosilite and enstatite at 5000 bar and 0 °C, beyond the range of its
+// equation of state of water.
 
 namespace
 {
@@ -35,7 +43,7 @@ namespace
         , V // cm3/mol
         ;
     };
-        const auto
+        auto const
     references = std::vector <reference_t>
     {
       { "ARAGONITE", 500, 0, -268757., -288598., 19.9, 34.1 }
@@ -170,6 +178,48 @@ namespace
     , { "IRON", 5000, 800, -8506., 7705., 16.9, 7.1 }
     , { "IRON", 5000, 900, -10248., 8818., 17.9, 7.1 }
     , { "IRON", 5000, 1000, -12092., 9884., 18.8, 7.1 }
+    , { "FERROSILITE", 500, 0, -266677., -285793., 19.8, 33.0 }
+    , { "FERROSILITE", 500, 100, -269016., -283525., 26.8, 33.0 }
+    , { "FERROSILITE", 500, 200, -272011., -280971., 32.9, 33.0 }
+    , { "FERROSILITE", 500, 300, -275561., -278298., 38.0, 33.0 }
+    , { "FERROSILITE", 500, 400, -279591., -275486., 42.5, 33.0 }
+    , { "FERROSILITE", 500, 500, -284050., -272555., 46.6, 33.0 }
+    , { "FERROSILITE", 500, 600, -288895., -269516., 50.3, 33.0 }
+    , { "FERROSILITE", 500, 700, -294095., -266374., 53.7, 33.0 }
+    , { "FERROSILITE", 500, 800, -299624., -263134., 56.9, 33.0 }
+    , { "FERROSILITE", 500, 900, -305459., -259799., 59.8, 33.0 }
+    , { "FERROSILITE", 500, 1000, -311583., -256370., 62.6, 33.0 }
+    , { "FERROSILITE", 5000, 100, -265471., -279981., 26.8, 33.0 }
+    , { "FERROSILITE", 5000, 200, -268456., -277459., 32.8, 33.0 }
+    , { "FERROSILITE", 5000, 300, -272011., -274748., 38.0, 33.0 }
+    , { "FERROSILITE", 5000, 400, -276041., -271936., 42.5, 33.0 }
+    , { "FERROSILITE", 5000, 500, -280500., -269005., 46.6, 33.0 }
+    , { "FERROSILITE", 5000, 600, -285345., -265965., 50.3, 33.0 }
+    , { "FERROSILITE", 5000, 700, -290545., -262824., 53.7, 33.0 }
+    , { "FERROSILITE", 5000, 800, -296074., -259584., 56.9, 33.0 }
+    , { "FERROSILITE", 5000, 900, -301909., -256249., 59.8, 33.0 }
+    , { "FERROSILITE", 5000, 1000, -308032., -252820., 62.6, 33.0 }
+    , { "ENSTATITE", 500, 0, -348172., -369768., 14.6, 31.3 }
+    , { "ENSTATITE", 500, 100, -349946., -367776., 20.8, 31.3 }
+    , { "ENSTATITE", 500, 200, -352304., -365476., 26.2, 31.3 }
+    , { "ENSTATITE", 500, 300, -355170., -363004., 31.0, 31.3 }
+    , { "ENSTATITE", 500, 400, -358479., -360417., 35.1, 31.3 }
+    , { "ENSTATITE", 500, 500, -362181., -357740., 38.8, 31.3 }
+    , { "ENSTATITE", 500, 600, -366235., -354988., 42.2, 31.3 }
+    , { "ENSTATITE", 500, 700, -370622., -351969., 45.5, 31.3 }
+    , { "ENSTATITE", 500, 800, -375311., -349092., 48.3, 31.3 }
+    , { "ENSTATITE", 500, 900, -380269., -346216., 50.8, 31.3 }
+    , { "ENSTATITE", 500, 1000, -385467., -343327., 53.2, 31.3 }
+    , { "ENSTATITE", 5000, 100, -346582., -364412., 20.8, 31.3 }
+    , { "ENSTATITE", 5000, 200, -348940., -362112., 26.2, 31.3 }
+    , { "ENSTATITE", 5000, 300, -351806., -359641., 31.0, 31.3 }
+    , { "ENSTATITE", 5000, 400, -355115., -357053., 35.1, 31.3 }
+    , { "ENSTATITE", 5000, 500, -358817., -354376., 38.8, 31.3 }
+    , { "ENSTATITE", 5000, 600, -362871., -351624., 42.2, 31.3 }
+    , { "ENSTATITE", 5000, 700, -367256., -348603., 45.5, 31.3 }
+    , { "ENSTATITE", 5000, 800, -371945., -345726., 48.3, 31.3 }
+    , { "ENSTATITE", 5000, 900, -376903., -342850., 50.8, 31.3 }
+    , { "ENSTATITE", 5000, 1000, -382101., -339961., 53.2, 31.3 }
     , { "QUARTZ", 500, 0, -204140., -217640., 9.0, 22.6 }
     , { "QUARTZ", 500, 100, -205214., -216518., 12.4, 22.8 }
     , { "QUARTZ", 500, 200, -206617., -215202., 15.6, 22.9 }
@@ -217,22 +267,172 @@ namespace
     };
 } // namespace
 
-TEST_CASE("minerals against SUPCRT92, including beyond Tmax and across phase transitions")
+// The entropies of the alpha-beta transition of quartz (cal/mol/K): hkf's,
+// from the Clapeyron relation of its volumes and slope, and SUPCRT92's.
+    constexpr auto
+hkf_quartz_transition_entropy = 38.5 * (0.2372e2 - 0.23348e2)
+    / bar_cm3_per_calorie;
+    constexpr auto
+supcrt92_quartz_transition_entropy = 0.342;
+
+// To SUPCRT92's digits: within half a unit of its last digit, plus, for G,
+// H and S, the excess of its volume integral (see supcrt92_tools.hpp).
+// Where quartz is between its transitions (also for coesite), SUPCRT92
+// subtracts its entropy of transition from S, and T times it from H,
+// outside its volume integral; and that entropy differs from hkf's.
+TEST_CASE("minerals: SUPCRT92")
 {
-    for (const auto& r: references)
+        using calculisto::thermodynamics::hkf::tests::in_supcrt92_units;
+        using calculisto::thermodynamics::hkf::tests::printed_half_unit;
+        using
+    calculisto::thermodynamics::hkf::tests::supcrt92_volume_integral_excess;
+        using
+    calculisto::thermodynamics::hkf::tests::quartz_between_its_transitions;
+        using std::abs;
+    for (auto const& r: references)
     {
-        INFO(r.name, " at ", r.T, " °C, ", r.P, " bar");
-            const auto
-        p = compute_properties (
-              database::supcrt92_prons.get_mineral (r.name)
-            , r.T + 273.15
-            , r.P * 1e5
-        );
-        // SUPCRT92 prints G and H to 1 cal/mol, S and V to 0.1.
-        CHECK(std::fabs (p.gibbs_energy / joule_per_calorie - r.G) <= 1.5);
-        CHECK(std::fabs (p.enthalpy / joule_per_calorie - r.H) <= 1.5);
-        CHECK(std::fabs (p.entropy / joule_per_calorie - r.S) <= 0.06);
-        CHECK(std::fabs (p.volume * 1e6 - r.V) <= 0.06);
+        CAPTURE(r.name);
+        CAPTURE(r.P);
+        CAPTURE(r.T);
+            auto const&
+        data = database::supcrt92_prons.get_mineral (r.name);
+            auto const
+        T = r.T + 273.15;
+            auto const
+        value = in_supcrt92_units (compute_properties (data, T, r.P * 1e5));
+            auto const
+        at_P_ref = in_supcrt92_units (compute_properties (data, T, P_ref));
+            auto const
+        transition = (r.name == "QUARTZ" or r.name == "COESITE")
+            and quartz_between_its_transitions (T, r.P);
+            auto const
+        transition_entropy = transition ? hkf_quartz_transition_entropy : 0.;
+            auto const
+        transition_entropy_difference = transition
+            ? hkf_quartz_transition_entropy - supcrt92_quartz_transition_entropy
+            : 0.;
+            auto const
+        volume_integral = std::array {
+              value[0] - at_P_ref[0]
+            , value[1] - at_P_ref[1] + T * transition_entropy
+            , value[2] - at_P_ref[2] + transition_entropy
+        };
+            auto const
+        difference_from_supcrt92 = std::array {
+              0.
+            , T * transition_entropy_difference
+            , transition_entropy_difference
+            , 0.
+        };
+            auto const
+        reference = std::array { r.G, r.H, r.S, r.V };
+        for (auto i = 0uz; i < reference.size (); ++i)
+        {
+            CAPTURE(i);
+                auto const
+            excess = i < 3
+                ? supcrt92_volume_integral_excess * abs (volume_integral[i])
+                : 0.;
+                auto const
+            tolerance = printed_half_unit[i]
+                + excess
+                + abs (difference_from_supcrt92[i]);
+            CHECK(abs (value[i] - reference[i]) <= tolerance);
+        }
+    }
+}
+
+// The derivatives of the properties of every mineral of the database: V =
+// dG/dP, S = -dG/dT, Cp = dH/dT. Away from their phase transitions (by 1 K),
+// at P_ref and at P, where the properties have kinks.
+//
+// Between a transition crossed at P_ref and the same at P, where the phase
+// at P is that of lower temperature (ferrosilite at 5000 bar and 200 C,
+// enstatite at 1000 C), the volume integral crosses the transition at
+// P_t = P_ref + dP/dT (T - T_t), which depends on T, and the entropy lacks
+// its derivative: S - (-dG/dT) and dH/dT - Cp are DV_t dP/dT (0.375 and
+// 1.297 J/mol/K), in SUPCRT92's code (pttrms) as in Johnson et al. (1992,
+// eqs. 78 and 80), whose sums of the enthalpies of transition differ (see
+// compute_properties). To be decided: until then, the check is that of this
+// difference. Quartz, which SUPCRT92 computes apart with that derivative,
+// is checked across it.
+TEST_CASE("minerals: derivatives")
+{
+        using calculisto::thermodynamics::hkf::tests::check_derivative;
+        using
+    properties_t = molal_properties_t <double>;
+    for (auto const& raw_data: database::supcrt92_prons_data::minerals)
+    for (auto const P_in_bar: { 1., 500., 2000., 5000. })
+    for (auto const T_in_C: { 25., 200., 400., 600., 800., 1000. })
+    {
+        // The data as the database gives them, with its invalid values
+        // replaced.
+            auto const
+        data = database::supcrt92_prons.get_mineral (raw_data.name);
+        CAPTURE(data.name);
+        CAPTURE(P_in_bar);
+        CAPTURE(T_in_C);
+            auto const
+        T = T_in_C + 273.15;
+            auto
+        near_a_transition = false;
+        // DV_t dP/dT (J/mol/K) of the transitions between P_ref and P.
+            auto
+        missing_entropy = 0.;
+        for (auto i = 0uz; i < data.max_phase_transition_count; ++i)
+        {
+                auto const
+            T_transition_at_P = data.dP_dT[i] == 0
+                ? data.T[i]
+                : data.T[i] + (P_in_bar - P_ref_in_bar) / data.dP_dT[i];
+            near_a_transition = near_a_transition
+                or std::fabs (T - data.T[i]) < 1
+                or std::fabs (T - T_transition_at_P) < 1;
+            if (
+                    T > data.T[i]
+                and T < T_transition_at_P
+                and data.name != "QUARTZ"
+            ){
+                missing_entropy += data.DVt[i] * data.dP_dT[i] * 0.1;
+            }
+        }
+        if (near_a_transition)
+        {
+            continue;
+        }
+            auto const
+        property = [&] (auto member, double sign = 1, double offset = 0)
+        {
+            return [&data, member, sign, offset] (double T_, double P_)
+            {
+                return sign * compute_properties (data, T_, P_).*member
+                    + offset;
+            };
+        };
+            auto const
+        P = P_in_bar * 1e5;
+        CHECK(check_derivative <1> (
+              property (&properties_t::gibbs_energy)
+            , property (&properties_t::volume)
+            , T
+            , P
+        ));
+        CHECK(check_derivative <0> (
+              property (&properties_t::gibbs_energy)
+            , property (&properties_t::entropy, -1, missing_entropy)
+            , T
+            , P
+        ));
+        CHECK(check_derivative <0> (
+              property (&properties_t::enthalpy)
+            , property (
+                  &properties_t::isobaric_heat_capacity
+                , 1
+                , missing_entropy
+              )
+            , T
+            , P
+        ));
     }
 }
 
@@ -240,7 +440,7 @@ TEST_CASE("aqueous species without equation-of-state parameters")
 {
     // SUPCRT92 marks the missing a1-a4 of HNO3,aq with 999, scaled like the
     // parameters; they are set to 0, as SUPCRT92 does.
-        const auto
+        auto const
     d = database::supcrt92_prons.get_aqueous_species ("HNO3,aq");
     CHECK(d.a_1 == 0);
     CHECK(d.a_2 == 0);
