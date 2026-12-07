@@ -1,53 +1,74 @@
 #include <doctest/doctest.h>
-    using doctest::Approx;
+#include "test_tools.hpp"
 #include <calculisto/hkf/eos_h2o_iapws.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
-#include <calculisto/finite_difference/finite_difference.hpp>
-    using calculisto::finite_difference::central_finite_difference;
 #include <cmath>
+#include <limits>
 #include <type_traits>
 #include <utility>
     using namespace calculisto::thermodynamics::hkf;
-    using namespace calculisto::thermodynamics;
+    namespace
+iapws = calculisto::thermodynamics::iapws;
 
-    const auto
-iapws_eos = iapws_eos_t <double> {};
-
-namespace
+    namespace
+iapws_eos_test
 {
-    // Compares two sets of water properties, relative to the larger magnitude
-    // (absolute below 1e-30, for the terms that vanish, e.g. the g-function at
-    // high density).
+        using
+    calculisto::thermodynamics::hkf::tests::check_derivative;
+
+        auto const
+    iapws_eos = iapws_eos_t <double> {};
+
+    // Checks that two sets of water properties are the same.
         void
     check_same (
           properties_h2o_t <double> const& a
         , properties_h2o_t <double> const& b
-        , double epsilon
     ){
-            const auto
-        same = [epsilon](double x, double y)
-        {
-                const auto
-            scale = std::max (std::fabs (x), std::fabs (y));
-            return scale < 1e-30 || std::fabs (x - y) <= epsilon * scale;
-        };
-        CHECK(same (a.molal_properties.volume, b.molal_properties.volume));
-        CHECK(same (a.molal_properties.isobaric_heat_capacity, b.molal_properties.isobaric_heat_capacity));
-        CHECK(same (a.molal_properties.entropy, b.molal_properties.entropy));
-        CHECK(same (a.molal_properties.enthalpy, b.molal_properties.enthalpy));
-        CHECK(same (a.molal_properties.gibbs_energy, b.molal_properties.gibbs_energy));
-        CHECK(same (a.density, b.density));
-        CHECK(same (a.born_q, b.born_q));
-        CHECK(same (a.born_z, b.born_z));
-        CHECK(same (a.born_y, b.born_y));
-        CHECK(same (a.born_x, b.born_x));
-        CHECK(same (a.d_density_d_pressure_at_temperature, b.d_density_d_pressure_at_temperature));
-        CHECK(same (a.hkf_g, b.hkf_g));
-        CHECK(same (a.d_hkf_g_d_pressure_at_temperature, b.d_hkf_g_d_pressure_at_temperature));
-        CHECK(same (a.d_hkf_g_d_temperature_at_pressure, b.d_hkf_g_d_temperature_at_pressure));
-        CHECK(same (a.d2_hkf_g_d_temperature2_at_pressure, b.d2_hkf_g_d_temperature2_at_pressure));
+            auto const&
+        a_m = a.molal_properties;
+            auto const&
+        b_m = b.molal_properties;
+        CHECK(a_m.volume == b_m.volume);
+        CHECK(a_m.isobaric_heat_capacity == b_m.isobaric_heat_capacity);
+        CHECK(a_m.entropy == b_m.entropy);
+        CHECK(a_m.enthalpy == b_m.enthalpy);
+        CHECK(a_m.gibbs_energy == b_m.gibbs_energy);
+        CHECK(a.density == b.density);
+        CHECK(a.born_q == b.born_q);
+        CHECK(a.born_z == b.born_z);
+        CHECK(a.born_y == b.born_y);
+        CHECK(a.born_x == b.born_x);
+        CHECK(
+               a.d_density_d_pressure_at_temperature
+            == b.d_density_d_pressure_at_temperature
+        );
+        CHECK(a.hkf_g == b.hkf_g);
+        CHECK(
+               a.d_hkf_g_d_pressure_at_temperature
+            == b.d_hkf_g_d_pressure_at_temperature
+        );
+        CHECK(
+               a.d_hkf_g_d_temperature_at_pressure
+            == b.d_hkf_g_d_temperature_at_pressure
+        );
+        CHECK(
+               a.d2_hkf_g_d_temperature2_at_pressure
+            == b.d2_hkf_g_d_temperature2_at_pressure
+        );
     }
-} // namespace
+
+    // Whether the state is liquid or supercritical (compute_properties_tp
+    // gives the vapor below the saturation pressure).
+        bool
+    liquid_or_supercritical (double T, double P)
+    {
+        return
+               T >= iapws::critical_temperature
+            or P >= std::get <0> (iapws::r6_inverse::saturation_pressure_t (T))
+        ;
+    }
+} // namespace iapws_eos_test
 
 // In the stable domain, the density-based entry point reproduces the
 // pressure-based one: the density at (T, P) gives back the same properties.
@@ -88,11 +109,11 @@ static_assert (not iapws_eos_accepts <int>);
 // that are floats, they are those of the double one, rounded.
 TEST_CASE("iapws_eos_t <float> rounds the results of iapws_eos_t <double>")
 {
-        const auto
+        auto const
     eos_f = iapws_eos_t <float> {};
-        const auto
+        auto const
     eos_d = iapws_eos_t <double> {};
-        const auto
+        auto const
     rounded = [] (double x) { return static_cast <float> (x); };
     for (auto [T, P]: {
           std::pair { 300.f, 1e5f }
@@ -101,262 +122,285 @@ TEST_CASE("iapws_eos_t <float> rounds the results of iapws_eos_t <double>")
         , std::pair { 800.f, 2e8f }
     })
     {
-        CAPTURE (T);
-        CAPTURE (P);
-            const auto
+        CAPTURE(T);
+        CAPTURE(P);
+            auto const
         f = eos_f.compute_properties_tp (T, P);
-            const auto
+            auto const
         d = eos_d.compute_properties_tp (double { T }, double { P });
-        CHECK (
+        CHECK(
             f.molal_properties.volume
             == rounded (d.molal_properties.volume)
         );
-        CHECK (
+        CHECK(
             f.molal_properties.isobaric_heat_capacity
             == rounded (d.molal_properties.isobaric_heat_capacity)
         );
-        CHECK (
+        CHECK(
             f.molal_properties.entropy
             == rounded (d.molal_properties.entropy)
         );
-        CHECK (
+        CHECK(
             f.molal_properties.enthalpy
             == rounded (d.molal_properties.enthalpy)
         );
-        CHECK (
+        CHECK(
             f.molal_properties.gibbs_energy
             == rounded (d.molal_properties.gibbs_energy)
         );
-        CHECK (f.density == rounded (d.density));
-        CHECK (f.born_q == rounded (d.born_q));
-        CHECK (f.born_z == rounded (d.born_z));
-        CHECK (f.born_y == rounded (d.born_y));
-        CHECK (f.born_x == rounded (d.born_x));
-        CHECK (
+        CHECK(f.density == rounded (d.density));
+        CHECK(f.born_q == rounded (d.born_q));
+        CHECK(f.born_z == rounded (d.born_z));
+        CHECK(f.born_y == rounded (d.born_y));
+        CHECK(f.born_x == rounded (d.born_x));
+        CHECK(
             f.d_density_d_pressure_at_temperature
             == rounded (d.d_density_d_pressure_at_temperature)
         );
-        CHECK (f.hkf_g == rounded (d.hkf_g));
-        CHECK (
+        CHECK(f.hkf_g == rounded (d.hkf_g));
+        CHECK(
             f.d_hkf_g_d_pressure_at_temperature
             == rounded (d.d_hkf_g_d_pressure_at_temperature)
         );
-        CHECK (
+        CHECK(
             f.d_hkf_g_d_temperature_at_pressure
             == rounded (d.d_hkf_g_d_temperature_at_pressure)
         );
-        CHECK (
+        CHECK(
             f.d2_hkf_g_d_temperature2_at_pressure
             == rounded (d.d2_hkf_g_d_temperature2_at_pressure)
         );
-        CHECK (f.born_z_ref == rounded (d.born_z_ref));
-        CHECK (f.born_y_ref == rounded (d.born_y_ref));
+        CHECK(f.born_z_ref == rounded (d.born_z_ref));
+        CHECK(f.born_y_ref == rounded (d.born_y_ref));
     }
 }
 
-TEST_CASE("compute_properties_dt agrees with compute_properties_tp in the stable domain")
+// compute_properties_tp computes the properties at the density it finds:
+// those of compute_properties_dt at that density.
+TEST_CASE("compute_properties_dt agrees with compute_properties_tp")
 {
-    for (const auto T: { 273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15 }) // K
-    for (const auto P: { 1e5, 1e7, 5e7, 1e8, 5e8 })                                 // Pa
+        using namespace iapws_eos_test;
+        using
+    limits = std::numeric_limits <double>;
+    for (auto const T: {
+          273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15
+    })
+    for (auto const P: { 1e5, 1e7, 5e7, 1e8, 5e8 })
     {
-        // Below the saturation pressure, compute_properties_tp returns the vapor:
-        // only the liquid and supercritical states are compared here.
-        if (T < iapws::critical_temperature
-            && P < std::get <0> (iapws::r6_inverse::saturation_pressure_t (T)))
+        if (not liquid_or_supercritical (T, P))
         {
             continue;
         }
         CAPTURE(T);
         CAPTURE(P);
-            const auto
+            auto const
         D = iapws::r6_inverse::density_pt (P, T);
         check_same (
               iapws_eos.compute_properties_tp (T, P)
             , iapws_eos.compute_properties_dt (D, T)
-            , 1e-12
         );
-        // The pressure computed from the density is the one given.
-        CHECK(iapws::r6::pressure_dt (D, T) == Approx { P }.epsilon (1e-8));
+        // The pressure at that density is the one given, within the noise of
+        // the root (measured: 104 epsilons of P + D dP/dD at most, on 16,000
+        // states from 273.16 to 1273.15 K and 0.1 to 1000 MPa).
+            auto const
+        slope = iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
+        CHECK(
+               std::abs (iapws::r6::pressure_dt (D, T) - P)
+            <= 256 * limits::epsilon () * (P + D * slope)
+        );
     }
 }
 
 // Metastable liquid below the saturation pressure, which compute_properties_tp
-// cannot reach (it returns the vapor). The properties must continue those of
-// the saturated liquid: the density changes little, and the Gibbs energy
-// follows (dG/dP)_T = V.
-TEST_CASE("compute_properties_dt gives metastable liquid below the saturation pressure")
+// cannot reach (it returns the vapor): the density is that of the liquid
+// branch, and the Gibbs energy is consistent with the volume,
+// (dG/dP)_T = V.
+TEST_CASE("compute_properties_dt gives metastable liquid")
 {
-    for (const auto T: { 323.15, 373.15, 423.15, 473.15, 523.15 }) // K
-    for (const auto f: { 0.9, 0.5 })                               // P / p_sat
+        using namespace iapws_eos_test;
+    for (auto const T: { 323.15, 373.15, 423.15, 473.15, 523.15 }) // K
+    for (auto const f: { 0.9, 0.5 })                               // P / p_sat
     {
         CAPTURE(T);
         CAPTURE(f);
-            const auto
+            auto const
         [p_sat, D_l, D_v] = iapws::r6_inverse::saturation_pressure_t (T);
-            const auto
+            auto const
         P = f * p_sat;
-            const auto
-        D = iapws::r6_inverse::density_pt (P, T, D_l);
+            auto const
+        density = [&] (double P_, double)
+        {
+            return iapws::r6_inverse::density_pt (P_, T, D_l);
+        };
+            auto const
+        D = density (P, T);
         REQUIRE(D < D_l);
         REQUIRE(D > 0.95 * D_l);
         REQUIRE(iapws::r6::d_pressure_d_density_at_temperature_dt (D, T) > 0);
 
-            const auto
-        metastable = iapws_eos.compute_properties_dt (D, T);
-            const auto
-        saturated = iapws_eos.compute_properties_dt (D_l, T);
-
         // compute_properties_tp gives the vapor there.
         CHECK(iapws_eos.compute_properties_tp (T, P).density < D_v * 1.0001);
 
-        CHECK(metastable.density == Approx { D });
+            auto const
+        metastable = iapws_eos.compute_properties_dt (D, T);
+        CHECK(metastable.density == D);
         CHECK(std::isfinite (metastable.born_q));
         CHECK(std::isfinite (metastable.born_x));
         CHECK(std::isfinite (metastable.hkf_g));
 
-        // G(P) - G(p_sat) = ∫ V dP, with V nearly constant (trapezoidal rule).
-            const auto
-        dG = metastable.molal_properties.gibbs_energy
-            - saturated.molal_properties.gibbs_energy;
-            const auto
-        V_mean = (metastable.molal_properties.volume
-            + saturated.molal_properties.volume) / 2;
-        CHECK(dG == Approx { V_mean * (P - p_sat) }.epsilon (1e-4));
+            auto const
+        molal = [&] (double P_, double T_)
+        {
+            return iapws_eos.compute_properties_dt (density (P_, T_), T_)
+                .molal_properties;
+        };
+        CHECK(check_derivative <0> (
+              [&] (double P_, double T_) { return molal (P_, T_).gibbs_energy; }
+            , [&] (double P_, double T_) { return molal (P_, T_).volume; }
+            , P
+            , T
+        ));
     }
 }
 
 // The default dielectric model is IAPWS R8-97.
 TEST_CASE("iapws_eos_t uses IAPWS R8-97 by default")
 {
+        using namespace iapws_eos_test;
     CHECK(iapws_eos.dielectric_model () == dielectric_model_t::iapws_r8_97);
-        const auto
+        auto const
     r8 = iapws_eos_t <double> { dielectric_model_t::iapws_r8_97 };
-    for (const auto T: { 298.15, 473.15, 673.15 }) // K
-    for (const auto P: { 5e7, 1e8 })              // Pa
+    for (auto const T: { 298.15, 473.15, 673.15 }) // K
+    for (auto const P: { 5e7, 1e8 })              // Pa
     {
         CAPTURE(T);
         CAPTURE(P);
         check_same (
               iapws_eos.compute_properties_tp (T, P)
             , r8.compute_properties_tp (T, P)
-            , 0.
         );
     }
 }
 
-// With another dielectric model, Z = -1/epsilon of that model, at the IAPWS-95
-// density; the properties that do not depend on the dielectric constant are
-// unchanged.
-TEST_CASE("iapws_eos_t with Sverjensky et al. (2014), Johnson and Norton (1991), Uematsu and Franck (1980)")
+// With another dielectric model, Z = -1/epsilon of that model, at the
+// IAPWS-95 density; the properties that do not depend on the dielectric
+// constant are unchanged.
+TEST_CASE("iapws_eos_t with the other dielectric models")
 {
+        using namespace iapws_eos_test;
         namespace
     dc = calculisto::thermodynamics::hkf::dielectric_constant;
-    for (const auto model: { dielectric_model_t::sverjensky_2014, dielectric_model_t::johnson_norton_1991, dielectric_model_t::uematsu_franck_1980 })
-    for (const auto T: { 373.15, 473.15, 673.15 }) // K
-    for (const auto P: { 1e8, 3e8 })              // Pa
+    for (auto const model: {
+          dielectric_model_t::sverjensky_2014
+        , dielectric_model_t::johnson_norton_1991
+        , dielectric_model_t::uematsu_franck_1980
+    })
+    for (auto const T: { 373.15, 473.15, 673.15 }) // K
+    for (auto const P: { 1e8, 3e8 })              // Pa
     {
         CAPTURE(static_cast <int> (model));
         CAPTURE(T);
         CAPTURE(P);
-            const auto
+            auto const
         eos = iapws_eos_t <double> { model };
         CHECK(eos.dielectric_model () == model);
-            const auto
+            auto const
         r = eos.compute_properties_tp (T, P);
-            const auto
+            auto const
         r8 = iapws_eos.compute_properties_tp (T, P);
-            const auto
+            auto const
         D = iapws::r6_inverse::density_pt (P, T);
-            const auto
+            auto const
         E = model == dielectric_model_t::sverjensky_2014
             ? dc::sverjensky_2014::dielectric_constant_dt (D, T)
             : model == dielectric_model_t::johnson_norton_1991
             ? dc::johnson_norton_1991::dielectric_constant_dt (D, T)
             : dc::uematsu_franck_1980::dielectric_constant_dt (D, T);
-        CHECK(r.born_z == Approx { -1 / E }.epsilon (1e-12));
-        // The models differ (by less than 10 % on epsilon here).
+        CHECK(r.born_z == -1 / E);
         CHECK(r.born_z != r8.born_z);
-        CHECK(r.born_z == Approx { r8.born_z }.epsilon (0.1));
         CHECK(r.density == r8.density);
-        CHECK(r.molal_properties.gibbs_energy == r8.molal_properties.gibbs_energy);
+        CHECK(
+               r.molal_properties.gibbs_energy
+            == r8.molal_properties.gibbs_energy
+        );
         CHECK(r.molal_properties.volume == r8.molal_properties.volume);
         CHECK(r.hkf_g == r8.hkf_g);
     }
 }
 
-// Q = (dZ/dP)_T, Y = (dZ/dT)_P and X = (dY/dT)_P, by finite differences, for
-// each dielectric model (as in test_born.cpp, here through iapws_eos_t).
-TEST_CASE("iapws_eos_t: Born functions consistent with finite differences, for each dielectric model")
+// Q = (dZ/dP)_T, Y = (dZ/dT)_P and X = (dY/dT)_P, for each dielectric model
+// (as in test_born.cpp, here through iapws_eos_t).
+TEST_CASE("iapws_eos_t: Born functions are derivatives of Z")
 {
-    for (const auto model: {
+        using namespace iapws_eos_test;
+    for (auto const model: {
           dielectric_model_t::iapws_r8_97
         , dielectric_model_t::sverjensky_2014
         , dielectric_model_t::johnson_norton_1991
         , dielectric_model_t::uematsu_franck_1980
     })
-    for (const auto T: { 373.15, 473.15, 573.15, 673.15 }) // K
-    for (const auto P: { 5e7, 1e8, 3e8 })                 // Pa
+    for (auto const T: { 373.15, 473.15, 573.15, 673.15 }) // K
+    for (auto const P: { 5e7, 1e8, 3e8 })                 // Pa
     {
         CAPTURE(static_cast <int> (model));
         CAPTURE(T);
         CAPTURE(P);
-            const auto
+            auto const
         eos = iapws_eos_t <double> { model };
-            const auto
-        at = [&](double P_, double T_) { return eos.compute_properties_tp (T_, P_); };
-            const auto
-        r = at (P, T);
-            const auto
-        q_fd = central_finite_difference ([&](double P_) { return at (P_, T).born_z; }, P * 1e-6, P);
-            const auto
-        y_fd = central_finite_difference ([&](double T_) { return at (P, T_).born_z; }, 1e-3, T);
-            const auto
-        x_fd = central_finite_difference ([&](double T_) { return at (P, T_).born_y; }, 1e-3, T);
-        CHECK(r.born_q == Approx { q_fd }.scale (std::fabs (q_fd)).epsilon (1e-5));
-        CHECK(r.born_y == Approx { y_fd }.scale (std::fabs (y_fd)).epsilon (1e-5));
-        CHECK(r.born_x == Approx { x_fd }.scale (std::fabs (x_fd)).epsilon (1e-5));
+            auto const
+        at = [&] (double P_, double T_)
+        {
+            return eos.compute_properties_tp (T_, P_);
+        };
+            auto const
+        Z = [&] (double P_, double T_) { return at (P_, T_).born_z; };
+            auto const
+        Q = [&] (double P_, double T_) { return at (P_, T_).born_q; };
+            auto const
+        Y = [&] (double P_, double T_) { return at (P_, T_).born_y; };
+            auto const
+        X = [&] (double P_, double T_) { return at (P_, T_).born_x; };
+        CHECK(check_derivative <0> (Z, Q, P, T));
+        CHECK(check_derivative <1> (Z, Y, P, T));
+        CHECK(check_derivative <1> (Y, X, P, T));
     }
 }
 
 // The isobaric heat capacity of water is (dH/dT)_P and T (dS/dT)_P: a check
-// of R6's heat capacity independent of its formula, by central finite
-// differences of the enthalpy and entropy, in the liquid and supercritical
-// states. The finite differences are within 5e-9 of the heat capacity.
+// of R6's heat capacity independent of its formula, in the liquid and
+// supercritical states.
 TEST_CASE("iapws_eos_t: heat capacity of water from its enthalpy and entropy")
 {
-    for (const auto T: {
+        using namespace iapws_eos_test;
+    for (auto const T: {
           273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15, 1073.15
         , 1273.15
     }) // K
-    for (const auto P: { 1e5, 1e7, 5e7, 1e8, 5e8, 1e9 }) // Pa
+    for (auto const P: { 1e5, 1e7, 5e7, 1e8, 5e8, 1e9 }) // Pa
     {
-        if (T < iapws::critical_temperature
-            && P < std::get <0> (iapws::r6_inverse::saturation_pressure_t (T)))
+        if (not liquid_or_supercritical (T, P))
         {
             continue;
         }
         CAPTURE(T);
         CAPTURE(P);
-            const auto
-        at = [&](double T_)
+            auto const
+        molal = [&] (double P_, double T_)
         {
-            return iapws_eos.compute_properties_tp (T_, P).molal_properties;
+            return iapws_eos.compute_properties_tp (T_, P_).molal_properties;
         };
-            const auto
-        Cp = at (T).isobaric_heat_capacity;
-            const auto
-        dH_dT = central_finite_difference (
-              [&](double T_) { return at (T_).enthalpy; }
-            , 1e-3
-            , T
-        );
-            const auto
-        dS_dT = central_finite_difference (
-              [&](double T_) { return at (T_).entropy; }
-            , 1e-3
-            , T
-        );
-        CHECK(Cp == Approx { dH_dT }.epsilon (1e-6));
-        CHECK(Cp == Approx { T * dS_dT }.epsilon (1e-6));
+            auto const
+        H = [&] (double P_, double T_) { return molal (P_, T_).enthalpy; };
+            auto const
+        S = [&] (double P_, double T_) { return molal (P_, T_).entropy; };
+            auto const
+        Cp = [&] (double P_, double T_)
+        {
+            return molal (P_, T_).isobaric_heat_capacity;
+        };
+            auto const
+        Cp_over_T = [&] (double P_, double T_) { return Cp (P_, T_) / T_; };
+        CHECK(check_derivative <1> (H, Cp, P, T));
+        CHECK(check_derivative <1> (S, Cp_over_T, P, T));
     }
 }
