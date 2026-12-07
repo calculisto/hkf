@@ -1,14 +1,10 @@
 #include <doctest/doctest.h>
-    using doctest::Approx;
 #include "test_tools.hpp"
 #include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
 #include <cmath>
 #include <limits>
 #include <vector>
     using namespace calculisto::thermodynamics::eos::water::zhang_2005;
-#include <calculisto/finite_difference/finite_difference.hpp>
-    using calculisto::finite_difference::central_finite_difference;
-
 
     struct
 table_6_entry_t
@@ -22,7 +18,7 @@ table_6_entry_t
 };
 
 // https://doi.org/10.1016/j.pepi.2004.11.003
-    const auto
+    auto const
 table_6 = std::vector <table_6_entry_t> // {{{
 {
       {523.15, 5000, 12.08, 0.01 }
@@ -632,215 +628,267 @@ zhang_duan_2005_argument_types_test
     ));
 } // namespace zhang_duan_2005_argument_types_test
 
-TEST_CASE("zhang_duan_2005")
+    namespace
+zhang_duan_2005_test
 {
-        using namespace calculisto::thermodynamics::eos::water::zhang_2005::detail;
-    for (const auto [temperature, pressure, molar_volume, delta_V]: table_6)
+        using
+    calculisto::thermodynamics::hkf::tests::check_derivative;
+
+    // The functions of density and temperature, of doubles.
+        auto const
+    pressure_of = [] (double D, double T)
     {
-            const auto
-        density_is_g_per_cm3 = molar_mass / molar_volume;
-            const auto
-        expected_density = density_is_g_per_cm3 * 1e3;
-            const auto
-        reduced_density = density_is_g_per_cm3 / critical_density;
-            const auto
-        reduced_temperature = critical_temperature / temperature;
-        INFO("T= ", temperature, " K, P= ", pressure, " MPa, expected D= ", expected_density, " kg/m3");
-        CHECK(
-            d_z_d_tr_at_dr_dr_tr ( reduced_density, reduced_temperature)
-            == Approx { central_finite_difference <1> (
-                z_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d_z_d_dr_at_tr_dr_tr ( reduced_density, reduced_temperature)
-            == Approx { central_finite_difference <0> (
-                z_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d2_z_d_tr2_at_dr_dr_tr ( reduced_density, reduced_temperature)
-            == Approx { central_finite_difference <1> (
-                d_z_d_tr_at_dr_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d_z_d_dr_at_tr_d_tr_at_dr_dr_tr (
-                  reduced_density
-                , reduced_temperature
-            )
-            == Approx { central_finite_difference <1> (
-                d_z_d_dr_at_tr_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
-            ) }
-        );
-        CHECK(
-            d2_z_d_dr2_at_tr_dr_tr ( reduced_density, reduced_temperature)
-            == Approx { central_finite_difference <0> (
-                d_z_d_dr_at_tr_dr_tr <double, double>
-                , 1e-6
-                , reduced_density
-                , reduced_temperature
-            ) }
-        );
-        // A step of 1e-3 (kg/m3 or K): with 1e-6, the rounding of the
-        // pressure's first derivatives (e.g. 5e6 Pa/K at 973.15 K) gives
-        // relative errors of 1e-5 in the second ones.
-        CHECK(
-            d_pressure_d_density_at_temperature_dt (
-                  expected_density
-                , temperature
-            )
-            == Approx { central_finite_difference <0> (
-                pressure_dt <double, double>
-                , 1e-3
-                , expected_density
-                , temperature
-            ) }
-        );
-        CHECK(
-            d_pressure_d_temperature_at_density_dt (
-                  expected_density
-                , temperature
-            )
-            == Approx { central_finite_difference <1> (
-                pressure_dt <double, double>
-                , 1e-3
-                , expected_density
-                , temperature
-            ) }
-        );
-        CHECK(
-            d2_pressure_d_density2_at_temperature_dt (
-                  expected_density
-                , temperature
-            )
-            == Approx { central_finite_difference <0> (
-                d_pressure_d_density_at_temperature_dt <double, double>
-                , 1e-3
-                , expected_density
-                , temperature
-            ) }
-        );
-        CHECK(
-            d2_pressure_d_temperature2_at_density_dt (
-                  expected_density
-                , temperature
-            )
-            == Approx { central_finite_difference <1> (
-                d_pressure_d_temperature_at_density_dt <double, double>
-                , 1e-3
-                , expected_density
-                , temperature
-            ) }
-        );
-        CHECK(
+        return pressure_dt (D, T);
+    };
+        auto const
+    d_pressure_d_density = [] (double D, double T)
+    {
+        return d_pressure_d_density_at_temperature_dt (D, T);
+    };
+        auto const
+    d_pressure_d_temperature = [] (double D, double T)
+    {
+        return d_pressure_d_temperature_at_density_dt (D, T);
+    };
+        auto const
+    d2_pressure_d_density2 = [] (double D, double T)
+    {
+        return d2_pressure_d_density2_at_temperature_dt (D, T);
+    };
+        auto const
+    d2_pressure_d_temperature2 = [] (double D, double T)
+    {
+        return d2_pressure_d_temperature2_at_density_dt (D, T);
+    };
+        auto const
+    d2_pressure_d_density_d_temperature = [] (double D, double T)
+    {
+        return
             d_pressure_d_density_at_temperature_d_temperature_at_density_dt (
-                  expected_density
-                , temperature
-            )
-            == Approx { central_finite_difference <1> (
-                d_pressure_d_density_at_temperature_dt <double, double>
-                , 1e-3
-                , expected_density
-                , temperature
-            ) }
-        );
-        /*
-        Regarding the low epsilon here, a quote form the paper: 
-
-        > Compared with the simulated data listed in Table 6, the calculated 
-        > volumes from our EOS show remarkable accuracy with an average 
-        > relative error of 0.27% and maximum error of 1.75%.
-
-        */
-        {
-                const auto
-            [density, info] = density_pt (
-                  pressure * 1e6 // S.I.
-                , temperature
-                , info::convergence
+                  D
+                , T
             );
-            CHECK(info.converged == true);
-            CHECK(info.function_threw == false);
-            CHECK(info.no_sign_change == false);
-            CHECK(
-                density 
-                == 
-                Approx { expected_density }
-                    .scale (expected_density)
-                    .epsilon (1e-2) // WARNING: low
+    };
+        auto const
+    d_density_d_temperature = [] (double D, double T)
+    {
+        return d_density_d_temperature_at_pressure_dt (D, T);
+    };
+        auto const
+    d_density_d_temperature_d_temperature = [] (double D, double T)
+    {
+        return
+            d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+                  D
+                , T
             );
-        }
-            const auto
-        density = density_pt (
-                pressure * 1e6 // S.I.
-            , temperature
-        );
-        CHECK(
-            density 
-            == 
-            Approx { expected_density }
-                .scale (expected_density)
-                .epsilon (1e-2) // WARNING: low
-        );
-        // A step of 1e3 Pa, relative tolerance (measured: 2e-8 at most in
-        // the range of the model; with a step of 1e-6 Pa, the rounding of
-        // the density gives errors of order 1, and the default scale of
-        // Approx, 1, accepted any value of the order of 1e-7).
-        CHECK(
-            d_density_d_pressure_at_temperature_dt (density, temperature)
-            == Approx { central_finite_difference (
-                [=](auto P)
-                {
-                    return density_pt (P, temperature);
-                }
-                , 1e3
-                , pressure * 1e6
-            ) }.scale (0)
-        );
-        CHECK(
-            d_density_d_temperature_at_pressure_dt (density, temperature)
-            == Approx { central_finite_difference (
-                [=](auto T)
-                {
-                    return density_pt (pressure * 1e6, T);
-                }
-                , 1e-6
-                , temperature
-            ) }
-        );
-        CHECK(
-            d_density_d_temperature_at_pressure_d_temperature_at_density_dt (density, temperature)
-            == Approx { central_finite_difference <1> (
-                d_density_d_temperature_at_pressure_dt <double, double>
-                , 1e-6
-                , density
-                , temperature
-            ) }
-        );
-        CHECK(
-            d_density_d_temperature_at_pressure_d_density_at_temperature_dt (density, temperature)
-            == Approx { central_finite_difference <0> (
-                d_density_d_temperature_at_pressure_dt <double, double>
-                , 1e-6
-                , density
-                , temperature
-            ) }
-        );
+    };
+        auto const
+    d_density_d_temperature_d_density = [] (double D, double T)
+    {
+        return
+            d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+                  D
+                , T
+            );
+    };
+
+    // The density, and its derivatives there, as functions of pressure and
+    // temperature.
+        auto const
+    density_of = [] (double P, double T)
+    {
+        return density_pt (P, T);
+    };
+        auto const
+    d_density_d_pressure_pt = [] (double P, double T)
+    {
+        return d_density_d_pressure_at_temperature_dt (density_pt (P, T), T);
+    };
+        auto const
+    d_density_d_temperature_pt = [] (double P, double T)
+    {
+        return d_density_d_temperature_at_pressure_dt (density_pt (P, T), T);
+    };
+
+    // The range of Table 6, 523 to 4273 K and 0.1 to 50 GPa (densities from 48
+    // to 1941 kg/m3), and down to 273.15 K.
+        constexpr double
+    temperatures[] { 273.15, 573.15, 1073.15, 2273.15, 4273.15 };
+        constexpr double
+    densities[] { 200., 600., 1000., 1400., 1800. };
+    // On the liquid branch: below its maximum at 373.15 K (7.9 GPa).
+        constexpr double
+    temperatures_pt[] { 373.15, 673.15, 1273.15, 2273.15, 4273.15 };
+        constexpr double
+    pressures[] { 1e8, 1e9, 5e9 };
+} // namespace zhang_duan_2005_test
+
+TEST_CASE("zhang_duan_2005: derivatives of z")
+{
+        using namespace zhang_duan_2005_test;
+        using namespace detail;
+    for (auto const temperature: temperatures)
+    for (auto const density: densities)
+    {
+            auto const
+        dr = density / 1e3 / critical_density;
+            auto const
+        tr = critical_temperature / temperature;
+        CAPTURE(dr);
+        CAPTURE(tr);
+        CHECK(check_derivative <1> (
+              z_dr_tr <double, double>
+            , d_z_d_tr_at_dr_dr_tr <double, double>
+            , dr
+            , tr
+        ));
+        CHECK(check_derivative <0> (
+              z_dr_tr <double, double>
+            , d_z_d_dr_at_tr_dr_tr <double, double>
+            , dr
+            , tr
+        ));
+        CHECK(check_derivative <1> (
+              d_z_d_tr_at_dr_dr_tr <double, double>
+            , d2_z_d_tr2_at_dr_dr_tr <double, double>
+            , dr
+            , tr
+        ));
+        CHECK(check_derivative <0> (
+              d_z_d_dr_at_tr_dr_tr <double, double>
+            , d2_z_d_dr2_at_tr_dr_tr <double, double>
+            , dr
+            , tr
+        ));
+        CHECK(check_derivative <1> (
+              d_z_d_dr_at_tr_dr_tr <double, double>
+            , d_z_d_dr_at_tr_d_tr_at_dr_dr_tr <double, double>
+            , dr
+            , tr
+        ));
+        CHECK(check_derivative <0> (
+              d_z_d_tr_at_dr_dr_tr <double, double>
+            , d_z_d_dr_at_tr_d_tr_at_dr_dr_tr <double, double>
+            , dr
+            , tr
+        ));
     }
 }
+
+TEST_CASE("zhang_duan_2005: derivatives at D and T")
+{
+        using namespace zhang_duan_2005_test;
+    for (auto const temperature: temperatures)
+    for (auto const density: densities)
+    {
+        CAPTURE(temperature);
+        CAPTURE(density);
+        CHECK(check_derivative <0> (
+              pressure_of
+            , d_pressure_d_density
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              pressure_of
+            , d_pressure_d_temperature
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <0> (
+              d_pressure_d_density
+            , d2_pressure_d_density2
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              d_pressure_d_temperature
+            , d2_pressure_d_temperature2
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              d_pressure_d_density
+            , d2_pressure_d_density_d_temperature
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <0> (
+              d_pressure_d_temperature
+            , d2_pressure_d_density_d_temperature
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              d_density_d_temperature
+            , d_density_d_temperature_d_temperature
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <0> (
+              d_density_d_temperature
+            , d_density_d_temperature_d_density
+            , density
+            , temperature
+        ));
+    }
+}
+
+TEST_CASE("zhang_duan_2005: derivatives at P and T")
+{
+        using namespace zhang_duan_2005_test;
+    for (auto const temperature: temperatures_pt)
+    for (auto const pressure: pressures)
+    {
+        CAPTURE(temperature);
+        CAPTURE(pressure);
+        CHECK(check_derivative <0> (
+              density_of
+            , d_density_d_pressure_pt
+            , pressure
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              density_of
+            , d_density_d_temperature_pt
+            , pressure
+            , temperature
+        ));
+    }
+}
+
+// The paper compares the model with the molar volumes of Table 6 (from
+// molecular dynamics): "an average relative error of 0.27% and maximum error
+// of 1.75%". Ours: 0.2716 % and 1.734 %, within half a unit of the last
+// digit of the average, and below the maximum.
+TEST_CASE("zhang_duan_2005: Table 6")
+{
+        auto
+    sum = 0.;
+    for (auto const [temperature, pressure, molar_volume, delta_V]: table_6)
+    {
+        CAPTURE(temperature);
+        CAPTURE(pressure);
+            auto const
+        [volume, info] = molar_volume_pt (
+              pressure * 1e6 // MPa -> Pa
+            , temperature
+            , info::convergence
+        );
+        CHECK(info.converged);
+        CHECK(not info.function_threw);
+        CHECK(not info.no_sign_change);
+            auto const
+        error = std::abs (volume * 1e6 - molar_volume) / molar_volume;
+        CHECK(error <= 1.75e-2);
+        sum += error;
+    }
+        auto const
+    average = sum / static_cast <double> (table_6.size ());
+    CHECK(std::abs (average - 0.27e-2) <= 0.005e-2);
+}
+
 // The density is found on the liquid branch of the isotherm: before, Newton's
 // method from 1800 kg/m3 found a root beyond the maximum of the branch at low
 // temperatures, where the pressure decreases with the density (e.g. 1784
@@ -876,11 +924,11 @@ TEST_CASE("zhang_duan_2005 liquid branch")
         );
         // Within the noise of the pressure (measured: 5 epsilons of
         // density + pressure / slope at most in the range of the model).
-        CHECK (
+        CHECK(
                std::fabs (density - expected)
             <= 16 * limits::epsilon () * (density + pressure / slope)
         );
-        CHECK (
+        CHECK(
                molar_volume_pt (pressure, temperature)
             == molar_mass * 1e-3 / density
         );
@@ -903,8 +951,8 @@ TEST_CASE("zhang_duan_2005 liquid branch")
                       density
                     , temperature
                 );
-                CHECK (slope > 0);
-                CHECK (
+                CHECK(slope > 0);
+                CHECK(
                        std::fabs (pressure_dt (density, temperature) - pressure)
                     <= 16 * limits::epsilon () * (density * slope + pressure)
                 );
@@ -912,16 +960,16 @@ TEST_CASE("zhang_duan_2005 liquid branch")
             catch (no_liquid_root_e const&)
             {
                 // Above the maximum of the branch, at low temperatures.
-                CHECK (temperature < 500.);
+                CHECK(temperature < 500.);
             }
         }
     }
     // Above the maximum of the branch at 273.15 K (2.5 GPa), and below the
     // minimum of the loop at 650 K, where only a vapour exists.
-    CHECK_THROWS_AS (density_pt (3.2e9, 273.15), no_liquid_root_e);
-    CHECK_THROWS_AS (density_pt (2e10, 273.15), no_liquid_root_e);
-    CHECK_THROWS_AS (density_pt (1e6, 650.), no_liquid_root_e);
-    CHECK_THROWS_AS (molar_volume_pt (3.2e9, 273.15), no_liquid_root_e);
+    CHECK_THROWS_AS(density_pt (3.2e9, 273.15), no_liquid_root_e);
+    CHECK_THROWS_AS(density_pt (2e10, 273.15), no_liquid_root_e);
+    CHECK_THROWS_AS(density_pt (1e6, 650.), no_liquid_root_e);
+    CHECK_THROWS_AS(molar_volume_pt (3.2e9, 273.15), no_liquid_root_e);
     // The info counts the evaluations of the bracketing too: those of
     // Brent's method on the bracket, plus those that found it.
         auto const
@@ -936,8 +984,8 @@ TEST_CASE("zhang_duan_2005 liquid branch")
         , {}
         , info::evaluations
     );
-    CHECK (same_density == density);
-    CHECK (
+    CHECK(same_density == density);
+    CHECK(
            info.evaluation_count
         == brent_info.evaluation_count + bracket.evaluation_count
     );
