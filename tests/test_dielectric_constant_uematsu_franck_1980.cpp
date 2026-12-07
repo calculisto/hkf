@@ -1,20 +1,17 @@
 #include <doctest/doctest.h>
-    using doctest::Approx;
 #include "test_tools.hpp"
 #include <calculisto/hkf/dielectric_constant_uematsu_franck_1980.hpp>
-#include <calculisto/finite_difference/finite_difference.hpp>
+#include <calculisto/iapws/r6.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
-    using calculisto::finite_difference::central_finite_difference;
 
-
-    using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980;
-
+    namespace
+dielectric_constant = calculisto::thermodynamics::hkf::dielectric_constant;
 // The functions have no precondition: they don't throw.
     namespace
 uematsu_franck_1980_noexcept_test
 {
         namespace
-    m = calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980;
+    m = dielectric_constant::uematsu_franck_1980;
     static_assert (noexcept (m::dielectric_constant_dt (1000., 300.)));
     static_assert (noexcept (
         m::d_dielectric_constant_d_density_at_temperature_dt (1000., 300.)
@@ -64,7 +61,7 @@ uematsu_franck_1980_noexcept_test
 uematsu_franck_1980_argument_types_test
 {
         namespace
-    m = calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980;
+    m = dielectric_constant::uematsu_franck_1980;
     static_assert (CALCULISTO_HKF_ACCEPTS (
           double
         , m::dielectric_constant_dt (x, x)
@@ -330,127 +327,241 @@ uematsu_franck_1980_argument_types_test
     ));
 } // namespace uematsu_franck_1980_argument_types_test
 
-TEST_CASE("dielectric_constant_uematsu_franck_1980")
+    namespace
+uematsu_franck_1980_test
 {
-        const auto
-    density = 999.;
-        const auto
-    temperature = 25 + 273.15;
-        const auto
-    reduced_temperature = temperature / reference_temperature;
-    SUBCASE("detail")
+        namespace
+    m = dielectric_constant::uematsu_franck_1980;
+        namespace
+    r6 = calculisto::thermodynamics::iapws::r6;
+        using
+    calculisto::thermodynamics::hkf::tests::check_derivative;
+
+    // The model as functions of density and temperature, of doubles.
+        auto const
+    epsilon = [] (double D, double T)
     {
-            using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980::detail;
-        CHECK(d_k_1_d_reduced_temperature (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  k_1 <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
-        CHECK(d_k_2_d_reduced_temperature (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  k_2 <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
-        CHECK(d_k_3_d_reduced_temperature (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  k_3 <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
-        CHECK(d_k_4_d_reduced_temperature (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  k_4 <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
-            using namespace calculisto::thermodynamics::hkf::dielectric_constant::uematsu_franck_1980::detail;
-        CHECK(d2_k_1_d_reduced_temperature2 (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  d_k_1_d_reduced_temperature <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
-        CHECK(d2_k_2_d_reduced_temperature2 (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  d_k_2_d_reduced_temperature <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
-        CHECK(d2_k_3_d_reduced_temperature2 (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  d_k_3_d_reduced_temperature <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
-        CHECK(d2_k_4_d_reduced_temperature2 (reduced_temperature) == Approx { 
-            central_finite_difference (
-                  d_k_4_d_reduced_temperature <double>
-                , 1e-6
-                , reduced_temperature
-            ) 
-        });
+        return m::dielectric_constant_dt (D, T);
+    };
+        auto const
+    d_epsilon_d_density = [] (double D, double T)
+    {
+        return m::d_dielectric_constant_d_density_at_temperature_dt (D, T);
+    };
+        auto const
+    d_epsilon_d_temperature = [] (double D, double T)
+    {
+        return m::d_dielectric_constant_d_temperature_at_density_dt (D, T);
+    };
+        auto const
+    d2_epsilon_d_density2 = [] (double D, double T)
+    {
+        return m::d2_dielectric_constant_d_density2_at_temperature_dt (D, T);
+    };
+        auto const
+    d2_epsilon_d_temperature2 = [] (double D, double T)
+    {
+        return m::d2_dielectric_constant_d_temperature2_at_density_dt (D, T);
+    };
+        auto const
+    d2_epsilon_d_density_d_temperature = [] (double D, double T)
+    {
+        return
+            m::d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
+                  D
+                , T
+            );
+    };
+
+    // The model with IAPWS-95's densities, as functions of pressure and
+    // temperature.
+        auto const
+    density_pt = [] (double P, double T)
+    {
+        return calculisto::thermodynamics::iapws::r6_inverse::density_pt (P, T);
+    };
+        auto const
+    epsilon_pt = [] (double P, double T)
+    {
+        return m::dielectric_constant_dt (density_pt (P, T), T);
+    };
+        auto const
+    d_epsilon_d_pressure_pt = [] (double P, double T)
+    {
+            auto const
+        D = density_pt (P, T);
+        return m::d_dielectric_constant_d_pressure_at_temperature_dt (
+              D
+            , T
+            , 1 / r6::d_pressure_d_density_at_temperature_dt (D, T)
+        );
+    };
+        auto const
+    d_epsilon_d_temperature_pt = [] (double P, double T)
+    {
+            auto const
+        D = density_pt (P, T);
+        return m::d_dielectric_constant_d_temperature_at_pressure_dt (
+              D
+            , T
+            , r6::d_density_d_temperature_at_pressure_dt (D, T)
+        );
+    };
+        auto const
+    d2_epsilon_d_temperature2_pt = [] (double P, double T)
+    {
+            auto const
+        D = density_pt (P, T);
+        return m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
+              D
+            , T
+            , r6::d_density_d_temperature_at_pressure_dt (D, T)
+            , r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+                    D
+                  , T
+              )
+            , r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+                    D
+                  , T
+              )
+        );
+    };
+
+    // The range of the model: 273.15 to 823.15 K, 0 to 1150 kg/m3.
+        constexpr double
+    temperatures[] { 273.15, 298.15, 373.15, 573.15, 823.15 };
+        constexpr double
+    densities[] { 1., 100., 500., 1000., 1150. };
+} // namespace uematsu_franck_1980_test
+
+TEST_CASE("dielectric_constant_uematsu_franck_1980: coefficients")
+{
+        using namespace uematsu_franck_1980_test;
+        using namespace m::detail;
+    for (auto const temperature: temperatures)
+    {
+            auto const
+        t = temperature / m::reference_temperature;
+        CAPTURE(t);
+        CHECK(check_derivative (
+              k_1 <double>
+            , d_k_1_d_reduced_temperature <double>
+            , t
+        ));
+        CHECK(check_derivative (
+              k_2 <double>
+            , d_k_2_d_reduced_temperature <double>
+            , t
+        ));
+        CHECK(check_derivative (
+              k_3 <double>
+            , d_k_3_d_reduced_temperature <double>
+            , t
+        ));
+        CHECK(check_derivative (
+              k_4 <double>
+            , d_k_4_d_reduced_temperature <double>
+            , t
+        ));
+        CHECK(check_derivative (
+              d_k_1_d_reduced_temperature <double>
+            , d2_k_1_d_reduced_temperature2 <double>
+            , t
+        ));
+        CHECK(check_derivative (
+              d_k_2_d_reduced_temperature <double>
+            , d2_k_2_d_reduced_temperature2 <double>
+            , t
+        ));
+        CHECK(check_derivative (
+              d_k_3_d_reduced_temperature <double>
+            , d2_k_3_d_reduced_temperature2 <double>
+            , t
+        ));
+        CHECK(check_derivative (
+              d_k_4_d_reduced_temperature <double>
+            , d2_k_4_d_reduced_temperature2 <double>
+            , t
+        ));
     }
-    CHECK(
-        d_dielectric_constant_d_density_at_temperature_dt (
-              density
-            , temperature
-        )
-        ==
-        Approx { central_finite_difference <0> (
-            dielectric_constant_dt <double, double>
-            , 1e-6
+}
+
+TEST_CASE("dielectric_constant_uematsu_franck_1980: derivatives at D and T")
+{
+        using namespace uematsu_franck_1980_test;
+    for (auto const temperature: temperatures)
+    for (auto const density: densities)
+    {
+        CAPTURE(temperature);
+        CAPTURE(density);
+        CHECK(check_derivative <0> (
+              epsilon
+            , d_epsilon_d_density
             , density
             , temperature
-        ) }
-    );
-    CHECK(
-        d2_dielectric_constant_d_density2_at_temperature_dt (
-              density
-            , temperature
-        )
-        ==
-        Approx { central_finite_difference <0> (
-            d_dielectric_constant_d_density_at_temperature_dt <double, double>
-            , 1e-6
+        ));
+        CHECK(check_derivative <1> (
+              epsilon
+            , d_epsilon_d_temperature
             , density
             , temperature
-        ) }
-    );
-    CHECK(
-        d_dielectric_constant_d_temperature_at_density_dt (
-              density
-            , temperature
-        )
-        ==
-        Approx { central_finite_difference <1> (
-            dielectric_constant_dt <double, double>
-            , 1e-6
+        ));
+        CHECK(check_derivative <0> (
+              d_epsilon_d_density
+            , d2_epsilon_d_density2
             , density
             , temperature
-        ) }
-    );
-    CHECK(
-        d2_dielectric_constant_d_temperature2_at_density_dt (
-              density
-            , temperature
-        )
-        ==
-        Approx { central_finite_difference <1> (
-            d_dielectric_constant_d_temperature_at_density_dt <double, double>
-            , 1e-6
+        ));
+        CHECK(check_derivative <1> (
+              d_epsilon_d_temperature
+            , d2_epsilon_d_temperature2
             , density
             , temperature
-        ) }
-    );
+        ));
+        CHECK(check_derivative <1> (
+              d_epsilon_d_density
+            , d2_epsilon_d_density_d_temperature
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <0> (
+              d_epsilon_d_temperature
+            , d2_epsilon_d_density_d_temperature
+            , density
+            , temperature
+        ));
+    }
+}
+
+// With IAPWS-95's densities, at pressures above the critical one (no phase
+// boundary within the steps), up to 100 MPa (see the table of the release).
+TEST_CASE("dielectric_constant_uematsu_franck_1980: derivatives at P and T")
+{
+        using namespace uematsu_franck_1980_test;
+    for (auto const temperature: temperatures)
+    for (auto const pressure: { 25e6, 50e6, 100e6 })
+    {
+        CAPTURE(temperature);
+        CAPTURE(pressure);
+        CHECK(check_derivative <0> (
+              epsilon_pt
+            , d_epsilon_d_pressure_pt
+            , pressure
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              epsilon_pt
+            , d_epsilon_d_temperature_pt
+            , pressure
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              d_epsilon_d_temperature_pt
+            , d2_epsilon_d_temperature2_pt
+            , pressure
+            , temperature
+        ));
+    }
 }
 
 // The table of the release (Uematsu and Franck, 1980, Appendix C), computed
@@ -460,8 +571,9 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980")
 // epsilon at 773.15 K, 500 MPa).
 TEST_CASE("dielectric_constant_uematsu_franck_1980: table of the release")
 {
+        using namespace uematsu_franck_1980_test;
     struct point { double T, P, epsilon; }; // K, MPa
-    for (const auto [T, P, epsilon]: {
+    for (auto const [T, P, expected]: {
           point { 273.15,  10., 88.28 }
         , point { 298.15,  10., 78.85 }
         , point { 298.15, 100., 82.08 }
@@ -476,9 +588,10 @@ TEST_CASE("dielectric_constant_uematsu_franck_1980: table of the release")
     {
         CAPTURE(T);
         CAPTURE(P);
-            const auto
-        D = calculisto::thermodynamics::iapws::r6_inverse::density_pt (P * 1e6, T);
-        CHECK(dielectric_constant_dt (D, T) == Approx { epsilon }.epsilon (3e-3));
+        CHECK(
+               epsilon_pt (P * 1e6, T)
+            == doctest::Approx { expected }.epsilon (3e-3)
+        );
     }
 }
 // vim: foldmethod=marker
