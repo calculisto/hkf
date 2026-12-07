@@ -1,6 +1,7 @@
 #pragma once
 #include <calculisto/finite_difference/finite_difference.hpp>
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <cstddef>
 #include <limits>
@@ -58,10 +59,11 @@ detail
 {
     // The noise of F along its argument Index at x: the largest second
     // difference at a step of 4 ulps of the argument (where the curvature
-    // contributes nothing), over 17 points around x, divided by 4 (a second
-    // difference of values off by at most s is off by at most 4 s); plus the
-    // rounding of the value itself, invisible to the second differences where
-    // F changes by less than an ulp over 4 ulps of its argument.
+    // contributes nothing), over 17 points around x (F evaluated once at each
+    // of the 19 points involved), divided by 4 (a second difference of values
+    // off by at most s is off by at most 4 s); plus the rounding of the value
+    // itself, invisible to the second differences where F changes by less
+    // than an ulp over 4 ulps of its argument.
         template <std::size_t Index, class... X>
         auto
     noise (auto const& F, std::tuple <X...> const& x)
@@ -87,15 +89,19 @@ detail
             std::get <Index> (shifted) = y;
             return std::apply (F, shifted);
         };
+            std::array <result_t, 19>
+        values {};
+        for (auto k = std::size_t {}; k < values.size (); ++k)
+        {
+            values [k] = at (x_i + (static_cast <argument_t> (k) - 9) * delta);
+        }
             auto
         largest = result_t {};
-        for (auto j = -8; j <= 8; ++j)
+        for (auto k = std::size_t { 1 }; k + 1 < values.size (); ++k)
         {
-                auto const
-            y = x_i + j * delta;
             largest = max (
                   largest
-                , abs (at (y + delta) - 2 * at (y) + at (y - delta))
+                , abs (values [k + 1] - 2 * values [k] + values [k - 1])
             );
         }
         return largest / 4 + epsilon * abs (value);
@@ -111,9 +117,9 @@ detail
 // the truncation error is bounded by |D (h) - D (2 h)| (Richardson: three
 // times that of D (h)); the rounding errors by the noise of F, divided by h,
 // and that of D, both measured at x (detail::noise), times 8. On 60,000
-// random points of the three dielectric models, 4 is the largest factor the
-// correct derivatives need, and a relative error of 1e-9 of a derivative
-// needs from 17 to 231.
+// random points of the three dielectric models, 3.6 is the largest factor
+// the correct derivatives need, and a relative error of 1e-9 of a derivative
+// needs from 17 to 358.
     template <std::size_t Index = 0>
     auto
 check_derivative (auto const& F, auto const& D, auto const&... x)
