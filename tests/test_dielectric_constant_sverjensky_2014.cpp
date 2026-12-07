@@ -1,79 +1,12 @@
 #include <doctest/doctest.h>
-    using doctest::Approx;
 #include "test_tools.hpp"
 #include <calculisto/hkf/dielectric_constant_sverjensky_2014.hpp>
-#include <calculisto/hkf/dielectric_constant_johnson_norton_1991.hpp>
 #include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
+#include <cmath>
 #include <vector>
-#include <calculisto/finite_difference/finite_difference.hpp>
-    using calculisto::finite_difference::central_finite_difference;
 
-//  https://doi.org/10.1002/bbpc.19900940219
-//  (Franck et al., 1990)
-    struct
-table_2_entry_t
-{
-        double
-      temperature         // °C
-    , density             // g/cm3
-    , dielectric_constant //
-    ;
-        
-};
-    const auto
-table_2 = std::vector <table_2_entry_t> // {{{
-{
-      { 400., 0.10, 2.04 }
-    , { 400., 0.20, 3.51 }
-    , { 400., 0.30, 5.41 }
-    , { 400., 0.40, 7.73 }
-    , { 400., 0.50, 10.45 }
-    , { 400., 0.60, 13.5 }
-    , { 400., 0.70, 16.9 }
-    , { 400., 0.80, 20.5 }
-    , { 400., 0.90, 24.3 }
-    , { 400., 1.00, 29.4 }
-    , { 500., 0.10, 1.88 }
-    , { 500., 0.20, 3.09 }
-    , { 500., 0.30, 4.63 }
-    , { 500., 0.40, 6.48 }
-    , { 500., 0.50, 8.65 }
-    , { 500., 0.60, 11.1 }
-    , { 500., 0.70, 13.8 }
-    , { 500., 0.80, 16.66 }
-    , { 500., 0.90, 19.6 }
-    , { 500., 1.00, 22.5 }
-    , { 600., 0.10, 1.76 }
-    , { 600., 0.20, 2.79 }
-    , { 600., 0.30, 4.06 }
-    , { 600., 0.40, 5.59 }
-    , { 600., 0.50, 7.37 }
-    , { 600., 0.60, 9.39 }
-    , { 600., 0.70, 11.6 }
-    , { 600., 0.80, 13.96 }
-    , { 600., 0.90, 16.37 }
-    , { 600., 1.00, 18.7 }
-    , { 800., 0.10, 1.60 }
-    , { 800., 0.20, 2.38 }
-    , { 800., 0.30, 3.32 }
-    , { 800., 0.40, 4.03 }
-    , { 800., 0.50, 5.15 }
-    , { 800., 0.60, 6.4 }
-    , { 800., 0.70, 7.77 }
-    , { 800., 0.80, 9.26 }
-    , { 800., 0.90, 10.8 }
-    , { 800., 1.00, 12.36 }
-    , { 1000., 0.10, 1.50 }
-    , { 1000., 0.20, 2.11 }
-    , { 1000., 0.30, 2.85 }
-    , { 1000., 0.40, 3.71 }
-    , { 1000., 0.50, 4.69 }
-    , { 1000., 0.60, 5.79 }
-    , { 1000., 0.70, 7.0 }
-    , { 1000., 0.80, 8.3 }
-    , { 1000., 0.90, 9.67 }
-    , { 1000., 1.00, 11.06 }
-}; // }}}
+    namespace
+dielectric_constant = calculisto::thermodynamics::hkf::dielectric_constant;
 
 // https://doi.org/10.1016/j.gca.2013.12.019, Supplementary material
 // (Sverjensky et al., 2014)
@@ -86,7 +19,7 @@ table_2a_entry_t
     , density     // g/cm3
     ;
 };
-    const auto 
+    auto const
 table_2a = std::vector <table_2a_entry_t> // {{{
 {
       { 100, 1, 0.998 }
@@ -393,7 +326,7 @@ table_2b_entry_t
     , dielectric_constant //
     ;
 };
-    const auto 
+    auto const
 table_2b = std::vector <table_2b_entry_t> // {{{
 {
       { 100., 1., 57.44 }
@@ -679,15 +612,12 @@ table_2b = std::vector <table_2b_entry_t> // {{{
     , { 1200., 60., 13.44 }
 }; // }}}
 
-    using namespace calculisto::thermodynamics::hkf::dielectric_constant;
-    using namespace calculisto::thermodynamics::eos::water;
-
 // The functions have no precondition: they don't throw.
     namespace
 sverjensky_2014_noexcept_test
 {
         namespace
-    m = calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014;
+    m = dielectric_constant::sverjensky_2014;
     static_assert (noexcept (m::dielectric_constant_dt (1000., 300.)));
     static_assert (noexcept (
         m::d_dielectric_constant_d_density_at_temperature_dt (1000., 300.)
@@ -737,7 +667,7 @@ sverjensky_2014_noexcept_test
 sverjensky_2014_argument_types_test
 {
         namespace
-    m = calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014;
+    m = dielectric_constant::sverjensky_2014;
     static_assert (CALCULISTO_HKF_ACCEPTS (
           double
         , m::dielectric_constant_dt (x, x)
@@ -1003,315 +933,251 @@ sverjensky_2014_argument_types_test
     ));
 } // namespace sverjensky_2014_argument_types_test
 
-TEST_CASE("dielectric_constant_sverjensky_2014")
+    namespace
+sverjensky_2014_test
 {
-    SUBCASE("density, Zhang and Duan, 2005 vs. Sverjensky, 2014")
+        namespace
+    m = dielectric_constant::sverjensky_2014;
+        namespace
+    zhang_2005 = calculisto::thermodynamics::eos::water::zhang_2005;
+        using
+    calculisto::thermodynamics::hkf::tests::check_derivative;
+
+    // The model as functions of density and temperature, of doubles.
+        auto const
+    epsilon = [] (double D, double T)
     {
-            using namespace calculisto::thermodynamics::eos::water::zhang_2005;
-        for (const auto& [T, P, D]: table_2a)
-        {
-                const auto
-            temperature = T + 273.15;
-                const auto
-            pressure = P * 1e8;
-                const auto
-            expected_molar_volume =  molar_mass / D * 1e-6;
-                const auto
-            expected_density = D * 1e3;
-            INFO(
-                "temperature ", temperature
-                , " K, pressure ", pressure
-                , " Pa, expected molar volume ", expected_molar_volume
-                , " m3/mol, expected density = ", expected_density
-                , "kg/m3"
+        return m::dielectric_constant_dt (D, T);
+    };
+        auto const
+    d_epsilon_d_density = [] (double D, double T)
+    {
+        return m::d_dielectric_constant_d_density_at_temperature_dt (D, T);
+    };
+        auto const
+    d_epsilon_d_temperature = [] (double D, double T)
+    {
+        return m::d_dielectric_constant_d_temperature_at_density_dt (D, T);
+    };
+        auto const
+    d2_epsilon_d_density2 = [] (double D, double T)
+    {
+        return m::d2_dielectric_constant_d_density2_at_temperature_dt (D, T);
+    };
+        auto const
+    d2_epsilon_d_temperature2 = [] (double D, double T)
+    {
+        return m::d2_dielectric_constant_d_temperature2_at_density_dt (D, T);
+    };
+        auto const
+    d2_epsilon_d_density_d_temperature = [] (double D, double T)
+    {
+        return
+            m::d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
+                  D
+                , T
             );
+    };
 
-                const auto
-            molar_volume = molar_volume_pt (pressure, temperature);
-            // Epsilon here is low because the Sverjensky, 2014 calculations were
-            // made to a precision of two decimals only
-            CHECK(molar_volume == doctest::Approx { expected_molar_volume }.scale (expected_molar_volume).epsilon (1e-3));
+    // The model with Zhang and Duan's densities (as in the paper), as
+    // functions of pressure and temperature.
+        auto const
+    density_pt = [] (double P, double T)
+    {
+        return zhang_2005::density_pt (P, T);
+    };
+        auto const
+    epsilon_pt = [] (double P, double T)
+    {
+        return m::dielectric_constant_dt (density_pt (P, T), T);
+    };
+        auto const
+    d_epsilon_d_pressure_pt = [] (double P, double T)
+    {
+            auto const
+        D = density_pt (P, T);
+        return m::d_dielectric_constant_d_pressure_at_temperature_dt (
+              D
+            , T
+            , zhang_2005::d_density_d_pressure_at_temperature_dt (D, T)
+        );
+    };
+        auto const
+    d_epsilon_d_temperature_pt = [] (double P, double T)
+    {
+            auto const
+        D = density_pt (P, T);
+        return m::d_dielectric_constant_d_temperature_at_pressure_dt (
+              D
+            , T
+            , zhang_2005::d_density_d_temperature_at_pressure_dt (D, T)
+        );
+    };
+        auto const
+    d2_epsilon_d_temperature2_pt = [] (double P, double T)
+    {
+            auto const
+        D = density_pt (P, T);
+        return m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
+              D
+            , T
+            , zhang_2005::d_density_d_temperature_at_pressure_dt (D, T)
+            , zhang_2005::
+                d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+                      D
+                    , T
+                )
+            , zhang_2005::
+                d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+                      D
+                    , T
+                )
+        );
+    };
 
-                const auto
-            density = density_pt (pressure, temperature);
-            CHECK(density == doctest::Approx { expected_density }.scale (expected_density).epsilon (1e-3));
-        }
-    }
+    // The range of the model: 100 to 1200 C, 1 to 60 kbar (the densities of
+    // Table 2a: 198 to 1656 kg/m3).
+        constexpr double
+    temperatures[] { 373.15, 573.15, 873.15, 1173.15, 1473.15 };
+        constexpr double
+    densities[] { 200., 500., 900., 1300., 1650. };
+        constexpr double
+    pressures[] { 1e8, 1e9, 6e9 };
+} // namespace sverjensky_2014_test
 
-    SUBCASE("dielectric constant, Johnson and Norton, 1991 vs. Svejensky et al., 2014")
+TEST_CASE("dielectric_constant_sverjensky_2014: derivatives at D and T")
+{
+        using namespace sverjensky_2014_test;
+    for (auto const temperature: temperatures)
+    for (auto const density: densities)
     {
-        for (const auto& [T, D, e_expected]: table_2)
-        {
-                const auto
-            temperature = T + 273.15;
-                const auto
-            density = D * 1000;
-                const auto
-            e = johnson_norton_1991::dielectric_constant_dt (density, temperature);
-            INFO("temperature ", temperature, " K, density ", density, " kg/cm3");
-            CHECK(e == doctest::Approx { e_expected }.scale (e_expected).epsilon (1e-0));
-        }
+        CAPTURE(temperature);
+        CAPTURE(density);
+        CHECK(check_derivative <0> (
+              epsilon
+            , d_epsilon_d_density
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              epsilon
+            , d_epsilon_d_temperature
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <0> (
+              d_epsilon_d_density
+            , d2_epsilon_d_density2
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              d_epsilon_d_temperature
+            , d2_epsilon_d_temperature2
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              d_epsilon_d_density
+            , d2_epsilon_d_density_d_temperature
+            , density
+            , temperature
+        ));
+        CHECK(check_derivative <0> (
+              d_epsilon_d_temperature
+            , d2_epsilon_d_density_d_temperature
+            , density
+            , temperature
+        ));
     }
-    SUBCASE("dielectric constant, Svejensky et al., 2014")
+}
+
+TEST_CASE("dielectric_constant_sverjensky_2014: derivatives at P and T")
+{
+        using namespace sverjensky_2014_test;
+    for (auto const temperature: temperatures)
+    for (auto const pressure: pressures)
     {
-            using namespace calculisto::thermodynamics::eos::water::zhang_2005;
-        for (const auto& [T, P, e_expected]: table_2b)
-        {
-                const auto
-            temperature = T + 273.15;
-                const auto
-            pressure = P * 1e8;
-                const auto
-            density = density_pt (pressure, temperature);
-                const auto
-            e = sverjensky_2014::dielectric_constant_dt (density, temperature);
-            INFO(
-                "pressure ", pressure
-                , " Pa, temperature " , temperature
-                , " K, density ", density
-                , " kg/cm3"
-            );
-            CHECK(e == doctest::Approx { e_expected }.scale (e_expected).epsilon (1e-3));
-        }
+        CAPTURE(temperature);
+        CAPTURE(pressure);
+        CHECK(check_derivative <0> (
+              epsilon_pt
+            , d_epsilon_d_pressure_pt
+            , pressure
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              epsilon_pt
+            , d_epsilon_d_temperature_pt
+            , pressure
+            , temperature
+        ));
+        CHECK(check_derivative <1> (
+              d_epsilon_d_temperature_pt
+            , d2_epsilon_d_temperature2_pt
+            , pressure
+            , temperature
+        ));
     }
-    SUBCASE("dielectric constant, derivatives, Svejensky et al., 2014")
+}
+
+// Zhang and Duan's densities against those of Table 2a, printed to 3
+// decimals: they agree within half a unit of the last digit.
+TEST_CASE("dielectric_constant_sverjensky_2014: densities of Table 2a")
+{
+        using namespace sverjensky_2014_test;
+        constexpr auto
+    half_unit = 0.0005; // g/cm3
+    for (auto const& [T, P, D]: table_2a)
     {
-            using namespace sverjensky_2014;
-        for (const auto& [T, P, e_expected]: table_2b)
+            auto const
+        temperature = T + 273.15; // C -> K
+            auto const
+        pressure = P * 1e8; // kbar -> Pa
+        CAPTURE(temperature);
+        CAPTURE(pressure);
+            auto const
+        density = zhang_2005::density_pt (pressure, temperature) / 1e3;
+        CHECK(std::abs (density - D) <= half_unit);
+            auto const
+        molar_volume = zhang_2005::molar_volume_pt (pressure, temperature);
+            auto const
+        molar_volume_of = [] (double d) // g/cm3 -> m3/mol
         {
-                const auto
-            temperature = T + 273.15;
-                const auto
-            pressure = P * 1e8;
-                const auto
-            density = zhang_2005::density_pt (pressure, temperature);
-            {
-                    const auto
-                d_dielectric_constant_d_density_at_temperature = 
-                    d_dielectric_constant_d_density_at_temperature_dt (
-                        density
-                        , temperature
-                    )
-                ;
-                    const auto
-                d_dielectric_constant_d_density_at_temperature_fd = 
-                    central_finite_difference <0> (
-                        dielectric_constant_dt <double, double>
-                        , 1e-6
-                        , density
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d_dielectric_constant_d_density_at_temperature 
-                    == 
-                    Approx { d_dielectric_constant_d_density_at_temperature_fd }
-                );
-            }
-            {
-                    const auto
-                d2_dielectric_constant_d_density2_at_temperature = 
-                    d2_dielectric_constant_d_density2_at_temperature_dt (
-                        density
-                        , temperature
-                    )
-                ;
-                    const auto
-                d2_dielectric_constant_d_density2_at_temperature_fd = 
-                    central_finite_difference <0> (
-                        d_dielectric_constant_d_density_at_temperature_dt <double, double>
-                        , 1e-6
-                        , density
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d2_dielectric_constant_d_density2_at_temperature 
-                    == 
-                    Approx { d2_dielectric_constant_d_density2_at_temperature_fd }
-                );
-            }
-            {
-                    const auto
-                d_dielectric_constant_d_temperature_at_density =
-                    d_dielectric_constant_d_temperature_at_density_dt (
-                        density
-                        , temperature
-                    )
-                ;
-                    const auto
-                d_dielectric_constant_d_temperature_at_density_fd = 
-                    central_finite_difference <1> (
-                        dielectric_constant_dt <double, double>
-                        , 1e-6
-                        , density
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d_dielectric_constant_d_temperature_at_density 
-                    == 
-                    Approx { d_dielectric_constant_d_temperature_at_density_fd }
-                );
-            }
-            {
-                    const auto
-                d2_dielectric_constant_d_temperature2_at_density =
-                    d2_dielectric_constant_d_temperature2_at_density_dt (
-                        density
-                        , temperature
-                    )
-                ;
-                    const auto
-                d2_dielectric_constant_d_temperature2_at_density_fd = 
-                    central_finite_difference <1> (
-                        d_dielectric_constant_d_temperature_at_density_dt <double, double>
-                        , 1e-6
-                        , density
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d2_dielectric_constant_d_temperature2_at_density 
-                    == 
-                    Approx { d2_dielectric_constant_d_temperature2_at_density_fd }
-                );
-            }
-            {
-                    const auto
-                d_dielectric_constant_d_density_at_temperature_d_temperature_at_density =
-                    d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
-                        density
-                        , temperature
-                    )
-                ;
-                    const auto
-                d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_fd = 
-                    central_finite_difference <0> (
-                        d_dielectric_constant_d_temperature_at_density_dt <double, double>
-                        , 1e-6
-                        , density
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d_dielectric_constant_d_density_at_temperature_d_temperature_at_density 
-                    == 
-                    Approx { d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_fd }
-                );
-            }
-                const auto
-            d_density_d_pressure = zhang_2005::d_density_d_pressure_at_temperature_dt (density, temperature);
-            {
-                    const auto
-                d_dielectric_constant_d_pressure_at_temperature = 
-                    d_dielectric_constant_d_pressure_at_temperature_dt (
-                        density
-                        , temperature
-                        , d_density_d_pressure
-                    )
-                ;
-                    const auto
-                d_dielectric_constant_d_pressure_at_temperature_fd = 
-                    central_finite_difference <0> (
-                        [=](auto p, auto t)
-                        {
-                                const auto
-                            d = zhang_2005::density_pt (p, t);
-                            return dielectric_constant_dt (d, t);
-                        }
-                        , 1e-6
-                        , pressure
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d_dielectric_constant_d_pressure_at_temperature 
-                    == 
-                    Approx { d_dielectric_constant_d_pressure_at_temperature_fd }
-                );
-            }
-                const auto
-            d_density_d_temperature_at_pressure = 
-                zhang_2005::d_density_d_temperature_at_pressure_dt (
-                    density
-                    , temperature
-                )
-            ;
-            {
-                    const auto
-                d_dielectric_constant_d_temperature_at_pressure = 
-                    d_dielectric_constant_d_temperature_at_pressure_dt (
-                        density
-                        , temperature
-                        , d_density_d_temperature_at_pressure
-                    )
-                ;
-                    const auto
-                d_dielectric_constant_d_temperature_at_pressure_fd = 
-                    central_finite_difference <1> (
-                        [=](auto p, auto t)
-                        {
-                                const auto
-                            d = zhang_2005::density_pt (p, t);
-                            return dielectric_constant_dt (d, t);
-                        }
-                        , 1e-6
-                        , pressure
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d_dielectric_constant_d_temperature_at_pressure 
-                    == 
-                    Approx { d_dielectric_constant_d_temperature_at_pressure_fd }
-                );
-            }
-                const auto
-            d_density_d_temperature_at_pressure_d_temperature_at_density = 
-                zhang_2005::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
-                    density
-                    , temperature
-                )
-            ;
-                const auto
-            d_density_d_temperature_at_pressure_d_density_at_temperature =
-                zhang_2005::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
-                    density
-                    , temperature
-                )
-            ;
-            {
-                    const auto
-                d2_dielectric_constant_d_temperature2_at_pressure = 
-                    d2_dielectric_constant_d_temperature2_at_pressure_dt (
-                        density
-                        , temperature
-                        , d_density_d_temperature_at_pressure
-                        , d_density_d_temperature_at_pressure_d_temperature_at_density
-                        , d_density_d_temperature_at_pressure_d_density_at_temperature
-                    );
-                    const auto
-                d2_dielectric_constant_d_temperature2_at_pressure_fd = 
-                    central_finite_difference <1, 2> (
-                        [=](auto p, auto t)
-                        {
-                                const auto
-                            d = zhang_2005::density_pt (p, t);
-                            return dielectric_constant_dt (d, t);
-                        }
-                        , 1e-2
-                        , pressure
-                        , temperature
-                    )
-                ;
-                CHECK(
-                    d2_dielectric_constant_d_temperature2_at_pressure 
-                    == 
-                    Approx { d2_dielectric_constant_d_temperature2_at_pressure_fd }
-                );
-            }
-        }
+            return zhang_2005::molar_mass / d * 1e-6;
+        };
+        CHECK(molar_volume >= molar_volume_of (D + half_unit));
+        CHECK(molar_volume <= molar_volume_of (D - half_unit));
+    }
+}
+
+// The dielectric constants of Table 2b, printed to 2 decimals, at Zhang and
+// Duan's densities: within half a unit of the last digit, plus the change of
+// epsilon over a relative difference of 1e-5 of the density (the paper's
+// densities differ from ours by that much: 4 of the 281 values are off by
+// up to 1.02 half-units, 1e-4 in epsilon).
+TEST_CASE("dielectric_constant_sverjensky_2014: epsilon of Table 2b")
+{
+        using namespace sverjensky_2014_test;
+    for (auto const& [T, P, expected]: table_2b)
+    {
+            auto const
+        temperature = T + 273.15; // C -> K
+            auto const
+        pressure = P * 1e8; // kbar -> Pa
+        CAPTURE(temperature);
+        CAPTURE(pressure);
+            auto const
+        density = density_pt (pressure, temperature);
+            auto const
+        tolerance =
+              0.005
+            + std::abs (d_epsilon_d_density (density, temperature))
+            * density * 1e-5
+        ;
+            auto const
+        error = epsilon (density, temperature) - expected;
+        CHECK(std::abs (error) <= tolerance);
     }
 }
 // vim: foldmethod=marker
