@@ -146,13 +146,19 @@ private:
         S_iapws = iapws::r6::massic_entropy_dt (D, T);
             auto const
         H_iapws = iapws::r6::massic_enthalpy_dt (D, T);
+        // The entropy offset k_s (J/kg/K) of eq. (A-6), with a molar mass of
+        // 18.01528 g/mol; Table A-1 rounds it to 3.51562 kJ/kg/K. The
+        // entropy and the Gibbs energy must use the same offset, so that
+        // S = -(dG/dT)_P.
+            constexpr auto
+        entropy_offset = 3.5156150e3;
             auto const
-        S = (S_iapws + 3.5156150e3) * iapws::molar_mass;
+        S = (S_iapws + entropy_offset) * iapws::molar_mass;
             auto const
         H = (H_iapws - 0.000611782e3 - 15970.89538e3) * iapws::molar_mass;
             auto const
         G =
-              (H_iapws - T * (S_iapws + 3.51562e3) - 12110.528e3)
+              (H_iapws - T * (S_iapws + entropy_offset) - 12110.528e3)
             * iapws::molar_mass;
 
             auto const

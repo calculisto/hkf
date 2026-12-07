@@ -404,3 +404,36 @@ TEST_CASE("iapws_eos_t: heat capacity of water from its enthalpy and entropy")
         CHECK(check_derivative <1> (S, Cp_over_T, P, T));
     }
 }
+
+// The entropy of water is -(dG/dT)_P: the entropy and the Gibbs energy
+// translate the entropy of IAPWS-95 by the same offset.
+TEST_CASE("iapws_eos_t: entropy of water from its Gibbs energy")
+{
+        using namespace iapws_eos_test;
+    for (auto const T: {
+          273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15, 1073.15
+        , 1273.15
+    }) // K
+    for (auto const P: { 1e5, 1e7, 5e7, 1e8, 5e8, 1e9 }) // Pa
+    {
+        if (not liquid_or_supercritical (T, P))
+        {
+            continue;
+        }
+        CAPTURE(T);
+        CAPTURE(P);
+            auto const
+        molal = [&] (double P_, double T_)
+        {
+            return iapws_eos.compute_properties_tp (T_, P_).molal_properties;
+        };
+            auto const
+        G = [&] (double P_, double T_) { return molal (P_, T_).gibbs_energy; };
+            auto const
+        minus_S = [&] (double P_, double T_)
+        {
+            return -molal (P_, T_).entropy;
+        };
+        CHECK(check_derivative <1> (G, minus_S, P, T));
+    }
+}
