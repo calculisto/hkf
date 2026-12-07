@@ -600,7 +600,7 @@ compute_properties (
             , data.c[i]
         );
     }
-        auto const
+        auto
     Cp = detail::Cp (
           T
         , data.a[Cp_region - 1]
@@ -711,16 +711,23 @@ compute_properties (
         VPtTta = 0.23348e2;
             constexpr auto
         VPrTtb = 0.2372e2;
+        // The entropy of the alpha-beta transition, from the Clapeyron
+        // relation of the volumes of the transition and its slope k: then
+        // S = -dG/dT. SUPCRT92 uses 0.342 (and its database's DH_t / T_t is
+        // 0.34199), 3.0e-4 cal/mol/K less than 0.3423 (see below).
             constexpr auto
-        Stran = 0.342;
-            constexpr auto
-        aa = 0.549824e3;
-            constexpr auto
-        ba = 0.65995;
+        Stran = calorie_per_bar_cm3 * k * (VPrTtb - VPtTta);
             constexpr auto
         ca = -0.4973e-4;
             auto const
         Ttran = data.T[0];
+        // Helgeson et al. (1978), eqs. 112 and 113, of which SUPCRT92's
+        // constants, 549.824 and 0.65995, are roundings: exact, they make
+        // S = -dG/dT and Cp = T dS/dT hold to rounding.
+            auto const
+        aa = Ttran - P_ref_in_bar / k - T_ref;
+            constexpr auto
+        ba = VPtTta - VPrTra + ca * P_ref_in_bar;
 
             auto const
         phase = (
@@ -788,6 +795,21 @@ compute_properties (
         G = G + GVterm;
         S = S + SVterm;
         H = H + GVterm + T * SVterm;
+        // WARNING: deliberate difference with SUPCRT92. Helgeson et al. (1978,
+        // eq. 105) take the volume of alpha-quartz linear in T, hence
+        // dCp/dP = -T d2V/dT2 = 0, and SUPCRT92 gives the heat capacity at
+        // P_r. Between the transition at P_r (T_t) and that at P, quartz is
+        // beta at P_r and alpha at P: the pressure integral crosses the
+        // transition at P* = P_r + k (T - T_t), which depends on T, and
+        // SVterm with it. The heat capacity of the model (T dS/dT = dH/dT)
+        // adds T dSVterm/dT to that at P_r: 0.99 cal/mol/K (6 %) at 600 C,
+        // where SUPCRT92 gives 16.10. Elsewhere, P* doesn't depend on T.
+        if (phase == 1 and T > Ttran)
+        {
+            Cp += T * calorie_per_bar_cm3 * k * (
+                (ba + aa * ca * k) / (aa + P_star / k) - ca * k
+            );
+        }
     }
     // Back to SI
     return molal_properties_t <value_t> {

@@ -1,4 +1,5 @@
 #include <doctest/doctest.h>
+#include "test_tools.hpp"
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
 #include <cmath>
@@ -247,4 +248,48 @@ TEST_CASE("aqueous species without equation-of-state parameters")
     CHECK(d.a_4 == 0);
     // Other species keep their parameters.
     CHECK(database::supcrt92_prons.get_aqueous_species ("Ca+2").a_3 != 0);
+}
+
+// Quartz between its transitions at P_r and at P, where it is beta at P_r
+// and alpha at P: there SUPCRT92's heat capacity is that at P_r rather than
+// dH/dT, and its entropy of transition (0.342) isn't that of the Clapeyron
+// relation (0.3423), so that S isn't -dG/dT (see compute_properties). Also
+// on both sides of the band.
+TEST_CASE("quartz: derivatives across its alpha-beta transition")
+{
+        using calculisto::thermodynamics::hkf::tests::check_derivative;
+        auto const
+    quartz = database::supcrt92_prons.get_mineral ("QUARTZ");
+        auto const
+    property = [&] (auto member, double sign = 1)
+    {
+        return [&quartz, member, sign] (double T, double P)
+        {
+            return sign * compute_properties (quartz, T, P).*member;
+        };
+    };
+        using
+    properties_t = molal_properties_t <double>;
+    for (auto const P_in_bar: { 1000., 2000., 3500., 5000. })
+    for (auto const T_in_C: { 560., 580., 600., 650., 700., 720. })
+    {
+        CAPTURE(P_in_bar);
+        CAPTURE(T_in_C);
+            auto const
+        T = T_in_C + 273.15;
+            auto const
+        P = P_in_bar * 1e5;
+        CHECK(check_derivative <0> (
+              property (&properties_t::gibbs_energy)
+            , property (&properties_t::entropy, -1)
+            , T
+            , P
+        ));
+        CHECK(check_derivative <0> (
+              property (&properties_t::enthalpy)
+            , property (&properties_t::isobaric_heat_capacity)
+            , T
+            , P
+        ));
+    }
 }
