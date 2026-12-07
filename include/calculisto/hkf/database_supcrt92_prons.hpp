@@ -23,7 +23,7 @@ type { mineral = 0, gas, aqueous_species };
     namespace
 supcrt92_prons_data
 {
-    auto const
+    inline auto const
 name_to_type = std::unordered_map <std::string_view, type>
 { // {{{
       { "AKERMANITE", type::mineral                 }
@@ -516,7 +516,7 @@ name_to_type = std::unordered_map <std::string_view, type>
     , { "ZnCl3-", type::aqueous_species             }
     , { "ZnCl4-2", type::aqueous_species            }
 }; // }}}
-    auto const
+    inline auto const
 minerals = std::array <data_mineral_t, 179>
 {{ // {{{
       {
@@ -3568,7 +3568,7 @@ minerals = std::array <data_mineral_t, 179>
         , 3
       }
 }}; // }}}
-    auto const
+    inline auto const
 mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "AKERMANITE", 0            }
@@ -3751,7 +3751,7 @@ mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "IRON", 177                }
     , { "PD-OXYANNITE", 178        }
 }; // }}}
-    auto const
+    inline auto const
 gases = std::array <data_gas_t, 16>
 {{ // {{{
       {
@@ -3931,7 +3931,7 @@ gases = std::array <data_gas_t, 16>
         , 8000
       }
 }}; // }}}
-    auto const
+    inline auto const
 gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
 { // {{{
       { "ARGON",            0  }
@@ -3951,7 +3951,7 @@ gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "SULFUR-DIOXIDE",   14 }
     , { "XENON",            15 }
 }; // }}}
-    auto const
+    inline auto const
 aqueous_species = std::array <data_aqueous_species_t, 294>
 {{ // {{{
       {
@@ -6898,7 +6898,7 @@ aqueous_species = std::array <data_aqueous_species_t, 294>
         , 56.1061, 57855.99999999999, 266620, -2
       }
 }}; // }}}
-    auto const
+    inline auto const
 aqueous_species_name_to_index =
     std::unordered_map <std::string_view, std::size_t>
 { // {{{
