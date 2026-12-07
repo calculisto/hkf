@@ -28,6 +28,9 @@ References
   Trans., 88, 803–826.
 - Tanger, J. C. and Helgeson, H. C. (1988). American Journal of Science, 288,
   19–98.
+- Wolery, T. J. (2020). H2OI95: a stand-alone Fortran code for evaluating the
+  IAPWS-95 equation-of-state model for water. Lawrence Livermore National
+  Laboratory, https://doi.org/10.11578/dc.20190408.2.
 
 ## How hkf was checked
 
@@ -74,7 +77,7 @@ which is the correct one in both cases; see the comments in
 
 Volume. SUPCRT92 converts cal/bar to cm3 with 41.84004 cm3 bar/cal, hkf with
 41.84 (1 cal = 4.184 J): the volumes differ by 1e-6 in relative terms
-(at most 0.004 cm3/mol). The same holds for minerals.
+(at most 0.004 cm3/mol). For minerals, see below.
 
 Fixed in hkf (commit "Aqueous species: fix the a3/a4 term of the
 enthalpy"): the a3/a4 term of H had the factor 2/((T − Θ)(T_r − Θ)²)
@@ -114,9 +117,10 @@ hkf takes them from `properties_h2o_t::born_z_ref` and `born_y_ref`:
   (this is how the tests reproduce SUPCRT92 exactly).
 
 With SUPCRT92's constants and IAPWS water, the error at T_r, P_r, per 10⁵
-cal/mol of ω_ref (PO4-3 has 5.6 × 10⁵), would be:
+cal/mol of ω_ref (PO4-3 has 5.6 × 10⁵), would be (G and H in cal/mol, S in
+cal/mol/K):
 
-| Dielectric model | ε at 25 °C, 1 bar | G (cal/mol) | H (cal/mol) | S (cal/mol/K) |
+| Dielectric model | ε at 25 °C, 1 bar | G | H | S |
 |---|---|---|---|---|
 | R8-97 (default) | 78.41 | −2.7 | −14 | −0.04 |
 | Johnson and Norton (1991) | 78.24 | 0.02 | 0.9 | 0.003 |
@@ -158,12 +162,13 @@ SUPCRT92 computes water with the Haar-Gallagher-Kell (1984) equation of
 state and the Johnson-Norton (1991) dielectric constant. hkf uses IAPWS-95
 (R6-95) and, by default, R8-97 (or Sverjensky et al., 2014, Johnson and
 Norton, 1991, SUPCRT92's own dielectric constant, or Uematsu and Franck, 1980,
-all evaluated here with the IAPWS-95 density). This difference is expected: it is quantified here, not
-corrected.
+all evaluated here with the IAPWS-95 density). This difference is expected:
+it is quantified here, not corrected.
 
-At the same T and P (IAPWS liquid density):
+At the same T and P (IAPWS liquid density), IAPWS / SUPCRT92 (for ε, R8-97 /
+Johnson and Norton):
 
-| T (°C) | P (bar) | ρ IAPWS / SUPCRT92 (g/cm3) | ε R8-97 / J-N | g IAPWS / SUPCRT92 (Å) |
+| T (°C) | P (bar) | ρ (g/cm3) | ε | g (Å) |
 |---|---|---|---|---|
 | 25 | 1 | 0.99705 / 0.99706 | 78.41 / 78.25 | ≈ 0 / ≈ 0 |
 | 300 | 85.8 (sat.) | 0.7121 / 0.7124 | 20.13 / 20.41 | −3.547e-3 / −3.523e-3 |
@@ -194,6 +199,28 @@ The largest differences are at low density (ρ ≈ 0.35 g/cm3 for charged
 species, ≈ 0.16 g/cm3 for neutral ones), where ε differs most. Common ions
 (small ω) differ much less than PO4-3.
 
+### Thermochemical values of water
+
+IAPWS-95 sets the internal energy and the entropy of the liquid at the triple
+point to 0 (its enthalpy there is p v = 0.6118 J/kg). `iapws_eos_t`
+translates them to the scale of the thermochemical tables (the entropy of the
+third law, the enthalpy and Gibbs energy of formation from the elements), as
+in Wolery (2020, appendix A):
+
+- S = S_IAPWS + k_s, with k_s = 3515.6150 J/kg/K, eq. (A-6) with a molar mass
+  of 18.01528 g/mol (Table A-1 rounds it to 3515.62);
+- H = H_IAPWS − 0.611782 J/kg − 15970.89538 kJ/kg;
+- G = H_IAPWS − T (S_IAPWS + k_s) − 12110.528 kJ/kg (k_g, Table A-1).
+
+S and G use the same k_s, so that S = −∂G/∂T (hkf used Table A-1's rounded
+value in G until the commit "Use the same entropy offset in water's entropy
+and Gibbs energy": S differed from −∂G/∂T by 9.0e-5 J/mol/K).
+
+Open points, to be decided with the other calculisto projects that convert
+IAPWS-95 to thermochemical values: with iapws's molar mass, 18.015268 g/mol,
+eq. (A-6) gives k_s = 3515.6176 J/kg/K; and eq. (A-10) gives k_g between
+−12110.553 and −12110.545 kJ/kg, not Table A-1's −12110.528.
+
 ## Minerals
 
 As SUPCRT92's `minspc` and its subroutines (reac92d.f): `getphr` (phase
@@ -206,51 +233,86 @@ boundaries), `pttrms` (transition terms) and `quartz` (Helgeson et al.,
 - T_max only limits the validity of the Maier-Kelley coefficients: like
   SUPCRT92, hkf integrates Cp beyond it and doesn't warn.
 - All 133 minerals with data agree with SUPCRT92 within 1 cal/mol over
-  0–1000 °C at 500 and 5000 bar (antigorite: 8 cal/mol at 5000 bar, from
-  41.84004 against 41.84).
+  0–1000 °C at 500 and 5000 bar, except antigorite (8 cal/mol at 5000 bar)
+  and, by design, quartz and coesite (below). SUPCRT92 converts ∫V dP from
+  bar cm3 to cal with 0.23901488e-1 = 1/41.8384, hkf with 1/41.84: ∫V dP
+  differs by 3.8e-5 in relative terms, 8.0 cal/mol for antigorite's
+  1749.13 cm3/mol at 5000 bar.
 - Missing values (999999) of ΔG°f, ΔH°f and the transition data are set to
   0, as SUPCRT92 does.
 
 ### Transitions crossed back by compression (open point)
 
-Ferrosilite, enstatite and quartz have dP/dT ≠ 0 (Clapeyron slopes
-consistent with their ΔH_t, ΔV_t). Above T_t at P_r, a high enough pressure
-brings back the low-temperature phase. In that region:
+Ferrosilite, enstatite (two transitions) and quartz have dP/dT ≠ 0: a
+transition at T_t at P_r is at T_t(P) = T_t + (P − P_r)/(dP/dT) at P. In the
+band T_t < T < T_t(P), the phase stable at P_r and T is not the one stable at
+P and T: compression at T crosses the transition back, at
+P_t(T) = P_r + (dP/dT)(T − T_t). In that band:
 
 - Johnson et al. (1992, eqs. 78–80) sum the transition terms over φ_T, the
   transitions crossed when heating at P_r;
-- SUPCRT92's `pttrms` sums over the transitions of the phase region at P, T.
+- SUPCRT92's `pttrms` sums over the transitions of the phase region at P and
+  T, and so omits those crossed back. G differs from the paper's by
+  ΔH_t (1 − T/T_t): up to 43 cal/mol (quartz, 700 °C, 4850 bar), 0.01 in
+  log K.
 
-hkf follows the code. The difference reaches 43 cal/mol in G (quartz,
-700 °C, 4850 bar), 0.01 in log K.
+hkf follows the code, but neither sum is consistent (measured by central
+differences):
 
-Analysis (checked numerically, with the data's Clapeyron slopes):
+- With the code's sum, G jumps across the boundary at P by
+  ΔH_t (1 − T_t(P)/T_t): −0.67, −2.67 and −6.68 cal/mol for ferrosilite at
+  500, 2000 and 5000 bar, −13.0 for enstatite's second transition at 500 bar,
+  −4.4, −17.8 and −44.4 for quartz at 500, 2000 and 5000 bar. SUPCRT92's
+  output shows it: for ferrosilite at 5000 bar, across the transition at
+  214.462 °C, G goes from −268935 cal/mol at 214.46 °C to −268943 at
+  214.50 °C, where −S ΔT is about −1.3.
+- With the paper's sum, G, S and H are continuous at the boundary: the
+  transition at P has neither entropy nor enthalpy.
+- With either sum, for ferrosilite and enstatite, in the band,
+  S + ∂G/∂T = ∂H/∂T − Cp = ΔV_t dP/dT: 0.0897 cal/mol/K for ferrosilite,
+  0.1838 and 0.3100 for enstatite's first and second transitions. The volume
+  term of eq. 78, −∫ ΔV_t dP from P_t(T) to P, depends on T through P_t(T);
+  eq. 80 and the code lack its derivative, the entropy that the transition
+  crossed back releases (ΔS_t, by the Clapeyron relation). The terms
+  ΔH_t/T_t of S and ΔH_t (1 − T/T_t) of G cancel in S + ∂G/∂T, hence the
+  same difference with either sum.
 
-- With the code's terms, G jumps across the equilibrium phase boundary by
-  ΔH_t (1 − T/T_t): 42.8 cal/mol for quartz at 700 °C, 3.3 for ferrosilite
-  at 450 K, 0.37 for enstatite at 905 K. For ferrosilite and enstatite,
-  S ≠ −∂G/∂T by ΔH_t/T_t.
-- G of the paper (eq. 78) is continuous: it is the right one.
-- S of the code is −∂G/∂T of the paper's G: it is the right one. Eq. 80
-  adds ΔH_t/T_t, but misses the term ΔV_t dP_t/dT = ΔS_t that comes from the
-  temperature dependence of P_t,T in the φ_P volume integral of eq. 78.
-- H: neither is right; the consistent value is the code's
-  + ΔH_t (1 − T/T_t), i.e. the paper's − T ΔH_t/T_t.
+A consistent model is the paper's G (eq. 78), the S of eq. 80 minus
+ΔV_t dP/dT in the band, and H = G + TS: then S = −∂G/∂T (measured to 2e-7
+J/mol/K, the noise of the differences) and Cp = ∂H/∂T; G is continuous across
+the boundary, and S and H jump by ΔV_t dP/dT and T_t(P) times that, as at a
+first-order transition. With respect to the code, G changes by
+ΔH_t (1 − T/T_t) in the band, and S by ΔH_t/T_t − ΔV_t dP/dT, which nearly
+cancel: −9e-5 cal/mol/K for ferrosilite, 2e-6 for enstatite. This is what
+SUPCRT92's `quartz` does for quartz (below). hkf keeps SUPCRT92's results
+until this is decided with an expert of the model; its tests check the
+identities with the missing term ΔV_t dP/dT.
 
-With G from eq. 78, S from the code (plus `Sstar` for quartz, below) and H
-corrected as above, G is continuous at the boundary, S and H jump by −ΔS_t
-and −T ΔS_t as at a first-order transition, and S = −∂G/∂T, H = G + TS
-everywhere. hkf keeps SUPCRT92's behaviour until this is decided; the
-change would be up to 43 cal/mol in G and, for quartz, 290 cal/mol in H.
+Quartz and coesite. As SUPCRT92's `quartz` (Helgeson et al., 1978,
+eqs. 109–115). Eq. 111 gives G(P, T) − G(P_r, T) from β-quartz at P_r and T
+in the band, i.e. including the transition crossed back at
+P* = P_r + k (T − T_t); its derivative with respect to T is eq. 114 plus
+−k ΔV_t = −ΔS_t, which SUPCRT92 subtracts from S (`Sstar`). With `pttrms`'s
+sum, the transition at P_r is omitted while `Sstar` still subtracts its
+entropy: in the band, the S of α-quartz lacks ΔS_t, G jumps across the
+boundary as above, and S jumps by 2 ΔS_t (0.684 cal/mol/K). With the paper's
+sum and the changes below, G is continuous (to 1e-4 cal/mol), S jumps by
+ΔS_t, and S = −∂G/∂T and Cp = ∂H/∂T everywhere.
 
-Quartz. Helgeson et al. (1978) eq. 111 gives G(P, T) − G(P_r, T) starting
-from β-quartz at P_r, T, i.e. including the transition crossed at P_r (the
-paper's φ_T). Differentiating eq. 111 with respect to T gives eq. 114 plus
-−k ΔV_t = −ΔS_t, from P* = P_r + k (T − T_t). SUPCRT92's `quartz` adds this
-term (`Sstar` = −0.342 cal/mol/K) when α-quartz is stable above T_t. `Sstar`
-is therefore needed in either convention and does not compensate the
-difference above. With `pttrms`, the S of α-quartz above 848 K lacks
-ΔS_t, and its jump at the boundary is −2 ΔS_t.
+hkf differs from SUPCRT92's `quartz` on purpose (commit "Make quartz's heat
+capacity and entropy those of its own model"), for quartz and coesite, which
+goes through the same code:
+
+- Cp: Helgeson et al. (1978, eq. 105) take the volume of α-quartz linear in
+  T, so that ∂Cp/∂P = 0, and SUPCRT92 gives Cp at P_r. In the band, P*
+  depends on T, and the Cp of the model, ∂H/∂T, adds T ∂S_V/∂T, S_V being
+  the volume term of S: up to 1.19 cal/mol/K (at 600 °C, 0.99, where
+  SUPCRT92 gives 16.10).
+- ΔS_t: from the Clapeyron relation of quartz's volumes and slope,
+  k (V_β − V_α(P_r, T_t))/41.84 = 0.342304 cal/mol/K, not SUPCRT92's 0.342;
+  and the constants a and b from their definitions (eqs. 112 and 113), not
+  roundings of them. S changes by 3e-4 cal/mol/K, H by up to 0.30 cal/mol,
+  G by up to 2.5e-5 cal/mol.
 
 ## Gases
 
