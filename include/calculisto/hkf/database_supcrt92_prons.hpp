@@ -12,9 +12,9 @@ calculisto::thermodynamics::hkf::database
 // for minerals and gases, 999 for the a1-a4 of aqueous species. The scale
 // factors of a1, a2 and a4 are applied to the marker too, so only a3 keeps
 // the value 999.
-    constexpr auto
+    inline constexpr auto
 invalid_value = 999999.;
-    constexpr auto
+    inline constexpr auto
 invalid_value_aqueous_a_3 = 999.;
 
     enum class
@@ -516,7 +516,7 @@ name_to_type = std::unordered_map <std::string_view, species_type_t>
     , { "ZnCl3-", species_type_t::aqueous_species             }
     , { "ZnCl4-2", species_type_t::aqueous_species            }
 }; // }}}
-    inline auto const
+    inline constexpr auto
 minerals = std::array <data_mineral_t, 179>
 {{ // {{{
       {
@@ -3751,7 +3751,7 @@ mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "IRON", 177                }
     , { "PD-OXYANNITE", 178        }
 }; // }}}
-    inline auto const
+    inline constexpr auto
 gases = std::array <data_gas_t, 16>
 {{ // {{{
       {
@@ -3951,7 +3951,7 @@ gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "SULFUR-DIOXIDE",   14 }
     , { "XENON",            15 }
 }; // }}}
-    inline auto const
+    inline constexpr auto
 aqueous_species = std::array <data_aqueous_species_t, 294>
 {{ // {{{
       {

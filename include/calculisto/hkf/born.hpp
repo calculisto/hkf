@@ -85,7 +85,7 @@ x (
         * y
     ;
 }
-    auto
+    constexpr auto
 x (
       std::floating_point auto const& dielectric_constant
     , std::floating_point auto const&

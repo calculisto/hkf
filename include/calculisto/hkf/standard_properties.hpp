@@ -28,18 +28,18 @@
     namespace
 calculisto::thermodynamics::hkf
 {
-    constexpr auto
+    inline constexpr auto
 T_ref = 273.15 + 25.; // K
-    constexpr auto
+    inline constexpr auto
 P_ref = 1e5; // Pa
 
-    constexpr auto
+    inline constexpr auto
 joule_per_calorie = 4.184;
-    constexpr auto
+    inline constexpr auto
 calorie_per_joule = 1 / joule_per_calorie;
-    constexpr auto
+    inline constexpr auto
 bar_cm3_per_calorie = 10 * joule_per_calorie;
-    constexpr auto
+    inline constexpr auto
 calorie_per_bar_cm3 = 1 / bar_cm3_per_calorie;
 
 
@@ -47,14 +47,14 @@ calorie_per_bar_cm3 = 1 / bar_cm3_per_calorie;
 // Cox, J.D.,Wagman, D.D., Medvedev, V.A. (Eds.), 1989.
 // CODATA Key Values for Thermodynamics.
 // CODATA Series on Thermodynamic Properties. Hemisphere, New York, p. 271.
-    constexpr auto
+    inline constexpr auto
 h2o_standard_state_gibbs                  = -237140.; // J/mol
-    constexpr auto
+    inline constexpr auto
 h2o_standard_state_enthalpy               = -285830.; // J/mol
-    constexpr auto
+    inline constexpr auto
 h2o_standard_state_entropy                = 69.95;    // J/mol/K
 
-    constexpr auto
+    inline constexpr auto
 gas_constant_in_cal_per_mol_per_K = 1.9872; // cal/mol/K
 
 
@@ -62,15 +62,15 @@ gas_constant_in_cal_per_mol_per_K = 1.9872; // cal/mol/K
 detail // {{{
 {
     // Table 3
-        constexpr auto
+        inline constexpr auto
     a_f_1 = 0.3666666e2;
-        constexpr auto
+        inline constexpr auto
     a_f_2 = -0.1504956e-9;
-        constexpr auto
+        inline constexpr auto
     a_f_3 = 0.5017997e-13;
 
     // Eq. 52
-        auto
+        constexpr auto
     f (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
@@ -85,7 +85,7 @@ detail // {{{
         ;
         return r;
     }
-        auto
+        constexpr auto
     d_f_d_p (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
@@ -100,7 +100,7 @@ detail // {{{
         ;
         return r;
     }
-        auto
+        constexpr auto
     d_f_d_t (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
@@ -113,7 +113,7 @@ detail // {{{
             * (a_f_2 * pow (p, 3) + a_f_3 * pow (p, 4)) / 300
         ;
     }
-        auto
+        constexpr auto
     d2_f_d_t2 (auto const& T_in_C, auto const& P_in_bar) noexcept
     {
             using std::pow;
@@ -128,17 +128,17 @@ detail // {{{
     }
 
     // Table 2
-        constexpr auto
+        inline constexpr auto
     a_g_1 = -0.2037662e1;
-        constexpr auto
+        inline constexpr auto
     a_g_2 = 0.5747000e-2;
-        constexpr auto
+        inline constexpr auto
     a_g_3 = -0.6557892e-5;
-        constexpr auto
+        inline constexpr auto
     b_g_1 = 0.6107361e1;
-        constexpr auto
+        inline constexpr auto
     b_g_2 = -0.1074377e-1;
-        constexpr auto
+        inline constexpr auto
     b_g_3 = 0.1268348e-4;
 
     // Eq. 50
@@ -174,7 +174,7 @@ detail // {{{
         return 2 * b_g_3;
     }
     // Eq. 49
-        auto
+        constexpr auto
     g (
           auto const& T_in_C
         , auto const& D_in_g_per_cm3
@@ -199,7 +199,7 @@ detail // {{{
         f_ = f (T_in_C, P_in_bar);
         return r - f_;
     }
-        auto
+        constexpr auto
     d_g_d_t (
           auto const& T_in_C
         , auto const& D_in_g_per_cm3
@@ -224,7 +224,7 @@ detail // {{{
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - d_f_d_t (T_in_C, P_in_bar);
     }
-        auto
+        constexpr auto
     d2_g_d_t2 (
           auto const& T_in_C
         , auto const& D_in_g_per_cm3
@@ -266,7 +266,7 @@ detail // {{{
         if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
         return r - d2_f_d_t2 (T_in_C, P_in_bar);
     }
-        auto
+        constexpr auto
     d_g_d_d (
           auto const& T_in_C
         , auto const& D_in_g_per_cm3
@@ -282,7 +282,7 @@ detail // {{{
         r = -a * b * pow (1. - D_in_g_per_cm3, b - 1);
         return r;
     }
-        auto
+        constexpr auto
     d_g_d_p (
           auto const& T_in_C
         , auto const& D_in_g_per_cm3
@@ -313,7 +313,7 @@ detail // {{{
             - c * (1 / T2 - 1 / T1)
         ;
     }
-        auto
+        constexpr auto
     int_Cp_dlnT (auto T1, auto T2, auto a, auto b, auto c) noexcept
     {
             using std::log;
@@ -336,7 +336,7 @@ properties_h2o_t;
 // HKF's g function of the water and its derivatives (properties_h2o_t).
 // omega is constant for the neutral species and H+.
     template <std::floating_point Number>
-    auto
+    constexpr auto
 born_coefficient_and_derivatives (
       data_aqueous_species_t const& data
     , properties_h2o_t <Number> const& h2o_properties
@@ -404,7 +404,7 @@ born_coefficient_and_derivatives (
 
 
 // WARNING: Input: in S.I. units, output in HKF units (bar, cal, etc.)
-    auto
+    constexpr auto
 g_and_derivatives (
       std::floating_point auto const& temperature
     , std::floating_point auto const& density
@@ -458,7 +458,7 @@ molal_properties_t
     , enthalpy
     , gibbs_energy
     ;
-        auto&
+        constexpr auto&
     operator += (molal_properties_t const& other) noexcept
     {
         volume                 += other.volume;
@@ -468,7 +468,7 @@ molal_properties_t
         gibbs_energy           += other.gibbs_energy;
         return *this;
     }
-        auto
+        constexpr auto
     operator * (Number a) const noexcept
     {
         return molal_properties_t {
@@ -530,7 +530,7 @@ public:
 };
 } // namespace eos_h2o
 
-    constexpr auto
+    inline constexpr auto
 P_ref_in_bar = 1.; // bar
 
 // Standard molal properties of a single mineral, gas or aqueous species.
@@ -539,7 +539,7 @@ P_ref_in_bar = 1.; // bar
 
 // Thermodynamic properties of minerals
 // Eqs. 77-81
-    auto
+    constexpr auto
 compute_properties (
       data_mineral_t const& data
     , std::floating_point auto const& T
@@ -829,7 +829,7 @@ compute_properties (
 
 // Thermodynamic properties of gases
 // Same as for minerals except no phase transition
-    auto
+    constexpr auto
 compute_properties (
       data_gas_t const& data
     , std::floating_point auto const& T
@@ -882,7 +882,7 @@ compute_properties (
 
 // Thermodynamic properties of aqueous species
     template <std::floating_point Number>
-    auto
+    constexpr auto
 compute_properties (
       data_aqueous_species_t const& data
     , std::floating_point auto const& T
@@ -1110,7 +1110,7 @@ get_reaction_data (
 }
 
     template <std::floating_point Number>
-    auto
+    constexpr auto
 compute_properties (
       reaction_t const& reaction
     , reaction_data_t const& reaction_data
