@@ -97,99 +97,99 @@ standard_properties_argument_types_test
     h2o_t = hkf::properties_h2o_t <double>;
         using
     aqueous_species_t = hkf::data_aqueous_species_t;
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           double
         , hkf::g_and_derivatives (x, x, x, x, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           float
         , hkf::g_and_derivatives (x, x, x, x, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           long double
         , hkf::g_and_derivatives (x, x, x, x, x, x)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::g_and_derivatives (x, 1., 1., 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::g_and_derivatives (1., x, 1., 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::g_and_derivatives (1., 1., x, 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::g_and_derivatives (1., 1., 1., x, 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::g_and_derivatives (1., 1., 1., 1., x, 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::g_and_derivatives (1., 1., 1., 1., 1., x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           double
         , hkf::compute_properties (hkf::data_mineral_t {}, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           float
         , hkf::compute_properties (hkf::data_mineral_t {}, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           long double
         , hkf::compute_properties (hkf::data_mineral_t {}, x, x)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::compute_properties (hkf::data_mineral_t {}, x, 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::compute_properties (hkf::data_mineral_t {}, 1., x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           double
         , hkf::compute_properties (hkf::data_gas_t {}, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           float
         , hkf::compute_properties (hkf::data_gas_t {}, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           long double
         , hkf::compute_properties (hkf::data_gas_t {}, x, x)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::compute_properties (hkf::data_gas_t {}, x, 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::compute_properties (hkf::data_gas_t {}, 1., x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           double
         , hkf::compute_properties (aqueous_species_t {}, x, x, h2o_t {})
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           float
         , hkf::compute_properties (aqueous_species_t {}, x, x, h2o_t {})
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           long double
         , hkf::compute_properties (aqueous_species_t {}, x, x, h2o_t {})
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::compute_properties (aqueous_species_t {}, x, 1., h2o_t {})
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , hkf::compute_properties (aqueous_species_t {}, 1., x, h2o_t {})
     ));
@@ -198,15 +198,15 @@ standard_properties_argument_types_test
     other_h2o_t
         : h2o_t
     {};
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           h2o_t
         , hkf::born_coefficient_and_derivatives (aqueous_species_t {}, x)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           double
         , hkf::born_coefficient_and_derivatives (aqueous_species_t {}, x)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           double
         , hkf::compute_properties (aqueous_species_t {}, 1., 1., x)
     ));
@@ -279,8 +279,10 @@ standard_properties_test
                 auto const
             at_state = [&] (double T_in_C_, double P_in_bar_)
             {
-                return abs (T_in_C_ - T_in_C) < 1e-2
-                    and abs (P_in_bar_ - P_in_bar) < 1e-2;
+                return
+                        abs (T_in_C_ - T_in_C) < 1e-2
+                    and abs (P_in_bar_ - P_in_bar) < 1e-2
+                ;
             };
                 auto
             x = std::array <double, input_count> {};

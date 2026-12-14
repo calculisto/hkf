@@ -30,8 +30,7 @@ q (
       std::floating_point auto const& dielectric_constant
     , std::floating_point auto const&
           d_dielectric_constant_d_pressure_at_temperature
-) noexcept
-{
+) noexcept {
     return
           d_dielectric_constant_d_pressure_at_temperature
         / dielectric_constant
@@ -46,8 +45,7 @@ q (
     , std::floating_point auto const& d_density_d_pressure_at_temperature
     , std::floating_point auto const&
           d_dielectric_constant_d_density_at_temperature
-) noexcept
-{
+) noexcept {
     return
           d_dielectric_constant_d_density_at_temperature
         * d_density_d_pressure_at_temperature
@@ -61,8 +59,7 @@ y (
       std::floating_point auto const& dielectric_constant
     , std::floating_point auto const&
           d_dielectric_constant_d_temperature_at_pressure
-) noexcept
-{
+) noexcept {
     return
           d_dielectric_constant_d_temperature_at_pressure
         / dielectric_constant
@@ -79,8 +76,7 @@ y (
     , std::floating_point auto const&
           d_dielectric_constant_d_density_at_temperature
     , std::floating_point auto const& d_density_d_temperature_at_pressure
-) noexcept
-{
+) noexcept {
     return (
           d_dielectric_constant_d_temperature_at_density
         + d_density_d_temperature_at_pressure
@@ -94,8 +90,7 @@ x (
     , std::floating_point auto const&
           d2_dielectric_constant_d_temperature2_at_pressure
     , std::floating_point auto const& y
-) noexcept
-{
+) noexcept {
     return
           d2_dielectric_constant_d_temperature2_at_pressure
         / dielectric_constant
@@ -125,8 +120,7 @@ x (
     , std::floating_point auto const&
           d_density_d_temperature_at_pressure_d_density_at_temperature
     , std::floating_point auto const& y
-) noexcept
-{
+) noexcept {
         using std::pow;
     return (
           d2_dielectric_constant_d_temperature2_at_density

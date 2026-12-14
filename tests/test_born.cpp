@@ -36,84 +36,84 @@ born_argument_types_test
 {
         namespace
     born = calculisto::thermodynamics::hkf::born;
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, born::z (x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (float, born::z (x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (long double, born::z (x)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::z (x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, born::q (x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (float, born::q (x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (long double, born::q (x, x)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::q (x, 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::q (1., x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, born::q (x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (float, born::q (x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (long double, born::q (x, x, x)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::q (x, 1., 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::q (1., x, 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::q (1., 1., x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, born::y (x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (float, born::y (x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (long double, born::y (x, x)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::y (x, 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::y (1., x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, born::y (x, x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (float, born::y (x, x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (long double, born::y (x, x, x, x)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::y (x, 1., 1., 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::y (1., x, 1., 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::y (1., 1., x, 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::y (1., 1., 1., x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (double, born::x (x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (float, born::x (x, x, x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (long double, born::x (x, x, x)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::x (x, 1., 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::x (1., x, 1.)));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (int, born::x (1., 1., x)));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(double, born::z (x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(float, born::z (x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(long double, born::z (x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::z (x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(double, born::q (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(float, born::q (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(long double, born::q (x, x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::q (x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::q (1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(double, born::q (x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(float, born::q (x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(long double, born::q (x, x, x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::q (x, 1., 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::q (1., x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::q (1., 1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(double, born::y (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(float, born::y (x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(long double, born::y (x, x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::y (x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::y (1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(double, born::y (x, x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(float, born::y (x, x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(long double, born::y (x, x, x, x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::y (x, 1., 1., 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::y (1., x, 1., 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::y (1., 1., x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::y (1., 1., 1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(double, born::x (x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(float, born::x (x, x, x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(long double, born::x (x, x, x)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::x (x, 1., 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::x (1., x, 1.)));
+    static_assert (not CALCULISTO_HKF_ACCEPTS(int, born::x (1., 1., x)));
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           double
         , born::x (x, x, x, x, x, x, x, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           float
         , born::x (x, x, x, x, x, x, x, x, x)
     ));
-    static_assert (CALCULISTO_HKF_ACCEPTS (
+    static_assert (CALCULISTO_HKF_ACCEPTS(
           long double
         , born::x (x, x, x, x, x, x, x, x, x)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (x, 1., 1., 1., 1., 1., 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., x, 1., 1., 1., 1., 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., 1., x, 1., 1., 1., 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., 1., 1., x, 1., 1., 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., 1., 1., 1., x, 1., 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., 1., 1., 1., 1., x, 1., 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., 1., 1., 1., 1., 1., x, 1., 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., 1., 1., 1., 1., 1., 1., x, 1.)
     ));
-    static_assert (not CALCULISTO_HKF_ACCEPTS (
+    static_assert (not CALCULISTO_HKF_ACCEPTS(
           int
         , born::x (1., 1., 1., 1., 1., 1., 1., 1., x)
     ));
@@ -388,4 +388,3 @@ TEST_CASE("Born functions: SUPCRT92")
         ));
     }
 }
-// vim: foldmethod=marker

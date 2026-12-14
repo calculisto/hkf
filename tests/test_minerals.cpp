@@ -306,8 +306,10 @@ TEST_CASE("minerals: SUPCRT92")
               compute_properties (data, T, standard_pressure)
         );
             auto const
-        transition = (r.name == "QUARTZ" or r.name == "COESITE")
-            and quartz_between_its_transitions (T, r.P);
+        transition =
+                (r.name == "QUARTZ" or r.name == "COESITE")
+            and quartz_between_its_transitions (T, r.P)
+        ;
             auto const
         transition_entropy = transition ? hkf_quartz_transition_entropy : 0.;
             auto const
@@ -390,9 +392,11 @@ TEST_CASE("minerals: derivatives")
                 : data.T[i]
                     + (P_in_bar - standard_pressure * bar_per_pascal)
                     / data.dP_dT[i];
-            near_a_transition = near_a_transition
+            near_a_transition =
+                   near_a_transition
                 or std::fabs (T - data.T[i]) < 1
-                or std::fabs (T - T_transition_at_P) < 1;
+                or std::fabs (T - T_transition_at_P) < 1
+            ;
             if (
                     T > data.T[i]
                 and T < T_transition_at_P

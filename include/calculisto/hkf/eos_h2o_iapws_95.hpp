@@ -70,8 +70,7 @@ public:
     compute_properties_tp (
           Number const& temperature
         , Number const& pressure
-    ) const override
-    {
+    ) const override {
         return properties (
               h2o::iapws::r6_inverse::density_pt (pressure, temperature)
             , temperature
@@ -85,8 +84,7 @@ public:
     compute_properties_dt (
           Number const& density
         , Number const& temperature
-    ) const noexcept
-    {
+    ) const noexcept {
         return properties (density, temperature);
     }
 
@@ -237,8 +235,7 @@ private:
         , value_t const& dDdTaP
         , value_t const& dDd2TaP
         , value_t const& dDdTDaPT
-    ) const noexcept
-    {
+    ) const noexcept {
         switch (dielectric_model_)
         {
             case dielectric_model_t::sverjensky_2014:
@@ -312,17 +309,20 @@ private:
             }
             case dielectric_model_t::iapws_r8_97:
             default:
+            {
+                    namespace
+                m = h2o::iapws::r8;
                 return {
-                      h2o::iapws::r8::relative_permittivity_dt (D, T)
-                    , h2o::iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (
+                      m::relative_permittivity_dt (D, T)
+                    , m::d_relative_permittivity_d_density_at_temperature_dt (
                             D
                           , T
                       )
-                    , h2o::iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (
+                    , m::d_relative_permittivity_d_temperature_at_density_dt (
                             D
                           , T
                       )
-                    , h2o::iapws::r8::d2_relative_permittivity_d_temperature2_at_pressure_dt (
+                    , m::d2_relative_permittivity_d_temperature2_at_pressure_dt (
                             D
                           , T
                           , dDdTaP
@@ -330,6 +330,7 @@ private:
                           , dDdTDaPT
                       )
                 };
+            }
         }
     }
 };

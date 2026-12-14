@@ -67,7 +67,7 @@ gas_constant_in_cal_per_mol_per_K = 1.9872; // cal/mol/K
 
 
     namespace
-detail // {{{
+detail
 {
     // Table 3
         inline constexpr auto
@@ -187,8 +187,7 @@ detail // {{{
           auto const& T_in_C
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
-    ) noexcept
-    {
+    ) noexcept {
             using std::pow;
             auto const
         a = a_g (T_in_C);
@@ -199,7 +198,7 @@ detail // {{{
 
         // f is only defined for 155 <= T <= 355 °C and P <= 1000 bar
         // (Shock et al., 1992)
-        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000)
+        if (T_in_C < 155 or T_in_C > 355 or P_in_bar > 1000)
         {
             return r;
         }
@@ -213,8 +212,7 @@ detail // {{{
         , auto const& D_in_g_per_cm3
         , auto const& P_in_bar
         , auto const& d_D_in_g_per_cm3_d_T_in_C
-    ) noexcept
-    {
+    ) noexcept {
             using std::log, std::pow;
             auto const
         a = a_g (T_in_C);
@@ -229,7 +227,7 @@ detail // {{{
             * log (1 - D_in_g_per_cm3)
             - a * b * d_D_in_g_per_cm3_d_T_in_C
         );
-        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
+        if (T_in_C < 155 or T_in_C > 355 or P_in_bar > 1000) return r;
         return r - d_f_d_t (T_in_C, P_in_bar);
     }
         constexpr auto
@@ -239,8 +237,7 @@ detail // {{{
         , auto const& P_in_bar
         , auto const& d_D_in_g_per_cm3_d_T_in_C
         , auto const& d2_D_in_g_per_cm3_d_T_in_C2
-    ) noexcept
-    {
+    ) noexcept {
             using std::log, std::pow;
             auto const
         a = a_g (T_in_C);
@@ -271,7 +268,7 @@ detail // {{{
               )
             + a * b * (b - 1) * pow (d_D_in_g_per_cm3_d_T_in_C, 2)
         );
-        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
+        if (T_in_C < 155 or T_in_C > 355 or P_in_bar > 1000) return r;
         return r - d2_f_d_t2 (T_in_C, P_in_bar);
     }
         constexpr auto
@@ -279,8 +276,7 @@ detail // {{{
           auto const& T_in_C
         , auto const& D_in_g_per_cm3
         , auto const& /*P_in_bar*/
-    ) noexcept
-    {
+    ) noexcept {
             using std::pow;
             auto const
         a = a_g (T_in_C);
@@ -297,11 +293,10 @@ detail // {{{
         , auto const& P_in_bar
         , auto const& dDdP
 
-    ) noexcept
-    {
+    ) noexcept {
             auto const
         r = d_g_d_d (T_in_C, D_in_g_per_cm3, P_in_bar) * dDdP;
-        if (T_in_C < 155 || T_in_C > 355 || P_in_bar > 1000) return r;
+        if (T_in_C < 155 or T_in_C > 355 or P_in_bar > 1000) return r;
         return r - d_f_d_p (T_in_C, P_in_bar);
     }
     // Eq. 81
@@ -331,7 +326,7 @@ detail // {{{
             - c / 2 * (1 / T2 / T2 - 1 / T1 / T1)
         ;
     }
-} // }}} namespace detail
+} // namespace detail
 
     template <std::floating_point Number>
     struct
@@ -348,8 +343,7 @@ properties_h2o_t;
 born_coefficient_and_derivatives (
       data_aqueous_species_t const& data
     , properties_h2o_t <Number> const& h2o_properties
-) noexcept
-{
+) noexcept {
         using std::fabs, std::pow;
         using
     value_t = detail::value_t <Number>;
@@ -420,8 +414,7 @@ g_and_derivatives (
     , std::floating_point auto const& d_density_d_pressure_at_temperature
     , std::floating_point auto const& d_density_d_temperature_at_pressure
     , std::floating_point auto const& d2_density_d_temperature2_at_pressure
-) noexcept
-{
+) noexcept {
         using
     value_t = detail::value_t <
           decltype (temperature)
@@ -552,8 +545,7 @@ compute_properties (
       data_mineral_t const& data
     , std::floating_point auto const& temperature
     , std::floating_point auto const& pressure
-) noexcept
-{
+) noexcept {
         using std::log;
         using
     value_t = detail::value_t <decltype (temperature), decltype (pressure)>;
@@ -720,7 +712,7 @@ compute_properties (
     G = data.DG - data.S * (T - T_r) + int_Cp_dT - T * int_Cp_dlnT
         + int_V_dP + G_transitions;
     // Adjust for quartz compressibility
-    if (data.name == "QUARTZ" || data.name == "COESITE")
+    if (data.name == "QUARTZ" or data.name == "COESITE")
     {
         H -= int_V_dP;
         G -= int_V_dP;
@@ -755,7 +747,7 @@ compute_properties (
             auto const
         phase = (
                T <= Ttran
-            || P_in_bar >= P_r + k * (T - data.T[0])
+            or P_in_bar >= P_r + k * (T - data.T[0])
         ) ? 1 : 2;
             auto const
         [ P_star, S_star ] = [&] () -> std::tuple <value_t, value_t>
@@ -851,8 +843,7 @@ compute_properties (
       data_gas_t const& data
     , std::floating_point auto const& temperature
     , std::floating_point auto const& pressure
-) noexcept
-{
+) noexcept {
         using
     value_t = detail::value_t <decltype (temperature), decltype (pressure)>;
     // The state, and the standard state, in the paper's notation and units.
@@ -914,8 +905,7 @@ compute_properties (
     , std::floating_point auto const& temperature
     , std::floating_point auto const& pressure
     , properties_h2o_t <Number> const& h2o_properties
-) noexcept
-{
+) noexcept {
         using std::log, std::pow;
         using
     value_t = detail::value_t <
@@ -1165,8 +1155,7 @@ compute_properties (
     for (
           auto const& [mineral, data]
         : zip (reaction.minerals, reaction_data.minerals)
-    )
-    {
+    ){
             auto const
         properties = compute_properties (data, temperature, pressure);
         r.minerals.emplace_back (properties);
@@ -1182,8 +1171,7 @@ compute_properties (
     for (
           auto const& [aqueous_species, data]
         : zip (reaction.aqueous_species, reaction_data.aqueous_species)
-    )
-    {
+    ){
             auto const
         properties = compute_properties (
               data

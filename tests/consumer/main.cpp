@@ -29,8 +29,10 @@ main ()
     ).gibbs_energy;
         auto const
     reference = sodium.DG * hkf::joule_per_calorie;
-    return std::fabs (water.density - 997.047039) <= 5e-7
-        && std::fabs (gibbs_energy - reference) <= 1e-9 * std::fabs (reference)
-        ? 0
-        : 1;
+        auto const
+    passed =
+            std::fabs (water.density - 997.047039) <= 5e-7
+        and std::fabs (gibbs_energy - reference)
+            <= 1e-9 * std::fabs (reference);
+    return passed ? 0 : 1;
 }

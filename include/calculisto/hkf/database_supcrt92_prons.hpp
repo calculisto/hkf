@@ -25,7 +25,7 @@ supcrt92_prons_data
 {
     inline auto const
 name_to_type = std::unordered_map <std::string_view, species_type_t>
-{ // {{{
+{
       { "AKERMANITE", species_type_t::mineral                 }
     , { "ALABANDITE", species_type_t::mineral                 }
     , { "ALBITE,LOW", species_type_t::mineral                 }
@@ -515,10 +515,10 @@ name_to_type = std::unordered_map <std::string_view, species_type_t>
     , { "ZnCl2,aq", species_type_t::aqueous_species           }
     , { "ZnCl3-", species_type_t::aqueous_species             }
     , { "ZnCl4-2", species_type_t::aqueous_species            }
-}; // }}}
+};
     inline constexpr auto
 minerals = std::array <data_mineral_t, 179>
-{{ // {{{
+{{
       {
           {
                 "AKERMANITE", "Ca2MgSi2O7"
@@ -3567,10 +3567,10 @@ minerals = std::array <data_mineral_t, 179>
         , { 999999, 999999, 999999 }
         , 3
       }
-}}; // }}}
+}};
     inline auto const
 mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
-{ // {{{
+{
       { "AKERMANITE", 0            }
     , { "ALABANDITE", 1            }
     , { "ALBITE,LOW", 2            }
@@ -3750,10 +3750,10 @@ mineral_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "RIEBECKITE", 176          }
     , { "IRON", 177                }
     , { "PD-OXYANNITE", 178        }
-}; // }}}
+};
     inline constexpr auto
 gases = std::array <data_gas_t, 16>
-{{ // {{{
+{{
       {
           {
                 "ARGON", "Ar,g"
@@ -3930,10 +3930,10 @@ gases = std::array <data_gas_t, 16>
         , 4.968, 0, 0
         , 8000
       }
-}}; // }}}
+}};
     inline auto const
 gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
-{ // {{{
+{
       { "ARGON",            0  }
     , { "METHANE",          1  }
     , { "CARBON-DIOXIDE",   2  }
@@ -3950,10 +3950,10 @@ gas_name_to_index = std::unordered_map <std::string_view, std::size_t>
     , { "SULFUR",           13 }
     , { "SULFUR-DIOXIDE",   14 }
     , { "XENON",            15 }
-}; // }}}
+};
     inline constexpr auto
 aqueous_species = std::array <data_aqueous_species_t, 294>
-{{ // {{{
+{{
       {
           {
                 "1-BUTANAMINE,AQ", "C4H9NH2"
@@ -6897,11 +6897,11 @@ aqueous_species = std::array <data_aqueous_species_t, 294>
         , 1.4662800000000002, 2802.13, -5.2636, -39374
         , 56.1061, 57855.99999999999, 266620, -2
       }
-}}; // }}}
+}};
     inline auto const
 aqueous_species_name_to_index =
     std::unordered_map <std::string_view, std::size_t>
-{ // {{{
+{
       { "1-BUTANAMINE,AQ", 0      }
     , { "1-BUTANOL,AQ", 1         }
     , { "1-BUTENE,AQ", 2          }
@@ -7196,7 +7196,7 @@ aqueous_species_name_to_index =
     , { "ZnCl2,aq", 291           }
     , { "ZnCl3-", 292             }
     , { "ZnCl4-2", 293            }
-}; // }}}
+};
 } // namespace supcrt92_prons_data
 
     struct
