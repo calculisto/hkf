@@ -534,7 +534,10 @@ equation_of_state_t
 public:
         virtual
         properties_h2o_t <Number>
-    compute_properties_tp (Number const& T, Number const& P) const = 0;
+    compute_properties_tp (
+          Number const& temperature
+        , Number const& pressure
+    ) const = 0;
 };
 } // namespace eos_h2o
 
@@ -547,14 +550,18 @@ public:
     constexpr auto
 compute_properties (
       data_mineral_t const& data
-    , std::floating_point auto const& T
-    , std::floating_point auto const& P
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& pressure
 ) noexcept
 {
         using std::log;
         using
-    value_t = detail::value_t <decltype (T), decltype (P)>;
-    // The standard state, in the paper's notation and units.
+    value_t = detail::value_t <decltype (temperature), decltype (pressure)>;
+    // The state, and the standard state, in the paper's notation and units.
+        auto const&
+    T = temperature; // K
+        auto const&
+    P = pressure; // Pa
         constexpr auto
     T_r = standard_temperature; // K
         constexpr auto
@@ -842,13 +849,17 @@ compute_properties (
     constexpr auto
 compute_properties (
       data_gas_t const& data
-    , std::floating_point auto const& T
-    , std::floating_point auto const& P
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& pressure
 ) noexcept
 {
         using
-    value_t = detail::value_t <decltype (T), decltype (P)>;
-    // The standard state, in the paper's notation and units.
+    value_t = detail::value_t <decltype (temperature), decltype (pressure)>;
+    // The state, and the standard state, in the paper's notation and units.
+        auto const&
+    T = temperature; // K
+        auto const&
+    P = pressure; // Pa
         constexpr auto
     T_r = standard_temperature; // K
         constexpr auto
@@ -900,15 +911,23 @@ compute_properties (
     constexpr auto
 compute_properties (
       data_aqueous_species_t const& data
-    , std::floating_point auto const& T
-    , std::floating_point auto const& P
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& pressure
     , properties_h2o_t <Number> const& h2o_properties
 ) noexcept
 {
         using std::log, std::pow;
         using
-    value_t = detail::value_t <decltype (T), decltype (P), Number>;
-    // The standard state, in the paper's notation and units.
+    value_t = detail::value_t <
+          decltype (temperature)
+        , decltype (pressure)
+        , Number
+    >;
+    // The state, and the standard state, in the paper's notation and units.
+        auto const&
+    T = temperature; // K
+        auto const&
+    P = pressure; // Pa
         constexpr auto
     T_r = standard_temperature; // K
         constexpr auto
@@ -1134,14 +1153,14 @@ get_reaction_data (
 compute_properties (
       reaction_t const& reaction
     , reaction_data_t const& reaction_data
-    , std::floating_point auto const& T
-    , std::floating_point auto const& P
+    , std::floating_point auto const& temperature
+    , std::floating_point auto const& pressure
     , eos_h2o::equation_of_state_t <Number> const& eos_h2o
 ){
         using std::views::zip;
         auto
     r = reaction_properties_t <Number> {};
-    r.h2o = eos_h2o.compute_properties_tp (T, P);
+    r.h2o = eos_h2o.compute_properties_tp (temperature, pressure);
     r.reaction = { 0, 0, 0, 0, 0 };
     for (
           auto const& [mineral, data]
@@ -1149,14 +1168,14 @@ compute_properties (
     )
     {
             auto const
-        properties = compute_properties (data, T, P);
+        properties = compute_properties (data, temperature, pressure);
         r.minerals.emplace_back (properties);
         r.reaction += properties * mineral.coefficient;
     }
     for (auto const& [gas, data]: zip (reaction.gases, reaction_data.gases))
     {
             auto const
-        properties = compute_properties (data, T, P);
+        properties = compute_properties (data, temperature, pressure);
         r.gases.emplace_back (properties);
         r.reaction += properties * gas.coefficient;
     }
@@ -1168,8 +1187,8 @@ compute_properties (
             auto const
         properties = compute_properties (
               data
-            , T
-            , P
+            , temperature
+            , pressure
             , r.h2o
         );
         r.aqueous_species.emplace_back (properties);

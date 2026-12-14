@@ -60,25 +60,34 @@ public:
         return dielectric_model_;
     }
 
-    // Properties at temperature T (K) and pressure P (Pa). The density is
+    // Properties at a temperature (K) and a pressure (Pa). The density is
     // obtained with h2o::iapws::r6_inverse::density_pt, which selects the phase
     // with IF-97's region boundaries: below the saturation pressure, it
     // returns the vapor. For metastable liquid water (or any state that needs
     // a specific starting point), compute the density and use
     // compute_properties_dt.
         properties_h2o_t <Number>
-    compute_properties_tp (Number const& T, Number const& P) const override
+    compute_properties_tp (
+          Number const& temperature
+        , Number const& pressure
+    ) const override
     {
-        return properties (h2o::iapws::r6_inverse::density_pt (P, T), T);
+        return properties (
+              h2o::iapws::r6_inverse::density_pt (pressure, temperature)
+            , temperature
+        );
     }
 
-    // Properties at density D (kg/m3) and temperature T (K). The pressure is
+    // Properties at a density (kg/m3) and a temperature (K). The pressure is
     // computed from IAPWS-95. The state is the one given: no phase selection
     // is made, so metastable states are accepted.
         properties_h2o_t <Number>
-    compute_properties_dt (Number const& D, Number const& T) const noexcept
+    compute_properties_dt (
+          Number const& density
+        , Number const& temperature
+    ) const noexcept
     {
-        return properties (D, T);
+        return properties (density, temperature);
     }
 
 private:
