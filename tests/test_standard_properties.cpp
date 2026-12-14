@@ -490,7 +490,12 @@ TEST_CASE("skarn reaction: SUPCRT92")
         for (auto i = 0uz; i < compared; ++i)
         {
             CAPTURE(i);
-            CHECK(abs (value[i] - reference[i]) <= tolerance[i] + excess[i]);
+            CHECK(within_relative (
+                  value[i]
+                , reference[i]
+                , 0.
+                , tolerance[i] + excess[i]
+            ));
         }
     }
 }
@@ -603,10 +608,12 @@ TEST_CASE("aqueous species at the standard state for each dielectric model")
                 auto const
             check = [&] (double value, double reference, double term)
             {
-                CHECK(
-                       abs (value / joule_per_calorie - reference)
-                    <= 4 * epsilon * max (abs (reference), abs (term))
-                );
+                CHECK(within_relative (
+                      value / joule_per_calorie
+                    , reference
+                    , 0.
+                    , 4 * epsilon * max (abs (reference), abs (term))
+                ));
             };
             check (p.gibbs_energy, data.DG, data.omega);
             check (p.enthalpy, data.DH, data.omega);

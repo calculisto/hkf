@@ -132,13 +132,17 @@ TEST_CASE("iapws_95_t <float> rounds the results of iapws_95_t <double>")
     eos_d = iapws_95_t <double> {};
         auto const
     rounded = [] (double x) { return static_cast <float> (x); };
-    for (auto [T, P]: {
+    for (auto const& [temperature, pressure]: {
           std::pair { 300.f, 1e5f }
         , std::pair { 400.f, 1e7f }
         , std::pair { 600.f, 5e7f }
         , std::pair { 800.f, 2e8f }
     })
     {
+            auto const
+        T = opaque <float> (temperature);
+            auto const
+        P = opaque <float> (pressure);
         CAPTURE(T);
         CAPTURE(P);
             auto const
@@ -199,11 +203,15 @@ TEST_CASE("compute_properties_dt agrees with compute_properties_tp")
         using namespace iapws_95_test;
         using
     limits = std::numeric_limits <double>;
-    for (auto const T: {
+    for (auto const temperature: {
           273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15
     })
-    for (auto const P: { 1e5, 1e7, 5e7, 1e8, 5e8 })
+    for (auto const pressure: { 1e5, 1e7, 5e7, 1e8, 5e8 })
     {
+            auto const
+        T = opaque <double> (temperature);
+            auto const
+        P = opaque <double> (pressure);
         if (not liquid_or_supercritical (T, P))
         {
             continue;
@@ -221,10 +229,12 @@ TEST_CASE("compute_properties_dt agrees with compute_properties_tp")
         // states from 273.16 to 1273.15 K and 0.1 to 1000 MPa).
             auto const
         slope = iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
-        CHECK(
-               std::abs (iapws::r6::pressure_dt (D, T) - P)
-            <= 256 * limits::epsilon () * (P + D * slope)
-        );
+        CHECK(within_relative (
+              iapws::r6::pressure_dt (D, T)
+            , P
+            , 0.
+            , 256 * limits::epsilon () * (P + D * slope)
+        ));
     }
 }
 
@@ -287,9 +297,13 @@ TEST_CASE("iapws_95_t uses IAPWS R8-97 by default")
     CHECK(iapws_95.dielectric_model () == dielectric_model_t::iapws_r8_97);
         auto const
     r8 = iapws_95_t <double> { dielectric_model_t::iapws_r8_97 };
-    for (auto const T: { 298.15, 473.15, 673.15 }) // K
-    for (auto const P: { 5e7, 1e8 })              // Pa
+    for (auto const temperature: { 298.15, 473.15, 673.15 }) // K
+    for (auto const pressure: { 5e7, 1e8 })                  // Pa
     {
+            auto const
+        T = opaque <double> (temperature);
+            auto const
+        P = opaque <double> (pressure);
         CAPTURE(T);
         CAPTURE(P);
         check_same (
@@ -312,9 +326,13 @@ TEST_CASE("iapws_95_t with the other dielectric models")
         , dielectric_model_t::johnson_norton_1991
         , dielectric_model_t::uematsu_franck_1980
     })
-    for (auto const T: { 373.15, 473.15, 673.15 }) // K
-    for (auto const P: { 1e8, 3e8 })              // Pa
+    for (auto const temperature: { 373.15, 473.15, 673.15 }) // K
+    for (auto const pressure: { 1e8, 3e8 })                  // Pa
     {
+            auto const
+        T = opaque <double> (temperature);
+            auto const
+        P = opaque <double> (pressure);
         CAPTURE(static_cast <int> (model));
         CAPTURE(T);
         CAPTURE(P);

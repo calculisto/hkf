@@ -348,36 +348,44 @@ TEST_CASE("Born functions: SUPCRT92")
         e2 = e * e;
             auto const
         e3 = e2 * e;
-        CHECK(
-               abs (born::z (e) - state.Z)
-            <= half_unit (e, 6) / e2 + half_unit (state.Z, 6)
-        );
-        CHECK(
-               abs (born::q (e, state.dedP) - state.Q)
-            <=   half_unit (state.dedP, 6) / e2
-               + 2 * abs (state.dedP) * half_unit (e, 6) / e3
-               + half_unit (state.Q, 6)
-        );
+        CHECK(within_relative (
+              born::z (e)
+            , state.Z
+            , 0.
+            , half_unit (e, 6) / e2 + half_unit (state.Z, 6)
+        ));
+        CHECK(within_relative (
+              born::q (e, state.dedP)
+            , state.Q
+            , 0.
+            ,   half_unit (state.dedP, 6) / e2
+              + 2 * abs (state.dedP) * half_unit (e, 6) / e3
+              + half_unit (state.Q, 6)
+        ));
             auto const
         y = born::y (e, state.dedT);
-        CHECK(
-               abs (y - state.Y)
-            <=   half_unit (state.dedT, 6) / e2
-               + 2 * abs (state.dedT) * half_unit (e, 6) / e3
-               + half_unit (state.Y, 6)
-        );
+        CHECK(within_relative (
+              y
+            , state.Y
+            , 0.
+            ,   half_unit (state.dedT, 6) / e2
+              + 2 * abs (state.dedT) * half_unit (e, 6) / e3
+              + half_unit (state.Y, 6)
+        ));
         // X = d2e/dT2 / e^2 - 2 (de/dT)^2 / e^3.
-        CHECK(
-               abs (born::x (e, state.d2edT2, y) - state.X)
-            <=   half_unit (state.d2edT2, 6) / e2
-               + abs (
-                   - 2 * state.d2edT2 / e3
-                   + 6 * state.dedT * state.dedT / (e2 * e2)
-                 )
-               * half_unit (e, 6)
-               + 4 * abs (state.dedT) / e3 * half_unit (state.dedT, 6)
-               + half_unit (state.X, 6)
-        );
+        CHECK(within_relative (
+              born::x (e, state.d2edT2, y)
+            , state.X
+            , 0.
+            ,   half_unit (state.d2edT2, 6) / e2
+              + abs (
+                  - 2 * state.d2edT2 / e3
+                  + 6 * state.dedT * state.dedT / (e2 * e2)
+                )
+              * half_unit (e, 6)
+              + 4 * abs (state.dedT) / e3 * half_unit (state.dedT, 6)
+              + half_unit (state.X, 6)
+        ));
     }
 }
 // vim: foldmethod=marker

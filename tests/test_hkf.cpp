@@ -128,7 +128,7 @@ TEST_CASE("g function: SUPCRT92")
               abs (detail::g (T_in_C, D + half_unit (D, 6), P_in_bar) - g)
             + half_unit (g_supcrt, 6)
         ;
-        CHECK(abs (g - g_supcrt) <= tolerance);
+        CHECK(within_relative (g, g_supcrt, 0., tolerance));
     }
 }
 
@@ -206,7 +206,12 @@ TEST_CASE("Born coefficient: SUPCRT92")
             for (auto i = 0uz; i < 4; ++i)
             {
                 CAPTURE(i);
-                CHECK(abs (omega[i] - reference[i]) <= tolerance[i]);
+                CHECK(within_relative (
+                      omega[i]
+                    , reference[i]
+                    , 0.
+                    , tolerance[i]
+                ));
             }
         }
     }

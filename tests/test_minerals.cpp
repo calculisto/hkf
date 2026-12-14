@@ -340,7 +340,7 @@ TEST_CASE("minerals: SUPCRT92")
             tolerance = printed_half_unit[i]
                 + excess
                 + abs (difference_from_supcrt92[i]);
-            CHECK(abs (value[i] - reference[i]) <= tolerance);
+            CHECK(within_relative (value[i], reference[i], 0., tolerance));
         }
     }
 }

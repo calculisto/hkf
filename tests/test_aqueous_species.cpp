@@ -1300,12 +1300,17 @@ TEST_CASE("g function against SUPCRT92")
         for (auto i = 0uz; i < reference.size (); ++i)
         {
             CAPTURE(i);
-            CHECK(abs (value[i] - reference[i]) <= tolerance[i] + excess[i]);
+            CHECK(within_relative (
+                  value[i]
+                , reference[i]
+                , 0.
+                , tolerance[i] + excess[i]
+            ));
         }
     }
 }
 
-TEST_CASE("aqueous species against SUPCRT92, with SUPCRT92's water")
+TEST_CASE("aqueous species against SUPCRT92 with SUPCRT92's water")
 {
         using namespace aqueous_species_test;
         using std::abs;
@@ -1337,7 +1342,12 @@ TEST_CASE("aqueous species against SUPCRT92, with SUPCRT92's water")
         for (auto i = 0uz; i < reference.size (); ++i)
         {
             CAPTURE(i);
-            CHECK(abs (value[i] - reference[i]) <= tolerance[i]);
+            CHECK(within_relative (
+                  value[i]
+                , reference[i]
+                , 0.
+                , tolerance[i]
+            ));
         }
     }
 }
