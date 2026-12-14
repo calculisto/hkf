@@ -36,15 +36,15 @@ set (CALCULISTO_ROOT_FINDING_INSTALL ${CALCULISTO_HKF_INSTALL})
 include (FetchContent)
 FetchContent_Declare (calculisto_iapws
     GIT_REPOSITORY https://github.com/calculisto/iapws.git
-    GIT_TAG        0.1.0
+    GIT_TAG        0.2.0
     GIT_SHALLOW    TRUE
-    FIND_PACKAGE_ARGS 0.1
+    FIND_PACKAGE_ARGS 0.2
 )
 FetchContent_Declare (calculisto_root_finding
     GIT_REPOSITORY https://github.com/calculisto/root_finding.git
-    GIT_TAG        0.1.0
+    GIT_TAG        0.2.0
     GIT_SHALLOW    TRUE
-    FIND_PACKAGE_ARGS 0.1
+    FIND_PACKAGE_ARGS 0.2
 )
 FetchContent_MakeAvailable (calculisto_iapws calculisto_root_finding)
 target_link_libraries (calculisto_hkf INTERFACE

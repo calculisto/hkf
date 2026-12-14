@@ -43,7 +43,7 @@ public:
         // reference terms of the aqueous species (see properties_h2o_t).
             auto const
         ref = properties (
-              iapws::r6_inverse::density_pt (
+              h2o::iapws::r6_inverse::density_pt (
                     value_t { P_ref }
                   , value_t { T_ref }
               )
@@ -60,7 +60,7 @@ public:
     }
 
     // Properties at temperature T (K) and pressure P (Pa). The density is
-    // obtained with iapws::r6_inverse::density_pt, which selects the phase
+    // obtained with h2o::iapws::r6_inverse::density_pt, which selects the phase
     // with IF-97's region boundaries: below the saturation pressure, it
     // returns the vapor. For metastable liquid water (or any state that needs
     // a specific starting point), compute the density and use
@@ -68,7 +68,7 @@ public:
         properties_h2o_t <Number>
     compute_properties_tp (Number const& T, Number const& P) const override
     {
-        return properties (iapws::r6_inverse::density_pt (P, T), T);
+        return properties (h2o::iapws::r6_inverse::density_pt (P, T), T);
     }
 
     // Properties at density D (kg/m3) and temperature T (K). The pressure is
@@ -90,24 +90,25 @@ private:
     properties (value_t const& D, value_t const& T) const noexcept
     {
             auto const
-        P = iapws::r6::pressure_dt (D, T);
+        P = h2o::iapws::r6::pressure_dt (D, T);
             auto const
-        dDdP = 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
+        dDdP =
+            1 / h2o::iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
             auto const
-        dDdT = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
+        dDdT = h2o::iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
             auto const
-        dDdTT = iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T);
+        dDdTT = h2o::iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T);
             auto const
-        dDdTaP = iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
+        dDdTaP = h2o::iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
             auto const
         dDd2TaP =
-            iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+            h2o::iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
                   D
                 , T
             );
             auto const
         dDdTDaPT =
-            iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+            h2o::iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
                   D
                 , T
             );
@@ -124,11 +125,11 @@ private:
 
         // /!\ The followings are molal
             auto const
-        V = 1 / D * iapws::molar_mass;
+        V = 1 / D * h2o::iapws::molar_mass;
             auto const
         Cp =
-              iapws::r6::massic_isobaric_heat_capacity_dt (D, T)
-            * iapws::molar_mass;
+              h2o::iapws::r6::massic_isobaric_heat_capacity_dt (D, T)
+            * h2o::iapws::molar_mass;
 
         //
         // If you want to understand what is going on below, you need to read
@@ -143,9 +144,9 @@ private:
         //   https://github.com/llnl/H2OI95
         //
             auto const
-        S_iapws = iapws::r6::massic_entropy_dt (D, T);
+        S_iapws = h2o::iapws::r6::massic_entropy_dt (D, T);
             auto const
-        H_iapws = iapws::r6::massic_enthalpy_dt (D, T);
+        H_iapws = h2o::iapws::r6::massic_enthalpy_dt (D, T);
         // The entropy offset k_s (J/kg/K) of eq. (A-6), with a molar mass of
         // 18.01528 g/mol; Table A-1 rounds it to 3.51562 kJ/kg/K. The
         // entropy and the Gibbs energy must use the same offset, so that
@@ -153,13 +154,13 @@ private:
             constexpr auto
         entropy_offset = 3.5156150e3;
             auto const
-        S = (S_iapws + entropy_offset) * iapws::molar_mass;
+        S = (S_iapws + entropy_offset) * h2o::iapws::molar_mass;
             auto const
-        H = (H_iapws - 0.000611782e3 - 15970.89538e3) * iapws::molar_mass;
+        H = (H_iapws - 0.000611782e3 - 15970.89538e3) * h2o::iapws::molar_mass;
             auto const
         G =
               (H_iapws - T * (S_iapws + entropy_offset) - 12110.528e3)
-            * iapws::molar_mass;
+            * h2o::iapws::molar_mass;
 
             auto const
         [ g, dgdp, dgdt, dgdtt] = g_and_derivatives (
@@ -301,16 +302,16 @@ private:
             case dielectric_model_t::iapws_r8_97:
             default:
                 return {
-                      iapws::r8::relative_permittivity_dt (D, T)
-                    , iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (
+                      h2o::iapws::r8::relative_permittivity_dt (D, T)
+                    , h2o::iapws::r8::d_relative_permittivity_d_density_at_temperature_dt (
                             D
                           , T
                       )
-                    , iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (
+                    , h2o::iapws::r8::d_relative_permittivity_d_temperature_at_density_dt (
                             D
                           , T
                       )
-                    , iapws::r8::d2_relative_permittivity_d_temperature2_at_pressure_dt (
+                    , h2o::iapws::r8::d2_relative_permittivity_d_temperature2_at_pressure_dt (
                             D
                           , T
                           , dDdTaP

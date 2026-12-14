@@ -121,9 +121,9 @@ born_test
         namespace
     born = calculisto::thermodynamics::hkf::born;
         namespace
-    r6 = calculisto::thermodynamics::iapws::r6;
+    r6 = calculisto::thermodynamics::h2o::iapws::r6;
         namespace
-    r8 = calculisto::thermodynamics::iapws::r8;
+    r8 = calculisto::thermodynamics::h2o::iapws::r8;
         namespace
     sverjensky_2014 =
         calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014;
@@ -293,7 +293,7 @@ TEST_CASE("Born functions: derivatives")
                   born_functions_iapws
                 , [] (double P, double T)
                   {
-                    return calculisto::thermodynamics::iapws::r6_inverse::
+                    return calculisto::thermodynamics::h2o::iapws::r6_inverse::
                         density_pt (P, T);
                   }
                 , pressure

@@ -333,7 +333,7 @@ uematsu_franck_1980_test
         namespace
     m = dielectric_constant::uematsu_franck_1980;
         namespace
-    r6 = calculisto::thermodynamics::iapws::r6;
+    r6 = calculisto::thermodynamics::h2o::iapws::r6;
         using
     calculisto::thermodynamics::hkf::tests::check_derivative;
 
@@ -378,7 +378,10 @@ uematsu_franck_1980_test
         auto const
     density_pt = [] (double P, double T)
     {
-        return calculisto::thermodynamics::iapws::r6_inverse::density_pt (P, T);
+        return calculisto::thermodynamics::h2o::iapws::r6_inverse::density_pt (
+              P
+            , T
+        );
     };
         auto const
     epsilon_pt = [] (double P, double T)

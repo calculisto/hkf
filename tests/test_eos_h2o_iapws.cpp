@@ -8,7 +8,7 @@
 #include <utility>
     using namespace calculisto::thermodynamics::hkf;
     namespace
-iapws = calculisto::thermodynamics::iapws;
+iapws = calculisto::thermodynamics::h2o::iapws;
 
     namespace
 iapws_eos_test

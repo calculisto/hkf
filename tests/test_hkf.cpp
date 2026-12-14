@@ -13,7 +13,7 @@
 #include <type_traits>
     using namespace calculisto::thermodynamics::hkf;
     namespace
-iapws = calculisto::thermodynamics::iapws;
+iapws = calculisto::thermodynamics::h2o::iapws;
 
 // The type of the computations: that of the arguments, at least double.
     namespace

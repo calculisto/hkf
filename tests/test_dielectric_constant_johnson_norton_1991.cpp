@@ -335,7 +335,7 @@ johnson_norton_1991_test
         namespace
     m = dielectric_constant::johnson_norton_1991;
         namespace
-    r6 = calculisto::thermodynamics::iapws::r6;
+    r6 = calculisto::thermodynamics::h2o::iapws::r6;
         using
     calculisto::thermodynamics::hkf::tests::check_derivative;
 
@@ -380,7 +380,10 @@ johnson_norton_1991_test
         auto const
     density_pt = [] (double P, double T)
     {
-        return calculisto::thermodynamics::iapws::r6_inverse::density_pt (P, T);
+        return calculisto::thermodynamics::h2o::iapws::r6_inverse::density_pt (
+              P
+            , T
+        );
     };
         auto const
     epsilon_pt = [] (double P, double T)
