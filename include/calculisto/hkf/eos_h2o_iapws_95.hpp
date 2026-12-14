@@ -39,15 +39,16 @@ public:
     iapws_95_t (dielectric_model_t model = dielectric_model_t::iapws_r8_97)
         : dielectric_model_ { model }
     {
-        // Born functions at T_ref, P_ref with this dielectric model, for the
-        // reference terms of the aqueous species (see properties_h2o_t).
+        // Born functions at the standard temperature and pressure with this
+        // dielectric model, for the reference terms of the aqueous species
+        // (see properties_h2o_t).
             auto const
         ref = properties (
               h2o::iapws::r6_inverse::density_pt (
-                    value_t { P_ref }
-                  , value_t { T_ref }
+                    value_t { standard_pressure }
+                  , value_t { standard_temperature }
               )
-            , value_t { T_ref }
+            , value_t { standard_temperature }
         );
         born_z_ref_ = ref.born_z;
         born_y_ref_ = ref.born_y;
@@ -199,8 +200,9 @@ private:
 
         dielectric_model_t
     dielectric_model_;
-    // Z and Y at T_ref, P_ref. Until the constructor sets them (they are
-    // computed with compute_properties_tp), SUPCRT92's constants.
+    // Z and Y at the standard temperature and pressure. Until the constructor
+    // sets them (they are computed with compute_properties_tp), SUPCRT92's
+    // constants.
         Number
     born_z_ref_ = properties_h2o_t <Number> {}.born_z_ref;
         Number

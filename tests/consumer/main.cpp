@@ -8,22 +8,23 @@ hkf = calculisto::thermodynamics::hkf;
     int
 main ()
 {
-    // The water of IAPWS-95 at T_ref, P_ref, found with iapws (a dependency,
-    // as is h2o, whose dielectric constants eos_h2o::iapws_95_t can use): its
-    // density within half a unit of the last digit of Wolery (2020, test case
-    // VC298); and the Gibbs energy of Na+ there, its reference value.
+    // The water of IAPWS-95 at the standard temperature and pressure, found
+    // with iapws (a dependency, as is h2o, whose dielectric constants
+    // eos_h2o::iapws_95_t can use): its density within half a unit of the
+    // last digit of Wolery (2020, test case VC298); and the Gibbs energy of
+    // Na+ there, its reference value.
         auto const
     water = hkf::eos_h2o::iapws_95_t <double> {}.compute_properties_tp (
-          hkf::T_ref
-        , hkf::P_ref
+          hkf::standard_temperature
+        , hkf::standard_pressure
     );
         auto const
     sodium = hkf::database::supcrt92_prons.get_aqueous_species ("Na+");
         auto const
     gibbs_energy = hkf::compute_properties (
           sodium
-        , hkf::T_ref
-        , hkf::P_ref
+        , hkf::standard_temperature
+        , hkf::standard_pressure
         , water
     ).gibbs_energy;
         auto const

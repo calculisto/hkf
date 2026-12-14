@@ -28,10 +28,18 @@
     namespace
 calculisto::thermodynamics::hkf
 {
+// Units, and the standard state: the reference state of the HKF model (T_r,
+// P_r in the paper), and that of the thermochemical tables.
     inline constexpr auto
-T_ref = 273.15 + 25.; // K
+kelvin_offset = 273.15; // K, the temperature of 0 degree Celsius
     inline constexpr auto
-P_ref = 1e5; // Pa
+standard_temperature = kelvin_offset + 25.; // K
+    inline constexpr auto
+pascal_per_bar = 1e5;
+    inline constexpr auto
+bar_per_pascal = 1 / pascal_per_bar;
+    inline constexpr auto
+standard_pressure = pascal_per_bar; // Pa
 
     inline constexpr auto
 joule_per_calorie = 4.184;
@@ -427,13 +435,13 @@ g_and_derivatives (
     result_t = std::tuple <value_t, value_t, value_t, value_t>;
     if (density >= 1000) return result_t {};
         auto const
-    T_in_C = temperature - 273.15;
+    T_in_C = temperature - kelvin_offset;
         auto const
     D_in_g_per_cm3 = density * 1e-3;
         auto const
-    P_in_bar = pressure * 1e-5;
+    P_in_bar = pressure * bar_per_pascal;
         auto const
-    dDdP = d_density_d_pressure_at_temperature * 1e-3 / 1e-5;
+    dDdP = d_density_d_pressure_at_temperature * 1e-3 / bar_per_pascal;
         auto const
     dDdT = d_density_d_temperature_at_pressure * 1e-3;
         auto const
@@ -501,13 +509,13 @@ properties_h2o_t
     , d_hkf_g_d_temperature_at_pressure
     , d2_hkf_g_d_temperature2_at_pressure
     ;
-    // Born functions Z and Y (1/K) of the same water model at T_ref, P_ref:
-    // the reference terms omega_ref (Z_ref + 1) and omega_ref Y_ref of the
-    // aqueous species cancel at T_ref, P_ref only if they are those of the
-    // model that gives born_z and born_y. eos_h2o::iapws_95_t sets them from
-    // its own dielectric model. The defaults are SUPCRT92's constants
-    // (sup92d.f, Johnson-Norton dielectric constant), for water properties
-    // built by hand from SUPCRT92's.
+    // Born functions Z and Y (1/K) of the same water model at the standard
+    // temperature and pressure: the reference terms omega_ref (Z_ref + 1) and
+    // omega_ref Y_ref of the aqueous species cancel there only if they are
+    // those of the model that gives born_z and born_y. eos_h2o::iapws_95_t
+    // sets them from its own dielectric model. The defaults are SUPCRT92's
+    // constants (sup92d.f, Johnson-Norton dielectric constant), for water
+    // properties built by hand from SUPCRT92's.
         Number
     born_z_ref = static_cast <Number> (-0.1278034682e-1);
         Number
@@ -530,9 +538,6 @@ public:
 };
 } // namespace eos_h2o
 
-    inline constexpr auto
-P_ref_in_bar = 1.; // bar
-
 // Standard molal properties of a single mineral, gas or aqueous species.
 // These are public so that a client can evaluate the properties of the water
 // once, at a given temperature and pressure, and reuse them for every species.
@@ -549,13 +554,18 @@ compute_properties (
         using std::log;
         using
     value_t = detail::value_t <decltype (T), decltype (P)>;
+    // The standard state, in the paper's notation and units.
+        constexpr auto
+    T_r = standard_temperature; // K
+        constexpr auto
+    P_r = standard_pressure * bar_per_pascal; // bar
     // As SUPCRT92's minspc and its subroutines (reac92d.f): getphr, getCpr,
     // Cptrms, Vterms, pttrms and quartz. Tmax (stored after the transition
     // temperatures, in T[ntran]) only limits the validity of the heat
     // capacity coefficients: like SUPCRT92, the heat capacity is integrated
     // up to T beyond it.
         auto const
-    P_in_bar = P * 1e-5;
+    P_in_bar = P * bar_per_pascal;
         auto const
     ntran = data.max_phase_transition_count;
 
@@ -568,13 +578,13 @@ compute_properties (
             auto const
         T_transition_at_P = data.dP_dT[i] == 0
             ? data.T[i]
-            : data.T[i] + (P_in_bar - P_ref_in_bar) / data.dP_dT[i];
+            : data.T[i] + (P_in_bar - P_r) / data.dP_dT[i];
         if (T <= T_transition_at_P) break;
         phase_region = i + 2;
     }
 
     // getCpr and Cptrms: heat capacity region at 1 bar, and the integrals of
-    // the heat capacity from T_ref to T, segment by segment.
+    // the heat capacity from T_r to T, segment by segment.
         std::size_t
     Cp_region = 1;
     for (std::size_t i = 0; i < ntran; ++i)
@@ -588,7 +598,7 @@ compute_properties (
     for (std::size_t i = 0; i < Cp_region; ++i)
     {
             auto const
-        Ta = i == 0 ? T_ref : data.T[i - 1];
+        Ta = i == 0 ? T_r : data.T[i - 1];
             auto const
         Tb = i == Cp_region - 1 ? T : data.T[i];
         int_Cp_dT += detail::int_Cp_dT (
@@ -623,7 +633,7 @@ compute_properties (
         V += data.DVt[i];
     }
         auto
-    int_V_dP = V * (P_in_bar - P_ref_in_bar) * calorie_per_bar_cm3;
+    int_V_dP = V * (P_in_bar - P_r) * calorie_per_bar_cm3;
     if (
             ntran > 0
         and data.dP_dT[0] != 0
@@ -635,31 +645,31 @@ compute_properties (
         if (ntran == 1 or (phase_region == 1 and T < data.T[1]))
         {
                 auto const
-            P_transition_1 = P_ref_in_bar + (T - data.T[0]) * data.dP_dT[0];
+            P_transition_1 = P_r + (T - data.T[0]) * data.dP_dT[0];
             int_V_dP = calorie_per_bar_cm3 * (
-                  data.V * (P_in_bar - P_ref_in_bar)
-                + data.DVt[0] * (P_transition_1 - P_ref_in_bar)
+                  data.V * (P_in_bar - P_r)
+                + data.DVt[0] * (P_transition_1 - P_r)
             );
         }
         else
         {
                 auto const
-            P_transition_2 = P_ref_in_bar + (T - data.T[1]) * data.dP_dT[1];
+            P_transition_2 = P_r + (T - data.T[1]) * data.dP_dT[1];
             if (phase_region == 2)
             {
                 int_V_dP = calorie_per_bar_cm3 * (
-                      (data.V + data.DVt[0]) * (P_in_bar - P_ref_in_bar)
-                    + data.DVt[1] * (P_transition_2 - P_ref_in_bar)
+                      (data.V + data.DVt[0]) * (P_in_bar - P_r)
+                    + data.DVt[1] * (P_transition_2 - P_r)
                 );
             }
             else
             {
                     auto const
-                P_transition_1 = P_ref_in_bar + (T - data.T[0]) * data.dP_dT[0];
+                P_transition_1 = P_r + (T - data.T[0]) * data.dP_dT[0];
                 int_V_dP = calorie_per_bar_cm3 * (
-                      data.V * (P_in_bar - P_ref_in_bar)
-                    + data.DVt[0] * (P_transition_1 - P_ref_in_bar)
-                    + data.DVt[1] * (P_transition_2 - P_ref_in_bar)
+                      data.V * (P_in_bar - P_r)
+                    + data.DVt[0] * (P_transition_1 - P_r)
+                    + data.DVt[1] * (P_transition_2 - P_r)
                 );
             }
         }
@@ -700,7 +710,7 @@ compute_properties (
         auto
     H = data.DH + int_Cp_dT + int_V_dP + H_transitions;
         auto
-    G = data.DG - data.S * (T - T_ref) + int_Cp_dT - T * int_Cp_dlnT
+    G = data.DG - data.S * (T - T_r) + int_Cp_dT - T * int_Cp_dlnT
         + int_V_dP + G_transitions;
     // Adjust for quartz compressibility
     if (data.name == "QUARTZ" || data.name == "COESITE")
@@ -731,34 +741,34 @@ compute_properties (
         // constants, 549.824 and 0.65995, are roundings: exact, they make
         // S = -dG/dT and Cp = T dS/dT hold to rounding.
             auto const
-        aa = Ttran - P_ref_in_bar / k - T_ref;
+        aa = Ttran - P_r / k - T_r;
             constexpr auto
-        ba = VPtTta - VPrTra + ca * P_ref_in_bar;
+        ba = VPtTta - VPrTra + ca * P_r;
 
             auto const
         phase = (
                T <= Ttran
-            || P_in_bar >= P_ref_in_bar + k * (T - data.T[0])
+            || P_in_bar >= P_r + k * (T - data.T[0])
         ) ? 1 : 2;
             auto const
         [ P_star, S_star ] = [&] () -> std::tuple <value_t, value_t>
         {
             if (T <= data.T[0])
             {
-                return std::tuple { P_ref_in_bar, 0. };
+                return std::tuple { P_r, 0. };
             }
             if (phase == 2)
             {
                 return std::tuple { P_in_bar, 0. };
             }
-            return std::tuple { P_ref_in_bar + k * (T - Ttran), Stran };
+            return std::tuple { P_r + k * (T - Ttran), Stran };
         } ();
         V = (phase == 2) ? VPrTtb : (
             VPrTra
-            + ca * (P_in_bar - P_ref_in_bar)
-            + (VPtTta - VPrTra - ca * (P_in_bar - P_ref_in_bar)) * (T - T_ref)
+            + ca * (P_in_bar - P_r)
+            + (VPtTta - VPrTra - ca * (P_in_bar - P_r)) * (T - T_r)
                 /
-            (Ttran + (P_in_bar - P_ref_in_bar) / k - T_ref)
+            (Ttran + (P_in_bar - P_r) / k - T_r)
         );
             auto const
         GVterm = [&] ()
@@ -768,25 +778,25 @@ compute_properties (
                 V -= Vdiff;
                 return calorie_per_bar_cm3 * (
                       (VPrTra - Vdiff) * (P_in_bar - P_star)
-                    + (VPrTtb - Vdiff) * (P_star - P_ref_in_bar)
+                    + (VPrTtb - Vdiff) * (P_star - P_r)
                     - 0.5 * ca * (
-                          2 * P_ref_in_bar * (P_in_bar - P_star)
+                          2 * P_r * (P_in_bar - P_star)
                         - (P_in_bar * P_in_bar - P_star * P_star)
                       )
-                    - ca * k * (T - T_ref) * (P_in_bar - P_star)
-                    + k * (ba + aa * ca * k) * (T - T_ref)
+                    - ca * k * (T - T_r) * (P_in_bar - P_star)
+                    + k * (ba + aa * ca * k) * (T - T_r)
                     * log ((aa + P_in_bar / k) / (aa + P_star / k))
                 );
             }
             return calorie_per_bar_cm3 * (
                   VPrTra * (P_in_bar - P_star)
-                + VPrTtb * (P_star - P_ref_in_bar)
+                + VPrTtb * (P_star - P_r)
                 - 0.5 * ca * (
-                      2 * P_ref_in_bar * (P_in_bar - P_star)
+                      2 * P_r * (P_in_bar - P_star)
                     - (P_in_bar * P_in_bar - P_star * P_star)
                   )
-                - ca * k * (T - T_ref) * (P_in_bar - P_star)
-                + k * (ba + aa * ca * k) * (T - T_ref)
+                - ca * k * (T - T_r) * (P_in_bar - P_star)
+                + k * (ba + aa * ca * k) * (T - T_r)
                 * log ((aa + P_in_bar / k) / (aa + P_star / k))
             );
         } ();
@@ -838,29 +848,34 @@ compute_properties (
 {
         using
     value_t = detail::value_t <decltype (T), decltype (P)>;
+    // The standard state, in the paper's notation and units.
+        constexpr auto
+    T_r = standard_temperature; // K
+        constexpr auto
+    P_r = standard_pressure * bar_per_pascal; // bar
         auto const
-    P_in_bar = P * 1e-5;
+    P_in_bar = P * bar_per_pascal;
         auto const
     V = data.V;
         auto const
     S =
           data.S
-        + detail::int_Cp_dlnT (T_ref, T, data.a, data.b, data.c)
+        + detail::int_Cp_dlnT (T_r, T, data.a, data.b, data.c)
     ;
         auto const
-    int_V_dP = data.V * (P_in_bar - P_ref_in_bar) * calorie_per_bar_cm3;
+    int_V_dP = data.V * (P_in_bar - P_r) * calorie_per_bar_cm3;
         auto const
     H =
           data.DH
-        + detail::int_Cp_dT (T_ref, T, data.a, data.b, data.c)
+        + detail::int_Cp_dT (T_r, T, data.a, data.b, data.c)
         + int_V_dP
     ;
         auto const
     G =
           data.DG
-        - data.S * (T - T_ref)
-        + detail::int_Cp_dT (T_ref, T, data.a, data.b, data.c)
-        - detail::int_Cp_dlnT (T_ref, T, data.a, data.b, data.c) * T
+        - data.S * (T - T_r)
+        + detail::int_Cp_dT (T_r, T, data.a, data.b, data.c)
+        - detail::int_Cp_dlnT (T_r, T, data.a, data.b, data.c) * T
         + int_V_dP
     ;
         auto const
@@ -893,8 +908,13 @@ compute_properties (
         using std::log, std::pow;
         using
     value_t = detail::value_t <decltype (T), decltype (P), Number>;
+    // The standard state, in the paper's notation and units.
+        constexpr auto
+    T_r = standard_temperature; // K
+        constexpr auto
+    P_r = standard_pressure * bar_per_pascal; // bar
         auto const
-    P_in_bar = P * 1e-5;
+    P_in_bar = P * bar_per_pascal;
     // V, eq. 45
         constexpr auto
     Psi = 2600.;
@@ -903,11 +923,11 @@ compute_properties (
         auto const
     P_plus_Psi = P_in_bar + Psi; // bar
         auto const
-    P_ref_plus_Psi = P_ref_in_bar + Psi; // bar
+    P_r_plus_Psi = P_r + Psi; // bar
         auto const
     T_minus_Omega = T - Omega; // K
         auto const
-    T_ref_minus_Omega = T_ref - Omega; // K
+    T_r_minus_Omega = T_r - Omega; // K
         auto const
     [
           omega
@@ -929,7 +949,7 @@ compute_properties (
         + data.a_2 / P_plus_Psi
         + data.a_3 / T_minus_Omega
         + data.a_4 / P_plus_Psi / T_minus_Omega
-        - omega * Q * 1e5 // Pa -> bar
+        - omega * Q * pascal_per_bar // Q: 1/Pa to 1/bar
         - (Z + 1) * domegadp
     );
     // Cp, eq. 62
@@ -944,8 +964,8 @@ compute_properties (
         + 2 * T * Y * domegadt
         + T * (Z + 1) * domegadtt
     ;
-    // Born functions at T_ref, P_ref, from the same water model as Z and Y
-    // (see properties_h2o_t).
+    // Born functions at the standard temperature and pressure, from the same
+    // water model as Z and Y (see properties_h2o_t).
         auto const
     Y_at_Pr_Tr = h2o_properties.born_y_ref;
         auto const
@@ -954,15 +974,15 @@ compute_properties (
         auto const
     S =
           data.S
-        + data.c_1 * log (T / T_ref)
+        + data.c_1 * log (T / T_r)
         - data.c_2 / Omega * (
               1 / T_minus_Omega
-            - 1 / T_ref_minus_Omega
-            + 1 / Omega * log (T_ref * T_minus_Omega / T / T_ref_minus_Omega)
+            - 1 / T_r_minus_Omega
+            + 1 / Omega * log (T_r * T_minus_Omega / T / T_r_minus_Omega)
           )
         + pow (1 / T_minus_Omega, 2) * (
-              data.a_3 * (P_in_bar - P_ref_in_bar)
-            + data.a_4 * log (P_plus_Psi / P_ref_plus_Psi)
+              data.a_3 * (P_in_bar - P_r)
+            + data.a_4 * log (P_plus_Psi / P_r_plus_Psi)
           )
         + omega * Y
         + (Z + 1) * domegadt
@@ -977,47 +997,47 @@ compute_properties (
             // Code:  +c_1(T - T_r)
             // Paper: eq. 60
             // Code: reac92d.f:783
-        + data.c_1 * (T - T_ref)
-        - data.c_2 * (1 / T_minus_Omega - 1 / T_ref_minus_Omega)
-        + data.a_1 * (P_in_bar - P_ref_in_bar)
-        + data.a_2 * log (P_plus_Psi / P_ref_plus_Psi)
+        + data.c_1 * (T - T_r)
+        - data.c_2 * (1 / T_minus_Omega - 1 / T_r_minus_Omega)
+        + data.a_1 * (P_in_bar - P_r)
+        + data.a_2 * log (P_plus_Psi / P_r_plus_Psi)
         + (2 * T - Omega) / pow (T_minus_Omega, 2) * (
-              data.a_3 * (P_in_bar - P_ref_in_bar)
-            + data.a_4 * log (P_plus_Psi / P_ref_plus_Psi)
+              data.a_3 * (P_in_bar - P_r)
+            + data.a_4 * log (P_plus_Psi / P_r_plus_Psi)
           )
         - omega * (Z + 1)
         + omega * T * Y
         + T * (Z + 1) * domegadt
         + data.omega * (Z_at_Pr_Tr + 1)
-        - data.omega * T_ref * Y_at_Pr_Tr
+        - data.omega * T_r * Y_at_Pr_Tr
     ;
     // G, eq. 59
         auto const
     G =
           data.DG
-        - data.S * (T - T_ref)
+        - data.S * (T - T_r)
             // WARNING: Paper-code inconsistency here
-            // Paper: (T * log (T / T_ref) - T - T_ref)
-            // Code:  (T * log (T / T_ref) - T + T_ref)
+            // Paper: (T * log (T / T_r) - T - T_r)
+            // Code:  (T * log (T / T_r) - T + T_r)
             // Paper: eq. 59
             // Code: reac92d.f:794
-        - data.c_1 * (T * log (T / T_ref) - T + T_ref)
-        + data.a_1 * (P_in_bar - P_ref_in_bar)
-        + data.a_2 * log (P_plus_Psi / P_ref_plus_Psi)
+        - data.c_1 * (T * log (T / T_r) - T + T_r)
+        + data.a_1 * (P_in_bar - P_r)
+        + data.a_2 * log (P_plus_Psi / P_r_plus_Psi)
         - data.c_2 * (
-              (1 / T_minus_Omega - 1 / T_ref_minus_Omega)
+              (1 / T_minus_Omega - 1 / T_r_minus_Omega)
             * -T_minus_Omega
             / Omega
             - T / Omega / Omega
-            * log (T_ref * T_minus_Omega / T / T_ref_minus_Omega)
+            * log (T_r * T_minus_Omega / T / T_r_minus_Omega)
           )
         + 1 / T_minus_Omega * (
-              data.a_3 * (P_in_bar - P_ref_in_bar)
-            + data.a_4 * log (P_plus_Psi / P_ref_plus_Psi)
+              data.a_3 * (P_in_bar - P_r)
+            + data.a_4 * log (P_plus_Psi / P_r_plus_Psi)
           )
         - omega * (Z + 1)
         + data.omega * (Z_at_Pr_Tr + 1)
-        + data.omega * Y_at_Pr_Tr * (T - T_ref)
+        + data.omega * Y_at_Pr_Tr * (T - T_r)
     ;
     // Back to SI
     return molal_properties_t <value_t> {

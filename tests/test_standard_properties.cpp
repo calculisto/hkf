@@ -462,11 +462,13 @@ TEST_CASE("skarn reaction: SUPCRT92")
                 auto const
             at_P = in_supcrt92_units (compute_properties (data, T, P));
                 auto const
-            at_P_ref = in_supcrt92_units (compute_properties (data, T, P_ref));
+            at_P_r = in_supcrt92_units (
+              compute_properties (data, T, standard_pressure)
+        );
             for (auto i = 0uz; i < 3; ++i)
             {
                 excess[i] += supcrt92_volume_integral_excess
-                    * abs (component.coefficient * (at_P[i] - at_P_ref[i]));
+                    * abs (component.coefficient * (at_P[i] - at_P_r[i]));
             }
         }
             auto const
@@ -537,7 +539,7 @@ TEST_CASE("database lookup")
     CHECK_THROWS_AS(db.get_gas ("Unobtainium"), std::out_of_range);
 }
 
-// At T_ref, P_ref, the standard molal properties of every aqueous species are
+// At T_r, P_r, the standard molal properties of every aqueous species are
 // its reference values, whatever the dielectric model: the reference Born
 // terms omega_ref (Z_ref + 1) and omega_ref Y_ref are those of the model that
 // gives Z and Y (eos_h2o::iapws_95_t sets born_z_ref and born_y_ref from its
@@ -547,7 +549,7 @@ TEST_CASE("database lookup")
 // The rest cancels to rounding: within 4 epsilon of the largest of the
 // terms, the value and omega_ref for G and H, the value and omega_ref Y_ref
 // for S (measured: 2.1 epsilon).
-TEST_CASE("aqueous species at T_ref, P_ref, for each dielectric model")
+TEST_CASE("aqueous species at the standard state for each dielectric model")
 {
         using std::abs, std::max;
         auto const&
@@ -567,7 +569,10 @@ TEST_CASE("aqueous species at T_ref, P_ref, for each dielectric model")
             auto const
         eos = eos_h2o::iapws_95_t <double> { model };
             auto
-        h2o = eos.compute_properties_tp (T_ref, P_ref);
+        h2o = eos.compute_properties_tp (
+              standard_temperature
+            , standard_pressure
+        );
         CHECK(h2o.born_z_ref == h2o.born_z);
         CHECK(h2o.born_y_ref == h2o.born_y);
         // The reference values are carried at any other state.
@@ -585,7 +590,12 @@ TEST_CASE("aqueous species at T_ref, P_ref, for each dielectric model")
                 auto const
             data = db.get_aqueous_species (name);
                 auto const
-            p = compute_properties (data, T_ref, P_ref, h2o);
+            p = compute_properties (
+                  data
+                , standard_temperature
+                , standard_pressure
+                , h2o
+            );
                 auto const
             check = [&] (double value, double reference, double term)
             {

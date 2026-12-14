@@ -77,7 +77,7 @@ iapws_95_test
 // In the stable domain, the density-based entry point reproduces the
 // pressure-based one: the density at (T, P) gives back the same properties.
 // The properties at (D, T) have no precondition: they don't throw. Those at
-// (P, T), and the constructor, which computes them at T_ref, P_ref, find the
+// (P, T), and the constructor, which computes them at T_r, P_r, find the
 // density, and throw where the method doesn't converge.
     namespace
 iapws_95_noexcept_test

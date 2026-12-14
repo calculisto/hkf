@@ -21,7 +21,7 @@
 // and three phase transitions (albite, chalcocite and pyrrhotite, iron),
 // with temperatures beyond Tmax (albite: 926.85 °C, chalcocite: 826.85 °C);
 // transitions whose temperature depends on pressure (ferrosilite and
-// enstatite, also between their transitions at P_ref and at P: ferrosilite
+// enstatite, also between their transitions at P_r and at P: ferrosilite
 // at 5000 bar and 200 °C, enstatite at 1000 °C); and quartz and coesite
 // (SUPCRT92's quartz subroutine). SUPCRT92 doesn't give those of
 // ferrosilite and enstatite at 5000 bar and 0 °C, beyond the range of its
@@ -301,7 +301,9 @@ TEST_CASE("minerals: SUPCRT92")
             auto const
         value = in_supcrt92_units (compute_properties (data, T, r.P * 1e5));
             auto const
-        at_P_ref = in_supcrt92_units (compute_properties (data, T, P_ref));
+        at_P_r = in_supcrt92_units (
+              compute_properties (data, T, standard_pressure)
+        );
             auto const
         transition = (r.name == "QUARTZ" or r.name == "COESITE")
             and quartz_between_its_transitions (T, r.P);
@@ -313,9 +315,9 @@ TEST_CASE("minerals: SUPCRT92")
             : 0.;
             auto const
         volume_integral = std::array {
-              value[0] - at_P_ref[0]
-            , value[1] - at_P_ref[1] + T * transition_entropy
-            , value[2] - at_P_ref[2] + transition_entropy
+              value[0] - at_P_r[0]
+            , value[1] - at_P_r[1] + T * transition_entropy
+            , value[2] - at_P_r[2] + transition_entropy
         };
             auto const
         difference_from_supcrt92 = std::array {
@@ -344,12 +346,12 @@ TEST_CASE("minerals: SUPCRT92")
 
 // The derivatives of the properties of every mineral of the database: V =
 // dG/dP, S = -dG/dT, Cp = dH/dT. Away from their phase transitions (by 1 K),
-// at P_ref and at P, where the properties have kinks.
+// at P_r and at P, where the properties have kinks.
 //
-// Between a transition crossed at P_ref and the same at P, where the phase
+// Between a transition crossed at P_r and the same at P, where the phase
 // at P is that of lower temperature (ferrosilite at 5000 bar and 200 C,
 // enstatite at 1000 C), the volume integral crosses the transition at
-// P_t = P_ref + dP/dT (T - T_t), which depends on T, and the entropy lacks
+// P_t = P_r + dP/dT (T - T_t), which depends on T, and the entropy lacks
 // its derivative: S - (-dG/dT) and dH/dT - Cp are DV_t dP/dT (0.375 and
 // 1.297 J/mol/K), in SUPCRT92's code (pttrms) as in Johnson et al. (1992,
 // eqs. 78 and 80), whose sums of the enthalpies of transition differ (see
@@ -376,7 +378,7 @@ TEST_CASE("minerals: derivatives")
         T = T_in_C + 273.15;
             auto
         near_a_transition = false;
-        // DV_t dP/dT (J/mol/K) of the transitions between P_ref and P.
+        // DV_t dP/dT (J/mol/K) of the transitions between P_r and P.
             auto
         missing_entropy = 0.;
         for (auto i = 0uz; i < data.max_phase_transition_count; ++i)
@@ -384,7 +386,9 @@ TEST_CASE("minerals: derivatives")
                 auto const
             T_transition_at_P = data.dP_dT[i] == 0
                 ? data.T[i]
-                : data.T[i] + (P_in_bar - P_ref_in_bar) / data.dP_dT[i];
+                : data.T[i]
+                    + (P_in_bar - standard_pressure * bar_per_pascal)
+                    / data.dP_dT[i];
             near_a_transition = near_a_transition
                 or std::fabs (T - data.T[i]) < 1
                 or std::fabs (T - T_transition_at_P) < 1;
