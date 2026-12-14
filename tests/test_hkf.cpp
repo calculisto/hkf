@@ -42,7 +42,7 @@ hkf_test
     calculisto::thermodynamics::hkf::tests::half_unit;
 
         auto const
-    iapws_eos = iapws_eos_t <double> {};
+    iapws_95 = eos_h2o::iapws_95_t <double> {};
 
     // The density of water (g/cm3), and its derivatives (per K, per bar), at
     // T (C) and P (bar), from IAPWS-95.
@@ -81,7 +81,7 @@ hkf_test
         auto const
     h2o_tp = [] (double T_in_C, double P_in_bar)
     {
-        return iapws_eos.compute_properties_tp (
+        return iapws_95.compute_properties_tp (
               T_in_C + 273.15
             , P_in_bar * 1e5
         );
@@ -261,7 +261,7 @@ TEST_CASE("g function: derivatives of its terms")
 // The derivatives of g at the states of the skarn run where the water is
 // less dense than 1 g/cm3 (g is 0 above), with IAPWS-95's densities: those of
 // detail (in C, g/cm3 and bar), of g_and_derivatives (from the properties of
-// water in SI units), and those that iapws_eos_t gives.
+// water in SI units), and those that eos_h2o::iapws_95_t gives.
 TEST_CASE("g function: derivatives")
 {
         using namespace hkf_test;
@@ -374,7 +374,7 @@ TEST_CASE("g function: derivatives")
             ));
         }
         {
-            INFO("iapws_eos_t");
+            INFO("eos_h2o::iapws_95_t");
                 auto const
             h2o_g = [] (double T_in_C_, double P_in_bar_)
             {
@@ -411,7 +411,7 @@ TEST_CASE("g function: derivatives")
 }
 
 // The derivatives of the Born coefficients of the skarn run's aqueous
-// species, with the properties of water of iapws_eos_t.
+// species, with the properties of water of eos_h2o::iapws_95_t.
 TEST_CASE("Born coefficient: derivatives")
 {
         using namespace hkf_test;

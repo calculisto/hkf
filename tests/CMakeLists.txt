@@ -22,7 +22,7 @@ add_executable (tests
     tests.cpp
     test_aqueous_species.cpp
     test_born.cpp
-    test_eos_h2o_iapws.cpp
+    test_eos_h2o_iapws_95.cpp
     test_hkf.cpp
     test_minerals.cpp
     test_standard_properties.cpp

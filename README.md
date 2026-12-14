@@ -12,13 +12,13 @@ The headers are in `include/calculisto/hkf`, and the names in
   entropy, enthalpy, Gibbs energy) of a mineral, a gas or an aqueous species,
   and those of a reaction (`compute_properties`); the properties of water the
   aqueous species need (`properties_h2o_t`), and the interface of an
-  equation of state of water that gives them (`equation_of_state_h2o_t`).
-- `eos_h2o_iapws.hpp`: that equation of state of water from the IAPWS
-  formulations (`iapws_eos_t`): IAPWS-95 for the thermodynamic properties and,
-  by default, R8-97 for the dielectric constant of the Born functions, or one
-  of the dielectric constants of the [h2o][h2o] library
-  (`dielectric_model_t`): Johnson and Norton (1991, SUPCRT92's), Sverjensky
-  et al. (2014), or Uematsu and Franck (1980).
+  equation of state of water that gives them (`eos_h2o::equation_of_state_t`).
+- `eos_h2o_iapws_95.hpp`: that equation of state of water from the IAPWS
+  formulations (`eos_h2o::iapws_95_t`): IAPWS-95 for the thermodynamic
+  properties and, by default, R8-97 for the dielectric constant of the Born
+  functions, or one of the dielectric constants of the [h2o][h2o] library
+  (`eos_h2o::dielectric_model_t`): Johnson and Norton (1991, SUPCRT92's),
+  Sverjensky et al. (2014), or Uematsu and Franck (1980).
 - `database.hpp`: the data of the species, and the interface of a database
   (`database_t`); `database_supcrt92_prons.hpp`: SUPCRT92's database,
   sprons92.dat (`database::supcrt92_prons`).
@@ -66,7 +66,7 @@ main ()
         , data
         , T
         , P
-        , hkf::iapws_eos_t <double> {}
+        , hkf::eos_h2o::iapws_95_t <double> {}
     );
         auto const
     gas_constant = 8.314462618; // J/mol/K
@@ -84,9 +84,9 @@ main ()
 prints `water: 776.48 kg/m3, SiO2,aq: -850228.0 J/mol, log K = -1.947`.
 
 To compute many species at the same temperature and pressure, compute the
-properties of water once (`iapws_eos_t <double> {}.compute_properties_tp (T,
-P)`), then those of each species with them (`compute_properties (data, T, P,
-water)`).
+properties of water once
+(`eos_h2o::iapws_95_t <double> {}.compute_properties_tp (T, P)`), then those
+of each species with them (`compute_properties (data, T, P, water)`).
 
 hkf computes everywhere and flags nothing: the limits of validity of the
 models (e.g. SUPCRT92's, at low density) are for the client to apply (see

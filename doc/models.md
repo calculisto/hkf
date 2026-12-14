@@ -110,7 +110,7 @@ development version computes them from the selected dielectric equation
 
 hkf takes them from `properties_h2o_t::born_z_ref` and `born_y_ref`:
 
-- `iapws_eos_t` computes them once, in its constructor, with its own
+- `eos_h2o::iapws_95_t` computes them once, in its constructor, with its own
   dielectric model, and puts them in every result: the reference state is
   exact for every model;
 - a `properties_h2o_t` filled by hand gets SUPCRT92's constants by default
@@ -202,7 +202,7 @@ species, ≈ 0.16 g/cm3 for neutral ones), where ε differs most. Common ions
 ### Thermochemical values of water
 
 IAPWS-95 sets the internal energy and the entropy of the liquid at the triple
-point to 0 (its enthalpy there is p v = 0.6118 J/kg). `iapws_eos_t`
+point to 0 (its enthalpy there is p v = 0.6118 J/kg). `eos_h2o::iapws_95_t`
 translates them to the scale of the thermochemical tables (the entropy of the
 third law, the enthalpy and Gibbs energy of formation from the elements), as
 in Wolery (2020, appendix A):

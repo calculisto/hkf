@@ -504,25 +504,31 @@ properties_h2o_t
     // Born functions Z and Y (1/K) of the same water model at T_ref, P_ref:
     // the reference terms omega_ref (Z_ref + 1) and omega_ref Y_ref of the
     // aqueous species cancel at T_ref, P_ref only if they are those of the
-    // model that gives born_z and born_y. iapws_eos_t sets them from its own
-    // dielectric model. The defaults are SUPCRT92's constants (sup92d.f,
-    // Johnson-Norton dielectric constant), for water properties built by hand
-    // from SUPCRT92's.
+    // model that gives born_z and born_y. eos_h2o::iapws_95_t sets them from
+    // its own dielectric model. The defaults are SUPCRT92's constants
+    // (sup92d.f, Johnson-Norton dielectric constant), for water properties
+    // built by hand from SUPCRT92's.
         Number
     born_z_ref = static_cast <Number> (-0.1278034682e-1);
         Number
     born_y_ref = static_cast <Number> (-0.5798650444e-4);
 };
 
+// The equations of state of water, with their dielectric constants, that
+// give the properties the aqueous species need.
+    namespace
+eos_h2o
+{
     template <std::floating_point Number>
     class
-equation_of_state_h2o_t
+equation_of_state_t
 {
 public:
         virtual
         properties_h2o_t <Number>
     compute_properties_tp (Number const& T, Number const& P) const = 0;
 };
+} // namespace eos_h2o
 
     constexpr auto
 P_ref_in_bar = 1.; // bar
@@ -1110,7 +1116,7 @@ compute_properties (
     , reaction_data_t const& reaction_data
     , std::floating_point auto const& T
     , std::floating_point auto const& P
-    , equation_of_state_h2o_t <Number> const& eos_h2o
+    , eos_h2o::equation_of_state_t <Number> const& eos_h2o
 ){
         using std::views::zip;
         auto

@@ -6,7 +6,7 @@
 #include "supcrt_results.hpp"
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
-#include <calculisto/hkf/eos_h2o_iapws.hpp>
+#include <calculisto/hkf/eos_h2o_iapws_95.hpp>
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -76,7 +76,9 @@ standard_properties_noexcept_test
             , std::declval <hkf::reaction_data_t const&> ()
             , 300.
             , 1e5
-            , std::declval <hkf::equation_of_state_h2o_t <double> const&> ()
+            , std::declval <
+                  hkf::eos_h2o::equation_of_state_t <double> const&
+              > ()
         )
     ));
 } // namespace standard_properties_noexcept_test
@@ -218,7 +220,7 @@ standard_properties_argument_types_test
     {
         typename hkf::molal_properties_t <T>;
         typename hkf::properties_h2o_t <T>;
-        typename hkf::equation_of_state_h2o_t <T>;
+        typename hkf::eos_h2o::equation_of_state_t <T>;
         typename hkf::reaction_properties_t <T>;
     };
     static_assert (accepts_number <double>);
@@ -236,7 +238,7 @@ standard_properties_test
     calculisto::thermodynamics::hkf::tests::half_unit;
 
         auto const
-    iapws_eos = iapws_eos_t <double> {};
+    iapws_95 = eos_h2o::iapws_95_t <double> {};
 
         using
     calculisto::thermodynamics::hkf::tests::in_supcrt92_units;
@@ -257,7 +259,7 @@ standard_properties_test
     // half a unit of its last digit. NaN at the other states.
         struct
     supcrt92_water_t
-        : equation_of_state_h2o_t <double>
+        : eos_h2o::equation_of_state_t <double>
     {
             static constexpr auto
         input_count = 13uz;
@@ -491,7 +493,7 @@ TEST_CASE("skarn reaction: SUPCRT92")
 }
 
 // The derivatives of the properties of the skarn reaction, with the water of
-// iapws_eos_t: those of its minerals, gas, aqueous species and water.
+// eos_h2o::iapws_95_t: those of its minerals, gas, aqueous species and water.
 TEST_CASE("skarn reaction: derivatives")
 {
         using namespace standard_properties_test;
@@ -508,7 +510,7 @@ TEST_CASE("skarn reaction: derivatives")
                       , skarn_data
                       , T
                       , P
-                      , iapws_eos
+                      , iapws_95
                   ).reaction;
               }
             , T_in_C + 273.15
@@ -538,9 +540,10 @@ TEST_CASE("database lookup")
 // At T_ref, P_ref, the standard molal properties of every aqueous species are
 // its reference values, whatever the dielectric model: the reference Born
 // terms omega_ref (Z_ref + 1) and omega_ref Y_ref are those of the model that
-// gives Z and Y (iapws_eos_t sets born_z_ref and born_y_ref from its own
-// dielectric model). Up to the g function, which isn't zero there (-3e-15 A,
-// as in SUPCRT92), and changes H and S by up to 1e-9 of them: set to zero.
+// gives Z and Y (eos_h2o::iapws_95_t sets born_z_ref and born_y_ref from its
+// own dielectric model). Up to the g function, which isn't zero there
+// (-3e-15 A, as in SUPCRT92), and changes H and S by up to 1e-9 of them: set
+// to zero.
 // The rest cancels to rounding: within 4 epsilon of the largest of the
 // terms, the value and omega_ref for G and H, the value and omega_ref Y_ref
 // for S (measured: 2.1 epsilon).
@@ -554,15 +557,15 @@ TEST_CASE("aqueous species at T_ref, P_ref, for each dielectric model")
         constexpr auto
     epsilon = std::numeric_limits <double>::epsilon ();
     for (auto const model: {
-          dielectric_model_t::iapws_r8_97
-        , dielectric_model_t::sverjensky_2014
-        , dielectric_model_t::johnson_norton_1991
-        , dielectric_model_t::uematsu_franck_1980
+          eos_h2o::dielectric_model_t::iapws_r8_97
+        , eos_h2o::dielectric_model_t::sverjensky_2014
+        , eos_h2o::dielectric_model_t::johnson_norton_1991
+        , eos_h2o::dielectric_model_t::uematsu_franck_1980
     })
     {
         CAPTURE(static_cast <int> (model));
             auto const
-        eos = iapws_eos_t <double> { model };
+        eos = eos_h2o::iapws_95_t <double> { model };
             auto
         h2o = eos.compute_properties_tp (T_ref, P_ref);
         CHECK(h2o.born_z_ref == h2o.born_z);

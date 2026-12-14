@@ -1,5 +1,5 @@
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
-#include <calculisto/hkf/eos_h2o_iapws.hpp>
+#include <calculisto/hkf/eos_h2o_iapws_95.hpp>
 #include <calculisto/hkf/standard_properties.hpp>
 #include <cmath>
     namespace
@@ -9,11 +9,11 @@ hkf = calculisto::thermodynamics::hkf;
 main ()
 {
     // The water of IAPWS-95 at T_ref, P_ref, found with iapws (a dependency,
-    // as is h2o, whose dielectric constants iapws_eos_t can use): its density
-    // within half a unit of the last digit of Wolery (2020, test case
+    // as is h2o, whose dielectric constants eos_h2o::iapws_95_t can use): its
+    // density within half a unit of the last digit of Wolery (2020, test case
     // VC298); and the Gibbs energy of Na+ there, its reference value.
         auto const
-    water = hkf::iapws_eos_t <double> {}.compute_properties_tp (
+    water = hkf::eos_h2o::iapws_95_t <double> {}.compute_properties_tp (
           hkf::T_ref
         , hkf::P_ref
     );

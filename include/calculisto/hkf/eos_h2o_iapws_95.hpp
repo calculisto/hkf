@@ -17,7 +17,7 @@
 // the IAPWS-95 density.
 
     namespace
-calculisto::thermodynamics::hkf
+calculisto::thermodynamics::hkf::eos_h2o
 {
     // Dielectric constant of water used for the Born functions.
     enum class
@@ -31,12 +31,12 @@ dielectric_model_t
 
     template <std::floating_point Number>
     class
-iapws_eos_t
-    : public equation_of_state_h2o_t <Number>
+iapws_95_t
+    : public equation_of_state_t <Number>
 {
 public:
         explicit
-    iapws_eos_t (dielectric_model_t model = dielectric_model_t::iapws_r8_97)
+    iapws_95_t (dielectric_model_t model = dielectric_model_t::iapws_r8_97)
         : dielectric_model_ { model }
     {
         // Born functions at T_ref, P_ref with this dielectric model, for the
@@ -323,4 +323,4 @@ private:
     }
 };
 
-} // namespace calculisto::thermodynamics::hkf
+} // namespace calculisto::thermodynamics::hkf::eos_h2o

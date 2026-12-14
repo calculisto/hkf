@@ -2,7 +2,7 @@
 #include "test_tools.hpp"
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
-#include <calculisto/hkf/eos_h2o_iapws.hpp>
+#include <calculisto/hkf/eos_h2o_iapws_95.hpp>
 #include <array>
 #include <cmath>
 #include <cstddef>
@@ -1343,10 +1343,10 @@ TEST_CASE("aqueous species against SUPCRT92, with SUPCRT92's water")
 }
 
 // The derivatives of the properties of the aqueous species above, with the
-// water of iapws_eos_t: V = dG/dP, S = -dG/dT, Cp = dH/dT. In the liquid and
-// the supercritical fluid, inside and outside the region of the f(P, T)
-// correction of g, away from its edges at 155 and 355 C, where g has kinks
-// (at 355 C, below 1000 bar, a jump).
+// water of eos_h2o::iapws_95_t: V = dG/dP, S = -dG/dT, Cp = dH/dT. In the
+// liquid and the supercritical fluid, inside and outside the region of the
+// f(P, T) correction of g, away from its edges at 155 and 355 C, where g has
+// kinks (at 355 C, below 1000 bar, a jump).
 TEST_CASE("aqueous species: derivatives")
 {
         using namespace aqueous_species_test;
@@ -1354,7 +1354,7 @@ TEST_CASE("aqueous species: derivatives")
         using
     properties_t = molal_properties_t <double>;
         auto const
-    iapws_eos = iapws_eos_t <double> {};
+    iapws_95 = eos_h2o::iapws_95_t <double> {};
     // The species are evaluated at the same points: the water is computed
     // once per point.
         auto
@@ -1369,7 +1369,7 @@ TEST_CASE("aqueous species: derivatives")
         [it, inserted] = water_at.try_emplace ({ T, P });
         if (inserted)
         {
-            it->second = iapws_eos.compute_properties_tp (T, P);
+            it->second = iapws_95.compute_properties_tp (T, P);
         }
         return it->second;
     };

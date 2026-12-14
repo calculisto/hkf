@@ -1,6 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
-#include <calculisto/hkf/eos_h2o_iapws.hpp>
+#include <calculisto/hkf/eos_h2o_iapws_95.hpp>
 #include <calculisto/h2o/johnson_norton_1991.hpp>
 #include <calculisto/h2o/sverjensky_2014.hpp>
 #include <calculisto/h2o/uematsu_franck_1980.hpp>
@@ -10,17 +10,18 @@
 #include <type_traits>
 #include <utility>
     using namespace calculisto::thermodynamics::hkf;
+    using namespace calculisto::thermodynamics::hkf::eos_h2o;
     namespace
 iapws = calculisto::thermodynamics::h2o::iapws;
 
     namespace
-iapws_eos_test
+iapws_95_test
 {
         using
     calculisto::thermodynamics::hkf::tests::check_derivative;
 
         auto const
-    iapws_eos = iapws_eos_t <double> {};
+    iapws_95 = iapws_95_t <double> {};
 
     // Checks that two sets of water properties are the same.
         void
@@ -71,7 +72,7 @@ iapws_eos_test
             or P >= std::get <0> (iapws::r6_inverse::saturation_pressure_t (T))
         ;
     }
-} // namespace iapws_eos_test
+} // namespace iapws_95_test
 
 // In the stable domain, the density-based entry point reproduces the
 // pressure-based one: the density at (T, P) gives back the same properties.
@@ -79,10 +80,10 @@ iapws_eos_test
 // (P, T), and the constructor, which computes them at T_ref, P_ref, find the
 // density, and throw where the method doesn't converge.
     namespace
-iapws_eos_noexcept_test
+iapws_95_noexcept_test
 {
         using
-    eos_t = calculisto::thermodynamics::hkf::iapws_eos_t <double>;
+    eos_t = calculisto::thermodynamics::hkf::eos_h2o::iapws_95_t <double>;
     static_assert (noexcept (
         std::declval <eos_t const&> ().compute_properties_dt (1000., 300.)
     ));
@@ -93,29 +94,29 @@ iapws_eos_noexcept_test
         std::declval <eos_t const&> ().compute_properties_tp (300., 1e5)
     ));
     static_assert (not std::is_nothrow_default_constructible_v <eos_t>);
-} // namespace iapws_eos_noexcept_test
+} // namespace iapws_95_noexcept_test
 
 // The equation of state takes floating-point numbers only.
     template <class T>
     concept
-iapws_eos_accepts = requires
+iapws_95_accepts = requires
 {
-    typename calculisto::thermodynamics::hkf::iapws_eos_t <T>;
+    typename calculisto::thermodynamics::hkf::eos_h2o::iapws_95_t <T>;
 };
-static_assert (iapws_eos_accepts <double>);
-static_assert (iapws_eos_accepts <float>);
-static_assert (iapws_eos_accepts <long double>);
-static_assert (not iapws_eos_accepts <int>);
+static_assert (iapws_95_accepts <double>);
+static_assert (iapws_95_accepts <float>);
+static_assert (iapws_95_accepts <long double>);
+static_assert (not iapws_95_accepts <int>);
 
 // A float equation of state computes in double, as the coefficients are
 // doubles, and stores the results in float: at a temperature and a pressure
 // that are floats, they are those of the double one, rounded.
-TEST_CASE("iapws_eos_t <float> rounds the results of iapws_eos_t <double>")
+TEST_CASE("iapws_95_t <float> rounds the results of iapws_95_t <double>")
 {
         auto const
-    eos_f = iapws_eos_t <float> {};
+    eos_f = iapws_95_t <float> {};
         auto const
-    eos_d = iapws_eos_t <double> {};
+    eos_d = iapws_95_t <double> {};
         auto const
     rounded = [] (double x) { return static_cast <float> (x); };
     for (auto [T, P]: {
@@ -182,7 +183,7 @@ TEST_CASE("iapws_eos_t <float> rounds the results of iapws_eos_t <double>")
 // those of compute_properties_dt at that density.
 TEST_CASE("compute_properties_dt agrees with compute_properties_tp")
 {
-        using namespace iapws_eos_test;
+        using namespace iapws_95_test;
         using
     limits = std::numeric_limits <double>;
     for (auto const T: {
@@ -199,8 +200,8 @@ TEST_CASE("compute_properties_dt agrees with compute_properties_tp")
             auto const
         D = iapws::r6_inverse::density_pt (P, T);
         check_same (
-              iapws_eos.compute_properties_tp (T, P)
-            , iapws_eos.compute_properties_dt (D, T)
+              iapws_95.compute_properties_tp (T, P)
+            , iapws_95.compute_properties_dt (D, T)
         );
         // The pressure at that density is the one given, within the noise of
         // the root (measured: 104 epsilons of P + D dP/dD at most, on 16,000
@@ -220,7 +221,7 @@ TEST_CASE("compute_properties_dt agrees with compute_properties_tp")
 // (dG/dP)_T = V.
 TEST_CASE("compute_properties_dt gives metastable liquid")
 {
-        using namespace iapws_eos_test;
+        using namespace iapws_95_test;
     for (auto const T: { 323.15, 373.15, 423.15, 473.15, 523.15 }) // K
     for (auto const f: { 0.9, 0.5 })                               // P / p_sat
     {
@@ -242,10 +243,10 @@ TEST_CASE("compute_properties_dt gives metastable liquid")
         REQUIRE(iapws::r6::d_pressure_d_density_at_temperature_dt (D, T) > 0);
 
         // compute_properties_tp gives the vapor there.
-        CHECK(iapws_eos.compute_properties_tp (T, P).density < D_v * 1.0001);
+        CHECK(iapws_95.compute_properties_tp (T, P).density < D_v * 1.0001);
 
             auto const
-        metastable = iapws_eos.compute_properties_dt (D, T);
+        metastable = iapws_95.compute_properties_dt (D, T);
         CHECK(metastable.density == D);
         CHECK(std::isfinite (metastable.born_q));
         CHECK(std::isfinite (metastable.born_x));
@@ -254,7 +255,7 @@ TEST_CASE("compute_properties_dt gives metastable liquid")
             auto const
         molal = [&] (double P_, double T_)
         {
-            return iapws_eos.compute_properties_dt (density (P_, T_), T_)
+            return iapws_95.compute_properties_dt (density (P_, T_), T_)
                 .molal_properties;
         };
         CHECK(check_derivative <0> (
@@ -267,19 +268,19 @@ TEST_CASE("compute_properties_dt gives metastable liquid")
 }
 
 // The default dielectric model is IAPWS R8-97.
-TEST_CASE("iapws_eos_t uses IAPWS R8-97 by default")
+TEST_CASE("iapws_95_t uses IAPWS R8-97 by default")
 {
-        using namespace iapws_eos_test;
-    CHECK(iapws_eos.dielectric_model () == dielectric_model_t::iapws_r8_97);
+        using namespace iapws_95_test;
+    CHECK(iapws_95.dielectric_model () == dielectric_model_t::iapws_r8_97);
         auto const
-    r8 = iapws_eos_t <double> { dielectric_model_t::iapws_r8_97 };
+    r8 = iapws_95_t <double> { dielectric_model_t::iapws_r8_97 };
     for (auto const T: { 298.15, 473.15, 673.15 }) // K
     for (auto const P: { 5e7, 1e8 })              // Pa
     {
         CAPTURE(T);
         CAPTURE(P);
         check_same (
-              iapws_eos.compute_properties_tp (T, P)
+              iapws_95.compute_properties_tp (T, P)
             , r8.compute_properties_tp (T, P)
         );
     }
@@ -288,9 +289,9 @@ TEST_CASE("iapws_eos_t uses IAPWS R8-97 by default")
 // With another dielectric model, Z = -1/epsilon of that model, at the
 // IAPWS-95 density; the properties that do not depend on the dielectric
 // constant are unchanged.
-TEST_CASE("iapws_eos_t with the other dielectric models")
+TEST_CASE("iapws_95_t with the other dielectric models")
 {
-        using namespace iapws_eos_test;
+        using namespace iapws_95_test;
         namespace
     h2o = calculisto::thermodynamics::h2o;
     for (auto const model: {
@@ -305,12 +306,12 @@ TEST_CASE("iapws_eos_t with the other dielectric models")
         CAPTURE(T);
         CAPTURE(P);
             auto const
-        eos = iapws_eos_t <double> { model };
+        eos = iapws_95_t <double> { model };
         CHECK(eos.dielectric_model () == model);
             auto const
         r = eos.compute_properties_tp (T, P);
             auto const
-        r8 = iapws_eos.compute_properties_tp (T, P);
+        r8 = iapws_95.compute_properties_tp (T, P);
             auto const
         D = iapws::r6_inverse::density_pt (P, T);
             auto const
@@ -332,10 +333,10 @@ TEST_CASE("iapws_eos_t with the other dielectric models")
 }
 
 // Q = (dZ/dP)_T, Y = (dZ/dT)_P and X = (dY/dT)_P, for each dielectric model
-// (as in test_born.cpp, here through iapws_eos_t).
-TEST_CASE("iapws_eos_t: Born functions are derivatives of Z")
+// (as in test_born.cpp, here through iapws_95_t).
+TEST_CASE("iapws_95_t: Born functions are derivatives of Z")
 {
-        using namespace iapws_eos_test;
+        using namespace iapws_95_test;
     for (auto const model: {
           dielectric_model_t::iapws_r8_97
         , dielectric_model_t::sverjensky_2014
@@ -349,7 +350,7 @@ TEST_CASE("iapws_eos_t: Born functions are derivatives of Z")
         CAPTURE(T);
         CAPTURE(P);
             auto const
-        eos = iapws_eos_t <double> { model };
+        eos = iapws_95_t <double> { model };
             auto const
         at = [&] (double P_, double T_)
         {
@@ -372,9 +373,9 @@ TEST_CASE("iapws_eos_t: Born functions are derivatives of Z")
 // The isobaric heat capacity of water is (dH/dT)_P and T (dS/dT)_P: a check
 // of R6's heat capacity independent of its formula, in the liquid and
 // supercritical states.
-TEST_CASE("iapws_eos_t: heat capacity of water from its enthalpy and entropy")
+TEST_CASE("iapws_95_t: heat capacity of water from its enthalpy and entropy")
 {
-        using namespace iapws_eos_test;
+        using namespace iapws_95_test;
     for (auto const T: {
           273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15, 1073.15
         , 1273.15
@@ -390,7 +391,7 @@ TEST_CASE("iapws_eos_t: heat capacity of water from its enthalpy and entropy")
             auto const
         molal = [&] (double P_, double T_)
         {
-            return iapws_eos.compute_properties_tp (T_, P_).molal_properties;
+            return iapws_95.compute_properties_tp (T_, P_).molal_properties;
         };
             auto const
         H = [&] (double P_, double T_) { return molal (P_, T_).enthalpy; };
@@ -410,9 +411,9 @@ TEST_CASE("iapws_eos_t: heat capacity of water from its enthalpy and entropy")
 
 // The entropy of water is -(dG/dT)_P: the entropy and the Gibbs energy
 // translate the entropy of IAPWS-95 by the same offset.
-TEST_CASE("iapws_eos_t: entropy of water from its Gibbs energy")
+TEST_CASE("iapws_95_t: entropy of water from its Gibbs energy")
 {
-        using namespace iapws_eos_test;
+        using namespace iapws_95_test;
     for (auto const T: {
           273.16, 298.15, 373.15, 473.15, 573.15, 673.15, 873.15, 1073.15
         , 1273.15
@@ -428,7 +429,7 @@ TEST_CASE("iapws_eos_t: entropy of water from its Gibbs energy")
             auto const
         molal = [&] (double P_, double T_)
         {
-            return iapws_eos.compute_properties_tp (T_, P_).molal_properties;
+            return iapws_95.compute_properties_tp (T_, P_).molal_properties;
         };
             auto const
         G = [&] (double P_, double T_) { return molal (P_, T_).gibbs_energy; };

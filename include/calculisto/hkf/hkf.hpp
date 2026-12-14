@@ -5,5 +5,5 @@
 #include "born.hpp"
 #include "database.hpp"
 #include "database_supcrt92_prons.hpp"
-#include "eos_h2o_iapws.hpp"
+#include "eos_h2o_iapws_95.hpp"
 #include "standard_properties.hpp"
