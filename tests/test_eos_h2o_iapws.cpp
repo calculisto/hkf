@@ -1,6 +1,9 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
 #include <calculisto/hkf/eos_h2o_iapws.hpp>
+#include <calculisto/h2o/johnson_norton_1991.hpp>
+#include <calculisto/h2o/sverjensky_2014.hpp>
+#include <calculisto/h2o/uematsu_franck_1980.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <cmath>
 #include <limits>
@@ -289,7 +292,7 @@ TEST_CASE("iapws_eos_t with the other dielectric models")
 {
         using namespace iapws_eos_test;
         namespace
-    dc = calculisto::thermodynamics::hkf::dielectric_constant;
+    h2o = calculisto::thermodynamics::h2o;
     for (auto const model: {
           dielectric_model_t::sverjensky_2014
         , dielectric_model_t::johnson_norton_1991
@@ -312,10 +315,10 @@ TEST_CASE("iapws_eos_t with the other dielectric models")
         D = iapws::r6_inverse::density_pt (P, T);
             auto const
         E = model == dielectric_model_t::sverjensky_2014
-            ? dc::sverjensky_2014::dielectric_constant_dt (D, T)
+            ? h2o::sverjensky_2014::relative_permittivity_dt (D, T)
             : model == dielectric_model_t::johnson_norton_1991
-            ? dc::johnson_norton_1991::dielectric_constant_dt (D, T)
-            : dc::uematsu_franck_1980::dielectric_constant_dt (D, T);
+            ? h2o::johnson_norton_1991::relative_permittivity_dt (D, T)
+            : h2o::uematsu_franck_1980::relative_permittivity_dt (D, T);
         CHECK(r.born_z == -1 / E);
         CHECK(r.born_z != r8.born_z);
         CHECK(r.density == r8.density);

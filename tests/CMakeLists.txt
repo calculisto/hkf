@@ -22,11 +22,7 @@ add_executable (tests
     tests.cpp
     test_aqueous_species.cpp
     test_born.cpp
-    test_dielectric_constant_johnson_norton_1991.cpp
-    test_dielectric_constant_sverjensky_2014.cpp
-    test_dielectric_constant_uematsu_franck_1980.cpp
     test_eos_h2o_iapws.cpp
-    test_eos_h2o_zhang_duan_2005.cpp
     test_hkf.cpp
     test_minerals.cpp
     test_standard_properties.cpp
@@ -121,8 +117,8 @@ endif ()
 
 # The installation: install into the build directory, then build and run a
 # project using the installed library through find_package. The project also
-# searches the prefixes where iapws and root_finding may have been found (when
-# they were downloaded instead, they are installed with hkf).
+# searches the prefixes where iapws and h2o may have been found (when they
+# were downloaded instead, they are installed with hkf).
 if (CALCULISTO_HKF_INSTALL)
     set (test_prefix "${PROJECT_BINARY_DIR}/test-install")
     set (consumer_prefix_path "${test_prefix}")

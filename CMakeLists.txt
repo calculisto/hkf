@@ -28,11 +28,10 @@ option (CALCULISTO_HKF_INSTALL
     ${PROJECT_IS_TOP_LEVEL}
 )
 
-# iapws and root_finding: the installed ones if their versions are
-# compatible, otherwise downloaded, and then installed with hkf, which needs
-# them.
+# iapws and h2o: the installed ones if their versions are compatible,
+# otherwise downloaded, and then installed with hkf, which needs them.
 set (CALCULISTO_IAPWS_INSTALL ${CALCULISTO_HKF_INSTALL})
-set (CALCULISTO_ROOT_FINDING_INSTALL ${CALCULISTO_HKF_INSTALL})
+set (CALCULISTO_H2O_INSTALL ${CALCULISTO_HKF_INSTALL})
 include (FetchContent)
 FetchContent_Declare (calculisto_iapws
     GIT_REPOSITORY https://github.com/calculisto/iapws.git
@@ -40,16 +39,16 @@ FetchContent_Declare (calculisto_iapws
     GIT_SHALLOW    TRUE
     FIND_PACKAGE_ARGS 0.2
 )
-FetchContent_Declare (calculisto_root_finding
-    GIT_REPOSITORY https://github.com/calculisto/root_finding.git
-    GIT_TAG        0.2.0
+FetchContent_Declare (calculisto_h2o
+    GIT_REPOSITORY https://github.com/calculisto/h2o.git
+    GIT_TAG        0.1.0
     GIT_SHALLOW    TRUE
-    FIND_PACKAGE_ARGS 0.2
+    FIND_PACKAGE_ARGS 0.1
 )
-FetchContent_MakeAvailable (calculisto_iapws calculisto_root_finding)
+FetchContent_MakeAvailable (calculisto_iapws calculisto_h2o)
 target_link_libraries (calculisto_hkf INTERFACE
     calculisto::iapws
-    calculisto::root_finding
+    calculisto::h2o
 )
 
 if (CALCULISTO_HKF_INSTALL)

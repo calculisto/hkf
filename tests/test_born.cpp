@@ -1,8 +1,9 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
 #include <calculisto/hkf/born.hpp>
-#include <calculisto/hkf/dielectric_constant_sverjensky_2014.hpp>
-#include <calculisto/hkf/eos_h2o_zhang_duan_2005.hpp>
+#include <calculisto/h2o/sverjensky_2014.hpp>
+#include <calculisto/h2o/zhang_duan_2005.hpp>
+#include <calculisto/h2o/zhang_duan_2005_inverse.hpp>
 #include <calculisto/iapws/r6.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
@@ -125,10 +126,12 @@ born_test
         namespace
     r8 = calculisto::thermodynamics::h2o::iapws::r8;
         namespace
-    sverjensky_2014 =
-        calculisto::thermodynamics::hkf::dielectric_constant::sverjensky_2014;
+    sverjensky_2014 = calculisto::thermodynamics::h2o::sverjensky_2014;
         namespace
-    zhang_2005 = calculisto::thermodynamics::eos::water::zhang_2005;
+    zhang_duan_2005 = calculisto::thermodynamics::h2o::zhang_duan_2005;
+        namespace
+    zhang_duan_2005_inverse =
+        calculisto::thermodynamics::h2o::zhang_duan_2005_inverse;
         using
     calculisto::thermodynamics::hkf::tests::check_derivative;
         using
@@ -218,24 +221,24 @@ born_test
             namespace
         m = sverjensky_2014;
         return born_functions (
-              m::dielectric_constant_dt (D, T)
-            , m::d_dielectric_constant_d_density_at_temperature_dt (D, T)
-            , m::d_dielectric_constant_d_temperature_at_density_dt (D, T)
-            , m::d2_dielectric_constant_d_density2_at_temperature_dt (D, T)
-            , m::d2_dielectric_constant_d_temperature2_at_density_dt (D, T)
+              m::relative_permittivity_dt (D, T)
+            , m::d_relative_permittivity_d_density_at_temperature_dt (D, T)
+            , m::d_relative_permittivity_d_temperature_at_density_dt (D, T)
+            , m::d2_relative_permittivity_d_density2_at_temperature_dt (D, T)
+            , m::d2_relative_permittivity_d_temperature2_at_density_dt (D, T)
             , m::
-                d_dielectric_constant_d_density_at_temperature_d_temperature_at_density_dt (
+                d_relative_permittivity_d_density_at_temperature_d_temperature_at_density_dt (
                       D
                     , T
                 )
-            , zhang_2005::d_density_d_pressure_at_temperature_dt (D, T)
-            , zhang_2005::d_density_d_temperature_at_pressure_dt (D, T)
-            , zhang_2005::
+            , zhang_duan_2005::d_density_d_pressure_at_temperature_dt (D, T)
+            , zhang_duan_2005::d_density_d_temperature_at_pressure_dt (D, T)
+            , zhang_duan_2005::
                 d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
                       D
                     , T
                 )
-            , zhang_2005::
+            , zhang_duan_2005::
                 d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
                       D
                     , T
@@ -312,7 +315,7 @@ TEST_CASE("Born functions: derivatives")
                   born_functions_sverjensky
                 , [] (double P, double T)
                   {
-                    return zhang_2005::density_pt (P, T);
+                    return zhang_duan_2005_inverse::density_pt (P, T);
                   }
                 , pressure
                 , temperature

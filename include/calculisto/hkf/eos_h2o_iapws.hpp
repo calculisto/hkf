@@ -3,9 +3,9 @@
 #include "standard_properties.hpp"
 #include "detail/value.hpp"
 #include "born.hpp"
-#include "dielectric_constant_sverjensky_2014.hpp"
-#include "dielectric_constant_johnson_norton_1991.hpp"
-#include "dielectric_constant_uematsu_franck_1980.hpp"
+#include <calculisto/h2o/johnson_norton_1991.hpp>
+#include <calculisto/h2o/sverjensky_2014.hpp>
+#include <calculisto/h2o/uematsu_franck_1980.hpp>
 #include <calculisto/iapws/r6_inverse.hpp>
 #include <calculisto/iapws/r8.hpp>
 
@@ -233,18 +233,18 @@ private:
             case dielectric_model_t::sverjensky_2014:
             {
                     namespace
-                m = dielectric_constant::sverjensky_2014;
+                m = h2o::sverjensky_2014;
                 return {
-                      m::dielectric_constant_dt (D, T)
-                    , m::d_dielectric_constant_d_density_at_temperature_dt (
+                      m::relative_permittivity_dt (D, T)
+                    , m::d_relative_permittivity_d_density_at_temperature_dt (
                             D
                           , T
                       )
-                    , m::d_dielectric_constant_d_temperature_at_density_dt (
+                    , m::d_relative_permittivity_d_temperature_at_density_dt (
                             D
                           , T
                       )
-                    , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
+                    , m::d2_relative_permittivity_d_temperature2_at_pressure_dt (
                             D
                           , T
                           , dDdTaP
@@ -256,18 +256,18 @@ private:
             case dielectric_model_t::johnson_norton_1991:
             {
                     namespace
-                m = dielectric_constant::johnson_norton_1991;
+                m = h2o::johnson_norton_1991;
                 return {
-                      m::dielectric_constant_dt (D, T)
-                    , m::d_dielectric_constant_d_density_at_temperature_dt (
+                      m::relative_permittivity_dt (D, T)
+                    , m::d_relative_permittivity_d_density_at_temperature_dt (
                             D
                           , T
                       )
-                    , m::d_dielectric_constant_d_temperature_at_density_dt (
+                    , m::d_relative_permittivity_d_temperature_at_density_dt (
                             D
                           , T
                       )
-                    , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
+                    , m::d2_relative_permittivity_d_temperature2_at_pressure_dt (
                             D
                           , T
                           , dDdTaP
@@ -279,18 +279,18 @@ private:
             case dielectric_model_t::uematsu_franck_1980:
             {
                     namespace
-                m = dielectric_constant::uematsu_franck_1980;
+                m = h2o::uematsu_franck_1980;
                 return {
-                      m::dielectric_constant_dt (D, T)
-                    , m::d_dielectric_constant_d_density_at_temperature_dt (
+                      m::relative_permittivity_dt (D, T)
+                    , m::d_relative_permittivity_d_density_at_temperature_dt (
                             D
                           , T
                       )
-                    , m::d_dielectric_constant_d_temperature_at_density_dt (
+                    , m::d_relative_permittivity_d_temperature_at_density_dt (
                             D
                           , T
                       )
-                    , m::d2_dielectric_constant_d_temperature2_at_pressure_dt (
+                    , m::d2_relative_permittivity_d_temperature2_at_pressure_dt (
                             D
                           , T
                           , dDdTaP

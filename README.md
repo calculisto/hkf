@@ -16,17 +16,13 @@ The headers are in `include/calculisto/hkf`, and the names in
 - `eos_h2o_iapws.hpp`: that equation of state of water from the IAPWS
   formulations (`iapws_eos_t`): IAPWS-95 for the thermodynamic properties and,
   by default, R8-97 for the dielectric constant of the Born functions, or one
-  of the dielectric constants below (`dielectric_model_t`).
+  of the dielectric constants of the [h2o][h2o] library
+  (`dielectric_model_t`): Johnson and Norton (1991, SUPCRT92's), Sverjensky
+  et al. (2014), or Uematsu and Franck (1980).
 - `database.hpp`: the data of the species, and the interface of a database
   (`database_t`); `database_supcrt92_prons.hpp`: SUPCRT92's database,
   sprons92.dat (`database::supcrt92_prons`).
 - `born.hpp`: the Born functions Q, Z, Y and X (`born`).
-- `dielectric_constant_johnson_norton_1991.hpp` (SUPCRT92's),
-  `dielectric_constant_sverjensky_2014.hpp`,
-  `dielectric_constant_uematsu_franck_1980.hpp`: dielectric constants of water,
-  in density and temperature (`dielectric_constant::johnson_norton_1991`, ...).
-- `eos_h2o_zhang_duan_2005.hpp`: the equation of state of water of Zhang and
-  Duan (2005), in `calculisto::thermodynamics::eos::water::zhang_2005`.
 
 The header `hkf.hpp` includes them all.
 
@@ -97,12 +93,11 @@ models (e.g. SUPCRT92's, at low density) are for the client to apply (see
 [doc/models.md](doc/models.md)).
 
 ## Dependencies
-- A C++23 compiler. gcc 13 rejects the functions of `zhang_2005` that find
-  the density (`density_pt (p, t)`).
-- The [iapws][iapws] library, version 0.1, with its dependency, the
-  [array][array] library, and the [root_finding][root_finding] library,
-  version 0.1, with its dependency, the [automatic_differentiation][ad]
-  library. With CMake, if they aren't installed, CMake downloads them.
+- A C++23 compiler: gcc 14 or later, clang, MSVC.
+- The [iapws][iapws] library, version 0.2, and the [h2o][h2o] library,
+  version 0.1, with their dependencies, the [array][array],
+  [root_finding][root_finding] and [automatic_differentiation][ad] libraries.
+  With CMake, if they aren't installed, CMake downloads them.
 - [CMake](https://cmake.org) 3.25 or later, to install the library or run the
   tests.
 - To run the tests, the [doctest](https://github.com/doctest/doctest) library,
@@ -126,8 +121,8 @@ This is a header-only library. It can be used in any of these ways:
   target_link_libraries (<target> PRIVATE calculisto::hkf)
   ```
   adding `<directory>` to `CMAKE_PREFIX_PATH` if it isn't a standard location.
-  If CMake downloaded iapws and root_finding, they are installed too, in the
-  same directory.
+  If CMake downloaded iapws and h2o, they are installed too, in the same
+  directory.
 
 ## Tests
 To configure, build and run the tests with the default compiler, execute
@@ -172,6 +167,7 @@ the french Geological Survey (https://www.brgm.fr).
 [brgm]: https://www.brgm.fr
 [supcrt92]: https://doi.org/10.1016/0098-3004(92)90029-Q
 [iapws]: https://github.com/calculisto/iapws
+[h2o]: https://github.com/calculisto/h2o
 [array]: https://github.com/calculisto/array
 [root_finding]: https://github.com/calculisto/root_finding
 [ad]: https://github.com/calculisto/automatic_differentiation

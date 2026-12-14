@@ -9,7 +9,7 @@ hkf = calculisto::thermodynamics::hkf;
 main ()
 {
     // The water of IAPWS-95 at T_ref, P_ref, found with iapws (a dependency,
-    // which finds the density with root_finding, the other one): its density
+    // as is h2o, whose dielectric constants iapws_eos_t can use): its density
     // within half a unit of the last digit of Wolery (2020, test case
     // VC298); and the Gibbs energy of Na+ there, its reference value.
         auto const
