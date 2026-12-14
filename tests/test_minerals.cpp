@@ -1,5 +1,6 @@
 #include <doctest/doctest.h>
 #include "test_tools.hpp"
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include "supcrt92_tools.hpp"
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
@@ -360,7 +361,7 @@ TEST_CASE("minerals: SUPCRT92")
 // is checked across it.
 TEST_CASE("minerals: derivatives")
 {
-        using calculisto::thermodynamics::hkf::tests::check_derivative;
+        using calculisto::finite_difference::check_derivative;
         using
     properties_t = molal_properties_t <double>;
     for (auto const& raw_data: database::supcrt92_prons_data::minerals)
@@ -461,7 +462,7 @@ TEST_CASE("aqueous species without equation-of-state parameters")
 // on both sides of the band.
 TEST_CASE("quartz: derivatives across its alpha-beta transition")
 {
-        using calculisto::thermodynamics::hkf::tests::check_derivative;
+        using calculisto::finite_difference::check_derivative;
         auto const
     quartz = database::supcrt92_prons.get_mineral ("QUARTZ");
         auto const

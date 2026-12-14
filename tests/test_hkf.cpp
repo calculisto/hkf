@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
+#include "remembered.hpp"
 #include "test_tools.hpp"
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/detail/value.hpp>
 #include <calculisto/iapws/r6.hpp>
@@ -37,9 +39,9 @@ value_test
 hkf_test
 {
         using
-    calculisto::thermodynamics::hkf::tests::check_derivative;
+    calculisto::finite_difference::check_derivative;
         using
-    calculisto::thermodynamics::hkf::tests::half_unit;
+    calculisto::thermodynamics::hkf::tests::remembered_t;
 
         auto const
     iapws_95 = eos_h2o::iapws_95_t <double> {};
@@ -47,11 +49,11 @@ hkf_test
     // The density of water (g/cm3), and its derivatives (per K, per bar), at
     // T (C) and P (bar), from IAPWS-95.
         auto const
-    density_tp = [] (double T_in_C, double P_in_bar)
+    density_tp = remembered_t { [] (double T_in_C, double P_in_bar)
     {
         return iapws::r6_inverse::density_pt (P_in_bar * 1e5, T_in_C + 273.15)
             * 1e-3;
-    };
+    } };
         auto const
     d_density_d_temperature_tp = [] (double T_in_C, double P_in_bar)
     {
@@ -79,13 +81,13 @@ hkf_test
 
     // The properties of water at T (C) and P (bar).
         auto const
-    h2o_tp = [] (double T_in_C, double P_in_bar)
+    h2o_tp = remembered_t { [] (double T_in_C, double P_in_bar)
     {
         return iapws_95.compute_properties_tp (
               T_in_C + 273.15
             , P_in_bar * 1e5
         );
-    };
+    } };
 } // namespace hkf_test
 
 // SUPCRT92's g function from its densities, both printed to 6 significant
@@ -123,8 +125,8 @@ TEST_CASE("g function: SUPCRT92")
         g = detail::g (T_in_C, D, P_in_bar);
             auto const
         tolerance =
-              abs (detail::g (T_in_C, D + half_unit (D), P_in_bar) - g)
-            + half_unit (g_supcrt)
+              abs (detail::g (T_in_C, D + half_unit (D, 6), P_in_bar) - g)
+            + half_unit (g_supcrt, 6)
         ;
         CHECK(abs (g - g_supcrt) <= tolerance);
     }
@@ -153,7 +155,7 @@ TEST_CASE("Born coefficient: SUPCRT92")
             a = arguments;
             if (shifted < a.size ())
             {
-                a[shifted] += half_unit (a[shifted]);
+                a[shifted] += half_unit (a[shifted], 6);
             }
                 auto
             r = properties_h2o_t <double> {};
@@ -188,7 +190,7 @@ TEST_CASE("Born coefficient: SUPCRT92")
             tolerance = std::array <double, 4> {};
             for (auto i = 0uz; i < 4; ++i)
             {
-                tolerance[i] = half_unit (reference[i]);
+                tolerance[i] = half_unit (reference[i], 6);
             }
             for (auto k = 0uz; k < 4; ++k)
             {
@@ -329,20 +331,28 @@ TEST_CASE("g function: derivatives")
         ));
 
             auto const
-        g_and_derivatives_tp = [] (double T_in_C_, double P_in_bar_)
-        {
-                auto const
-            T = T_in_C_ + 273.15;
-                auto const
-            D = density_tp (T_in_C_, P_in_bar_) * 1e3;
-            return g_and_derivatives (
-                  T
-                , D
-                , P_in_bar_ * 1e5
-                , 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (D, T)
-                , iapws::r6::d_density_d_temperature_at_pressure_dt (D, T)
-                , iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T)
-            );
+        g_and_derivatives_tp = remembered_t {
+            [] (double T_in_C_, double P_in_bar_)
+            {
+                    auto const
+                T = T_in_C_ + 273.15;
+                    auto const
+                D = density_tp (T_in_C_, P_in_bar_) * 1e3;
+                return g_and_derivatives (
+                      T
+                    , D
+                    , P_in_bar_ * 1e5
+                    , 1 / iapws::r6::d_pressure_d_density_at_temperature_dt (
+                          D
+                        , T
+                      )
+                    , iapws::r6::d_density_d_temperature_at_pressure_dt (D, T)
+                    , iapws::r6::d2_density_d_temperature2_at_pressure_dt (
+                          D
+                        , T
+                      )
+                );
+            }
         };
             auto const
         term = [&] <std::size_t I> ()

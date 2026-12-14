@@ -1,171 +1,195 @@
 #pragma once
-#include <calculisto/finite_difference/finite_difference.hpp>
+#include <doctest/doctest.h>
 #include <algorithm>
-#include <array>
 #include <cmath>
-#include <cstddef>
+#include <concepts>
+#include <cstdio>
 #include <limits>
-#include <ostream>
-#include <tuple>
+#include <string>
 #include <type_traits>
 
-// Whether CALL, an expression in x, compiles for an argument x of type T:
-// the lambda's return type makes an invalid call a substitution failure.
-#define CALCULISTO_HKF_ACCEPTS(T, ...)                                       \
-    std::is_invocable_v <                                                    \
-          decltype (                                                         \
-              [] (auto const& x) -> decltype (__VA_ARGS__)                   \
-              { return __VA_ARGS__; }                                        \
-          )                                                                  \
-        , T const&                                                           \
-    >
+// The comparisons of the tests within a tolerance. Each gives a
+// comparison_t, checked as CHECK(within_ulps (value, expected, 4)): when it
+// fails, doctest prints its description, both values in hexadecimal and in
+// decimal with all their digits, and the tolerance. (A comparison written
+// value == something prints the value with doctest's 6 digits, and a
+// function giving a bool prints "false".) Equal values, infinities
+// included, are always within the tolerance; a NaN never is: check it with
+// std::isnan.
 
-    namespace
-calculisto::thermodynamics::hkf::tests
-{
-// The result of the comparison of a derivative with a central finite
-// difference: true if they differ by at most the tolerance. Printed by
-// doctest when a check fails.
-    template <class T>
+// The result of a comparison, and its description.
     struct
-derivative_check_t
+comparison_t
 {
-        T
-    derivative;
-        T
-    finite_difference;
-        T
-    tolerance;
+        bool
+    success;
+        std::string
+    description;
+
         explicit
-    operator bool () const
+    operator bool () const noexcept
     {
-            using std::abs;
-        return abs (derivative - finite_difference) <= tolerance;
+        return success;
     }
 };
-    template <class T>
-    std::ostream&
-operator << (std::ostream& out, derivative_check_t <T> const& check)
+
+    template <>
+    struct
+doctest::StringMaker <comparison_t>
 {
-    return out
-        << "{ derivative: " << check.derivative
-        << ", finite difference: " << check.finite_difference
-        << ", tolerance: " << check.tolerance
-        << " }"
-    ;
-}
-    namespace
-detail
-{
-    // The noise of F along its argument Index at x: the largest second
-    // difference at a step of 4 ulps of the argument (where the curvature
-    // contributes nothing), over 17 points around x (F evaluated once at each
-    // of the 19 points involved), divided by 4 (a second difference of values
-    // off by at most s is off by at most 4 s); plus the rounding of the value
-    // itself, invisible to the second differences where F changes by less
-    // than an ulp over 4 ulps of its argument.
-        template <std::size_t Index, class... X>
-        auto
-    noise (auto const& F, std::tuple <X...> const& x)
+        static doctest::String
+    convert (comparison_t const& comparison)
     {
-            using std::abs, std::max;
-            auto const
-        value = std::apply (F, x);
-            using
-        result_t = std::remove_cvref_t <decltype (value)>;
-            constexpr auto
-        epsilon = std::numeric_limits <result_t>::epsilon ();
-            auto const
-        x_i = std::get <Index> (x);
-            using
-        argument_t = std::tuple_element_t <Index, std::tuple <X...>>;
-            auto const
-        delta = 4 * std::numeric_limits <argument_t>::epsilon () * abs (x_i);
-            auto
-        at = [&] (auto const& y)
-        {
-                auto
-            shifted = x;
-            std::get <Index> (shifted) = y;
-            return std::apply (F, shifted);
-        };
-            std::array <result_t, 19>
-        values {};
-        for (auto k = std::size_t {}; k < values.size (); ++k)
-        {
-            values [k] = at (x_i + (static_cast <argument_t> (k) - 9) * delta);
-        }
-            auto
-        largest = result_t {};
-        for (auto k = std::size_t { 1 }; k + 1 < values.size (); ++k)
-        {
-            largest = max (
-                  largest
-                , abs (values [k + 1] - 2 * values [k] + values [k - 1])
-            );
-        }
-        return largest / 4 + epsilon * abs (value);
+        return comparison.description.c_str ();
     }
-} // namespace detail
+};
+
+    namespace
+test_tools_detail
+{
+    // x in hexadecimal, exact, and in decimal with the digits that identify
+    // it, e.g. "0x1.0000000000119p+0 (1.0000000000010001)".
+        inline std::string
+    printed (long double x)
+    {
+            char
+        buffer [128];
+        std::snprintf (
+              buffer
+            , sizeof buffer
+            , "%La (%.*Lg)"
+            , x
+            , std::numeric_limits <long double>::max_digits10
+            , x
+        );
+        return buffer;
+    }
+        template <std::floating_point T>
+            requires (not std::same_as <T, long double>)
+        std::string
+    printed (T x)
+    {
+            char
+        buffer [128];
+        std::snprintf (
+              buffer
+            , sizeof buffer
+            , "%a (%.*g)"
+            , static_cast <double> (x)
+            , std::numeric_limits <T>::max_digits10
+            , static_cast <double> (x)
+        );
+        return buffer;
+    }
+
+        template <std::floating_point T>
+        comparison_t
+    compare (
+          T const& value
+        , T const& expected
+        , T const& tolerance
+        , std::string const& tolerance_description
+    ){
+            using std::abs, std::isfinite;
+        // Unequal values: both finite (the tolerance relative to an infinite
+        // value is infinite).
+            bool const
+        success = value == expected
+            or (
+                    isfinite (value)
+                and isfinite (expected)
+                and abs (value - expected) <= tolerance
+            );
+        return {
+              success
+            , "value " + printed (value)
+                + ", expected " + printed (expected)
+                + ", difference " + printed (value - expected)
+                + ", tolerance " + tolerance_description
+                + " = " + printed (tolerance)
+        };
+    }
+} // namespace test_tools_detail
+
+// value is expected within ulps units in the last place of the larger of
+// the two: |value - expected| <= ulps epsilon max (|value|, |expected|).
+    template <std::floating_point T>
+    comparison_t
+within_ulps (T const& value, std::type_identity_t <T> const& expected, int ulps)
+{
+        using std::abs, std::max;
+    return test_tools_detail::compare (
+          value
+        , expected
+        , static_cast <T> (ulps) * std::numeric_limits <T>::epsilon ()
+            * max (abs (value), abs (expected))
+        , std::to_string (ulps) + " ulps"
+    );
+}
+
+// value is expected within a relative tolerance, and an absolute one where
+// expected can be 0: |value - expected| <= absolute + relative max (|value|,
+// |expected|).
+    template <std::floating_point T>
+    comparison_t
+within_relative (
+      T const& value
+    , std::type_identity_t <T> const& expected
+    , std::type_identity_t <T> const& relative
+    , std::type_identity_t <T> const& absolute = 0
+){
+        using std::abs, std::max;
+    return test_tools_detail::compare (
+          value
+        , expected
+        , absolute + relative * max (abs (value), abs (expected))
+        , "relative " + test_tools_detail::printed (relative)
+            + ", absolute " + test_tools_detail::printed (absolute)
+    );
+}
 
 // Half a unit of the last of the significant digits of v, as printed (e.g.
 // by SUPCRT92, with 6): the largest rounding error of a printed value. Zero
 // for zero, which is printed exactly.
-    inline double
-half_unit (double v, int digits = 6)
+    template <std::floating_point T>
+    T
+half_unit (T const& v, int digits)
 {
         using std::abs, std::floor, std::log10, std::pow;
     if (v == 0)
     {
         return 0;
     }
-    return 0.5 * pow (10., floor (log10 (abs (v))) - (digits - 1));
+    return static_cast <T> (0.5)
+        * pow (static_cast <T> (10), floor (log10 (abs (v))) - (digits - 1));
 }
 
-// Compares the derivative D of F with respect to its argument Index with a
-// central finite difference of F, at the arguments x (that argument nonzero).
-// The step, h = epsilon^(1/3) |x| rounded to a power of 2 (so that x + h and
-// x - h are exact), balances the truncation error of the difference (h^2) and
-// its rounding error (1 / h). The tolerance comes from the noise, not from a
-// fixed relative error, so that it holds where the derivative crosses zero:
-// the truncation error is bounded by |D (h) - D (2 h)| (Richardson: three
-// times that of D (h)); the rounding errors by the noise of F, divided by h,
-// and that of D, both measured at x (detail::noise), times 8. On 60,000
-// random points of the three dielectric models, 3.6 is the largest factor
-// the correct derivatives need, and a relative error of 1e-9 of a derivative
-// needs from 17 to 358.
-    template <std::size_t Index = 0>
-    auto
-check_derivative (auto const& F, auto const& D, auto const&... x)
-{
-        using std::abs, std::cbrt, std::exp2, std::log2, std::round;
-        using calculisto::finite_difference::central_finite_difference;
-        auto const
-    arguments = std::tuple <std::remove_cvref_t <decltype (x)>...> { x... };
-        auto const
-    x_i = std::get <Index> (arguments);
-        using
-    argument_t = std::remove_cvref_t <decltype (x_i)>;
-        auto const
-    h = exp2 (round (log2 (
-        cbrt (std::numeric_limits <argument_t>::epsilon ()) * abs (x_i)
-    )));
-        auto const
-    d_h = central_finite_difference <Index> (F, h, x...);
-        auto const
-    d_2h = central_finite_difference <Index> (F, 2 * h, x...);
-        auto const
-    derivative = std::apply (D, arguments);
-        using
-    result_t = std::common_type_t <decltype (d_h), decltype (derivative)>;
-    return derivative_check_t <result_t> {
-          derivative
-        , d_h
-        , abs (d_h - d_2h)
-        + 8 * (
-              detail::noise <Index> (F, arguments) / h
-            + detail::noise <Index> (D, arguments)
-          )
-    };
+// value is a printed value, with the given number of significant digits,
+// within its rounding: |value - printed| <= half_unit (printed, digits).
+    template <std::floating_point T>
+    comparison_t
+within_half_unit (
+      T const& value
+    , std::type_identity_t <T> const& printed
+    , int digits
+){
+    return test_tools_detail::compare (
+          value
+        , printed
+        , half_unit (printed, digits)
+        , "half a unit of " + std::to_string (digits) + " digits"
+    );
 }
-} // namespace calculisto::thermodynamics::hkf::tests
+
+// x converted to T, an arithmetic type, which the compiler cannot know: the
+// results are computed at run time, as in the std:: functions they are
+// compared with.
+    template <class T, class Number>
+    requires std::is_arithmetic_v <T>
+    T
+opaque (Number const& x)
+{
+        volatile T
+    v = static_cast <T> (x);
+    return v;
+}

@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
+#include "remembered.hpp"
 #include "test_tools.hpp"
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/hkf/hkf.hpp>
 #include <calculisto/hkf/database_supcrt92_prons.hpp>
 #include <calculisto/hkf/eos_h2o_iapws_95.hpp>
@@ -7,9 +9,7 @@
 #include <cmath>
 #include <cstddef>
 #include <limits>
-#include <map>
 #include <string_view>
-#include <utility>
 #include <vector>
     using namespace calculisto::thermodynamics::hkf;
 
@@ -1350,28 +1350,19 @@ TEST_CASE("aqueous species against SUPCRT92, with SUPCRT92's water")
 TEST_CASE("aqueous species: derivatives")
 {
         using namespace aqueous_species_test;
-        using calculisto::thermodynamics::hkf::tests::check_derivative;
+        using calculisto::finite_difference::check_derivative;
         using
     properties_t = molal_properties_t <double>;
         auto const
     iapws_95 = eos_h2o::iapws_95_t <double> {};
     // The species are evaluated at the same points: the water is computed
     // once per point.
-        auto
-    water_at = std::map <
-          std::pair <double, double>
-        , properties_h2o_t <double>
-    > {};
         auto const
-    water = [&] (double T, double P) -> properties_h2o_t <double> const&
-    {
-            auto
-        [it, inserted] = water_at.try_emplace ({ T, P });
-        if (inserted)
+    water = calculisto::thermodynamics::hkf::tests::remembered_t {
+        [&] (double T, double P)
         {
-            it->second = iapws_95.compute_properties_tp (T, P);
+            return iapws_95.compute_properties_tp (T, P);
         }
-        return it->second;
     };
         auto
     states_in_C_and_bar = std::vector <std::array <double, 2>> {

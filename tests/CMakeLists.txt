@@ -12,9 +12,9 @@ FetchContent_Declare (doctest
 # finite_difference, to check the derivatives: for the tests only.
 FetchContent_Declare (calculisto_finite_difference
     GIT_REPOSITORY https://github.com/calculisto/finite_difference.git
-    GIT_TAG        0.1.0
+    GIT_TAG        0.1.1
     GIT_SHALLOW    TRUE
-    FIND_PACKAGE_ARGS 0.1
+    FIND_PACKAGE_ARGS 0.1.1
 )
 FetchContent_MakeAvailable (doctest calculisto_finite_difference)
 
@@ -26,6 +26,7 @@ add_executable (tests
     test_hkf.cpp
     test_minerals.cpp
     test_standard_properties.cpp
+    test_test_tools.cpp
 )
 target_link_libraries (tests PRIVATE
     calculisto::hkf

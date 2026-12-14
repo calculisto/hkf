@@ -101,7 +101,8 @@ models (e.g. SUPCRT92's, at low density) are for the client to apply (see
 - [CMake](https://cmake.org) 3.25 or later, to install the library or run the
   tests.
 - To run the tests, the [doctest](https://github.com/doctest/doctest) library,
-  version 2.5 or later, and the [finite_difference][fd] library, version 0.1.
+  version 2.5 or later, and the [finite_difference][fd] library, version
+  0.1.1.
   If they aren't installed, CMake downloads them.
 
 ## Installation

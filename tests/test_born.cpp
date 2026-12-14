@@ -1,5 +1,8 @@
 #include <doctest/doctest.h>
+#include "accepts.hpp"
+#include "remembered.hpp"
 #include "test_tools.hpp"
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/hkf/born.hpp>
 #include <calculisto/h2o/sverjensky_2014.hpp>
 #include <calculisto/h2o/zhang_duan_2005.hpp>
@@ -133,9 +136,7 @@ born_test
     zhang_duan_2005_inverse =
         calculisto::thermodynamics::h2o::zhang_duan_2005_inverse;
         using
-    calculisto::thermodynamics::hkf::tests::check_derivative;
-        using
-    calculisto::thermodynamics::hkf::tests::half_unit;
+    calculisto::finite_difference::check_derivative;
 
         struct
     born_functions_t
@@ -255,10 +256,13 @@ born_test
         , double P
         , double T
     ){
+        // The four functions are evaluated at the same points.
             auto const
-        at = [&] (double P_, double T_)
-        {
-            return born_functions_dt (density_pt (P_, T_), T_);
+        at = calculisto::thermodynamics::hkf::tests::remembered_t {
+            [&] (double P_, double T_)
+            {
+                return born_functions_dt (density_pt (P_, T_), T_);
+            }
         };
             auto const
         z = [&] (double P_, double T_) { return at (P_, T_).z; };
@@ -346,33 +350,33 @@ TEST_CASE("Born functions: SUPCRT92")
         e3 = e2 * e;
         CHECK(
                abs (born::z (e) - state.Z)
-            <= half_unit (e) / e2 + half_unit (state.Z)
+            <= half_unit (e, 6) / e2 + half_unit (state.Z, 6)
         );
         CHECK(
                abs (born::q (e, state.dedP) - state.Q)
-            <=   half_unit (state.dedP) / e2
-               + 2 * abs (state.dedP) * half_unit (e) / e3
-               + half_unit (state.Q)
+            <=   half_unit (state.dedP, 6) / e2
+               + 2 * abs (state.dedP) * half_unit (e, 6) / e3
+               + half_unit (state.Q, 6)
         );
             auto const
         y = born::y (e, state.dedT);
         CHECK(
                abs (y - state.Y)
-            <=   half_unit (state.dedT) / e2
-               + 2 * abs (state.dedT) * half_unit (e) / e3
-               + half_unit (state.Y)
+            <=   half_unit (state.dedT, 6) / e2
+               + 2 * abs (state.dedT) * half_unit (e, 6) / e3
+               + half_unit (state.Y, 6)
         );
         // X = d2e/dT2 / e^2 - 2 (de/dT)^2 / e^3.
         CHECK(
                abs (born::x (e, state.d2edT2, y) - state.X)
-            <=   half_unit (state.d2edT2) / e2
+            <=   half_unit (state.d2edT2, 6) / e2
                + abs (
                    - 2 * state.d2edT2 / e3
                    + 6 * state.dedT * state.dedT / (e2 * e2)
                  )
-               * half_unit (e)
-               + 4 * abs (state.dedT) / e3 * half_unit (state.dedT)
-               + half_unit (state.X)
+               * half_unit (e, 6)
+               + 4 * abs (state.dedT) / e3 * half_unit (state.dedT, 6)
+               + half_unit (state.X, 6)
         );
     }
 }

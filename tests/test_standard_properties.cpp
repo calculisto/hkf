@@ -1,5 +1,8 @@
 #include <doctest/doctest.h>
+#include "accepts.hpp"
+#include "remembered.hpp"
 #include "test_tools.hpp"
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include "skarn_result_aqueous_species.hpp"
 #include "supcrt92_skarn.hpp"
 #include "supcrt92_tools.hpp"
@@ -233,9 +236,7 @@ standard_properties_argument_types_test
 standard_properties_test
 {
         using
-    calculisto::thermodynamics::hkf::tests::check_derivative;
-        using
-    calculisto::thermodynamics::hkf::tests::half_unit;
+    calculisto::finite_difference::check_derivative;
 
         auto const
     iapws_95 = eos_h2o::iapws_95_t <double> {};
@@ -322,7 +323,7 @@ standard_properties_test
             if (shifted_ < input_count)
             {
                 x[shifted_] += shifted_ < 8
-                    ? half_unit (x[shifted_])
+                    ? half_unit (x[shifted_], 6)
                     : printed_half_unit[shifted_ - 8];
             }
             return properties_h2o_t <double> {
@@ -504,16 +505,19 @@ TEST_CASE("skarn reaction: derivatives")
     {
         CAPTURE(T_in_C);
         CAPTURE(P_in_bar);
+        // The three checks evaluate the reaction at the same points.
         check_derivatives (
-              [] (double T, double P)
-              {
-                  return compute_properties (
-                        skarn_reaction
-                      , skarn_data
-                      , T
-                      , P
-                      , iapws_95
-                  ).reaction;
+              calculisto::thermodynamics::hkf::tests::remembered_t {
+                  [] (double T, double P)
+                  {
+                      return compute_properties (
+                            skarn_reaction
+                          , skarn_data
+                          , T
+                          , P
+                          , iapws_95
+                      ).reaction;
+                  }
               }
             , T_in_C + 273.15
             , P_in_bar * 1e5

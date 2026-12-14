@@ -1,5 +1,7 @@
 #include <doctest/doctest.h>
+#include "remembered.hpp"
 #include "test_tools.hpp"
+#include <calculisto/finite_difference/finite_difference.hpp>
 #include <calculisto/hkf/eos_h2o_iapws_95.hpp>
 #include <calculisto/h2o/johnson_norton_1991.hpp>
 #include <calculisto/h2o/sverjensky_2014.hpp>
@@ -18,10 +20,21 @@ iapws = calculisto::thermodynamics::h2o::iapws;
 iapws_95_test
 {
         using
-    calculisto::thermodynamics::hkf::tests::check_derivative;
+    calculisto::finite_difference::check_derivative;
+        using
+    calculisto::thermodynamics::hkf::tests::remembered_t;
 
         auto const
     iapws_95 = iapws_95_t <double> {};
+
+    // The properties of water at (P, T), computed once: the derivative
+    // checks of the heat capacity and of the entropy evaluate them at the
+    // same points.
+        auto const
+    iapws_95_tp = remembered_t { [] (double P, double T)
+    {
+        return iapws_95.compute_properties_tp (T, P);
+    } };
 
     // Checks that two sets of water properties are the same.
         void
@@ -351,10 +364,13 @@ TEST_CASE("iapws_95_t: Born functions are derivatives of Z")
         CAPTURE(P);
             auto const
         eos = iapws_95_t <double> { model };
+        // The four functions are evaluated at the same points.
             auto const
-        at = [&] (double P_, double T_)
-        {
-            return eos.compute_properties_tp (T_, P_);
+        at = remembered_t {
+            [&] (double P_, double T_)
+            {
+                return eos.compute_properties_tp (T_, P_);
+            }
         };
             auto const
         Z = [&] (double P_, double T_) { return at (P_, T_).born_z; };
@@ -391,7 +407,7 @@ TEST_CASE("iapws_95_t: heat capacity of water from its enthalpy and entropy")
             auto const
         molal = [&] (double P_, double T_)
         {
-            return iapws_95.compute_properties_tp (T_, P_).molal_properties;
+            return iapws_95_tp (P_, T_).molal_properties;
         };
             auto const
         H = [&] (double P_, double T_) { return molal (P_, T_).enthalpy; };
@@ -429,7 +445,7 @@ TEST_CASE("iapws_95_t: entropy of water from its Gibbs energy")
             auto const
         molal = [&] (double P_, double T_)
         {
-            return iapws_95.compute_properties_tp (T_, P_).molal_properties;
+            return iapws_95_tp (P_, T_).molal_properties;
         };
             auto const
         G = [&] (double P_, double T_) { return molal (P_, T_).gibbs_energy; };
