@@ -118,7 +118,7 @@ This is a header-only library. It can be used in any of these ways:
   ```
   then, from a CMake project:
   ```cmake
-  find_package (calculisto_hkf 0.1 REQUIRED)
+  find_package (calculisto_hkf 0.2 REQUIRED)
   target_link_libraries (<target> PRIVATE calculisto::hkf)
   ```
   adding `<directory>` to `CMAKE_PREFIX_PATH` if it isn't a standard location.
