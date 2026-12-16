@@ -20,83 +20,83 @@ calculisto::thermodynamics::hkf::born
 {
 // Z = -1/epsilon.
     constexpr auto
-z (std::floating_point auto const& dielectric_constant) noexcept
+z (std::floating_point auto const& relative_permittivity) noexcept
 {
-    return - 1 / dielectric_constant;
+    return - 1 / relative_permittivity;
 }
 // Q = (d epsilon/dP)_T / epsilon^2.
     constexpr auto
 q (
-      std::floating_point auto const& dielectric_constant
+      std::floating_point auto const& relative_permittivity
     , std::floating_point auto const&
-          d_dielectric_constant_d_pressure_at_temperature
+          d_relative_permittivity_d_pressure_at_temperature
 ) noexcept {
     return
-          d_dielectric_constant_d_pressure_at_temperature
-        / dielectric_constant
-        / dielectric_constant
+          d_relative_permittivity_d_pressure_at_temperature
+        / relative_permittivity
+        / relative_permittivity
     ;
 }
 // Q from the derivatives at (D, T): (d epsilon/dP)_T = (d epsilon/dD)_T
 // (dD/dP)_T.
     constexpr auto
 q (
-      std::floating_point auto const& dielectric_constant
+      std::floating_point auto const& relative_permittivity
     , std::floating_point auto const& d_density_d_pressure_at_temperature
     , std::floating_point auto const&
-          d_dielectric_constant_d_density_at_temperature
+          d_relative_permittivity_d_density_at_temperature
 ) noexcept {
     return
-          d_dielectric_constant_d_density_at_temperature
+          d_relative_permittivity_d_density_at_temperature
         * d_density_d_pressure_at_temperature
-        / dielectric_constant
-        / dielectric_constant
+        / relative_permittivity
+        / relative_permittivity
     ;
 }
 // Y = (d epsilon/dT)_P / epsilon^2.
     constexpr auto
 y (
-      std::floating_point auto const& dielectric_constant
+      std::floating_point auto const& relative_permittivity
     , std::floating_point auto const&
-          d_dielectric_constant_d_temperature_at_pressure
+          d_relative_permittivity_d_temperature_at_pressure
 ) noexcept {
     return
-          d_dielectric_constant_d_temperature_at_pressure
-        / dielectric_constant
-        / dielectric_constant
+          d_relative_permittivity_d_temperature_at_pressure
+        / relative_permittivity
+        / relative_permittivity
     ;
 }
 // Y from the derivatives at (D, T): (d epsilon/dT)_P = (d epsilon/dT)_D
 // + (dD/dT)_P (d epsilon/dD)_T.
     constexpr auto
 y (
-      std::floating_point auto const& dielectric_constant
+      std::floating_point auto const& relative_permittivity
     , std::floating_point auto const&
-          d_dielectric_constant_d_temperature_at_density
+          d_relative_permittivity_d_temperature_at_density
     , std::floating_point auto const&
-          d_dielectric_constant_d_density_at_temperature
+          d_relative_permittivity_d_density_at_temperature
     , std::floating_point auto const& d_density_d_temperature_at_pressure
 ) noexcept {
     return (
-          d_dielectric_constant_d_temperature_at_density
+          d_relative_permittivity_d_temperature_at_density
         + d_density_d_temperature_at_pressure
-        * d_dielectric_constant_d_density_at_temperature
-    ) / dielectric_constant / dielectric_constant;
+        * d_relative_permittivity_d_density_at_temperature
+    ) / relative_permittivity / relative_permittivity;
 }
 // X = (d2 epsilon/dT2)_P / epsilon^2 - 2 epsilon Y^2, with Y from y.
     constexpr auto
 x (
-      std::floating_point auto const& dielectric_constant
+      std::floating_point auto const& relative_permittivity
     , std::floating_point auto const&
-          d2_dielectric_constant_d_temperature2_at_pressure
+          d2_relative_permittivity_d_temperature2_at_pressure
     , std::floating_point auto const& y
 ) noexcept {
     return
-          d2_dielectric_constant_d_temperature2_at_pressure
-        / dielectric_constant
-        / dielectric_constant
+          d2_relative_permittivity_d_temperature2_at_pressure
+        / relative_permittivity
+        / relative_permittivity
         - 2
-        * dielectric_constant
+        * relative_permittivity
         * y
         * y
     ;
@@ -105,15 +105,15 @@ x (
 // (d epsilon/dT)_P along the isobar, where D depends on T.
     constexpr auto
 x (
-      std::floating_point auto const& dielectric_constant
+      std::floating_point auto const& relative_permittivity
     , std::floating_point auto const&
-          d2_dielectric_constant_d_temperature2_at_density
+          d2_relative_permittivity_d_temperature2_at_density
     , std::floating_point auto const&
-          d_dielectric_constant_d_density_at_temperature_d_temperature_at_density
+          d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
     , std::floating_point auto const&
-          d_dielectric_constant_d_density_at_temperature
+          d_relative_permittivity_d_density_at_temperature
     , std::floating_point auto const&
-          d2_dielectric_constant_d_density2_at_temperature
+          d2_relative_permittivity_d_density2_at_temperature
     , std::floating_point auto const& d_density_d_temperature_at_pressure
     , std::floating_point auto const&
           d_density_d_temperature_at_pressure_d_temperature_at_density
@@ -123,22 +123,22 @@ x (
 ) noexcept {
         using std::pow;
     return (
-          d2_dielectric_constant_d_temperature2_at_density
+          d2_relative_permittivity_d_temperature2_at_density
         + 2
         * d_density_d_temperature_at_pressure
-        * d_dielectric_constant_d_density_at_temperature_d_temperature_at_density
-        + d_dielectric_constant_d_density_at_temperature
+        * d_relative_permittivity_d_density_at_temperature_d_temperature_at_density
+        + d_relative_permittivity_d_density_at_temperature
         * d_density_d_temperature_at_pressure_d_temperature_at_density
         + pow (d_density_d_temperature_at_pressure, 2)
-        * d2_dielectric_constant_d_density2_at_temperature
+        * d2_relative_permittivity_d_density2_at_temperature
         + d_density_d_temperature_at_pressure
-        * d_dielectric_constant_d_density_at_temperature
+        * d_relative_permittivity_d_density_at_temperature
         * d_density_d_temperature_at_pressure_d_density_at_temperature
     )
-        / dielectric_constant
-        / dielectric_constant
+        / relative_permittivity
+        / relative_permittivity
         - 2
-        * dielectric_constant
+        * relative_permittivity
         * y
         * y
     ;
