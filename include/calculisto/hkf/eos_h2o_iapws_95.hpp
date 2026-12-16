@@ -97,26 +97,27 @@ private:
         properties_h2o_t <Number>
     properties (value_t const& D, value_t const& T) const noexcept
     {
+            namespace
+        h = h2o::iapws::r6;
             auto const
-        P = h2o::iapws::r6::pressure_dt (D, T);
+        P = h::pressure_dt (D, T);
             auto const
-        dDdP =
-            1 / h2o::iapws::r6::d_pressure_d_density_at_temperature_dt (D, T);
+        dDdP = 1 / h::d_pressure_d_density_at_temperature_dt (D, T);
             auto const
-        dDdT = h2o::iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
+        dDdT = h::d_density_d_temperature_at_pressure_dt (D, T);
             auto const
-        dDdTT = h2o::iapws::r6::d2_density_d_temperature2_at_pressure_dt (D, T);
+        dDdTT = h::d2_density_d_temperature2_at_pressure_dt (D, T);
             auto const
-        dDdTaP = h2o::iapws::r6::d_density_d_temperature_at_pressure_dt (D, T);
+        dDdTaP = h::d_density_d_temperature_at_pressure_dt (D, T);
             auto const
         dDd2TaP =
-            h2o::iapws::r6::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
+            h::d_density_d_temperature_at_pressure_d_temperature_at_density_dt (
                   D
                 , T
             );
             auto const
         dDdTDaPT =
-            h2o::iapws::r6::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
+            h::d_density_d_temperature_at_pressure_d_density_at_temperature_dt (
                   D
                 , T
             );
@@ -136,7 +137,7 @@ private:
         V = 1 / D * h2o::iapws::molar_mass;
             auto const
         Cp =
-              h2o::iapws::r6::massic_isobaric_heat_capacity_dt (D, T)
+              h::massic_isobaric_heat_capacity_dt (D, T)
             * h2o::iapws::molar_mass;
 
         //
@@ -152,9 +153,9 @@ private:
         //   https://github.com/llnl/H2OI95
         //
             auto const
-        S_iapws = h2o::iapws::r6::massic_entropy_dt (D, T);
+        S_iapws = h::massic_entropy_dt (D, T);
             auto const
-        H_iapws = h2o::iapws::r6::massic_enthalpy_dt (D, T);
+        H_iapws = h::massic_enthalpy_dt (D, T);
         // The entropy offset k_s (J/kg/K) of eq. (A-6), with a molar mass of
         // 18.01528 g/mol; Table A-1 rounds it to 3.51562 kJ/kg/K. The
         // entropy and the Gibbs energy must use the same offset, so that
